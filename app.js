@@ -661,7 +661,7 @@ try { if (typeof window !== 'undefined') _aurixInstallDiagnosticsShare(window); 
 // APPJS_V y que el `app.js?v=` que index solicita. Si se queda atrás, `executedVersion`
 // nunca iguala a `expected`, la coherencia es imposible y el aviso "nueva versión
 // disponible" se queda fijo para siempre por muchas recargas que haga el usuario.
-try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '831'; } catch (_) {}
+try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '832'; } catch (_) {}
 
 // ── OWNER ÚNICO DEL AVISO "NUEVA VERSIÓN DISPONIBLE" ────────────────────────────
 // Esta app NO tiene Service Worker: todas las referencias a `navigator.serviceWorker` sólo
@@ -5106,6 +5106,11 @@ const T = {
     fxHeroApprox:    ' · valor aproximado',   // estado breve y neutro (≥768 px); el detalle está en Ajustes
     fxBadgeApprox:   'Variación aproximada mientras se actualiza el tipo de cambio.',
     chartReturnSince: d => `desde ${d}`,
+    chartValueChange: 'Variación del valor',
+    chartValueSinceNote: d => `Variación del valor desde el ${d}, primera fecha con valoración comparable. La curva conserva toda tu historia.`,
+    dshRet24: (p) => `Rentabilidad 24 h: ${p}`,
+    dshRet24Money: (p, m) => `Rentabilidad 24 h: ${p} · ${m}`,
+    dshRet24Help: 'Sin contar aportaciones ni retiradas. La misma cifra que en Inteligencia.',
     chartReturnSinceNote: d => `Rentabilidad desde el ${d}, primera fecha con valoración comparable. La curva conserva toda tu historia.`,
     chartReturnFlowNote: 'La curva muestra tu patrimonio, que también sube o baja con lo que añades o retiras. El porcentaje es la rentabilidad sin esas aportaciones ni retiradas.',
     fxBadgeBasis:    d => `Sin variación comparable en este periodo: la valoración en euros es homogénea desde el ${d}.`,
@@ -5328,10 +5333,10 @@ const T = {
     ccyNotSupported: 'Esta moneda todavía no es compatible con la valoración total',
     ccyRatePending:  'Obteniendo el tipo de cambio de esta moneda. Inténtalo de nuevo en unos segundos.',
     mkt_owned_open:  'Ver posición',
-    acProfile:            'Perfil',
+    acProfile:            'Cuenta',
     acNotifications:      'Notificaciones',
     acPreferences:        'Preferencias',
-    acSecurity:           'Seguridad',
+    acSecurity:           'Datos y seguridad',
     acHelp:               'Ayuda y soporte',
     acNoNotifications:    'No tienes notificaciones',
     acSoon:               'Próximamente',
@@ -5686,7 +5691,7 @@ const T = {
     int_review_liquidity:     'Comprobar si tu liquidez cubre tus necesidades.',
     int_review_realestate:    'Revisar el peso de tus activos poco líquidos.',
     int_review_diversify:     'Analizar si quieres diversificar más entre categorías.',
-    int_review_workspace:     'Usar Workspace para simular aportaciones futuras.',
+    int_review_workspace:     'Usar Espacio para simular aportaciones futuras.',
     int_disclaimer:    'Aurix interpreta tu patrimonio con datos reales. No es asesoramiento de inversión.',
     // ── INT.2 — Aurix Intelligence Command Center ──
     intcc_eyebrow:        'Inteligencia',
@@ -5809,6 +5814,7 @@ const T = {
     intel_h_apparent_top3: (n, names, rest) => `${names[0]}, ${names[1]} y ${names[2]} pesan más que tus otras ${rest} inversiones juntas.`,
     intel_h_apparent:      n => `Tienes ${n} inversiones, pero tu dinero invertido se concentra en unas pocas.`,
     intv6_h_liquidity:     p => `El ${p} de tu cartera financiera está en liquidez.`,
+    intv872_h_struct:      (n, p) => `${n} reúne el ${p} de tu cartera financiera`,
     intel_d_conc_rising:   pct => `Tu posición principal ha pasado a pesar el ${pct}% y ha cruzado el umbral de concentración.`,
     // A1 — «aportado» afirma INTENCIÓN (dinero nuevo desde fuera) y el ledger
     // sólo certifica MECANISMO: un `deposit` puede ser el registro de efectivo
@@ -6729,7 +6735,7 @@ const T = {
     // §1 — los bloqueados no revelan NADA: ni título, ni categoría, ni cifra, ni
     // activo, ni juicio. Sólo CUÁNTOS hay, que es verificable y no es una promesa.
     // Y sin la palabra «Premium» en ningún sitio visible antes del clic.
-    intprev_cta:        'Volver al Dashboard',
+    intprev_cta:        'Volver al Panel',
     intprev_cta_full:   'Ver mi análisis completo',
     intprev_f_crypto:   pct => `Cripto representa cerca del ${pct}% de tu cartera financiera.`,
     intprev_locked_t:   'Análisis bloqueado',
@@ -6741,7 +6747,7 @@ const T = {
     intprev_hold_none_t:  'Aurix está leyendo tu estructura patrimonial',
     intprev_hold_none_b:  'Todavía no hay un hecho que Aurix pueda afirmar con la precisión suficiente sobre tu cartera actual.',
     // WS.1 — Workspace Home (planning center)
-    wsh_eyebrow:        'Workspace',
+    wsh_eyebrow:        'Espacio',
     wsh_hero_title:     'Diseña tu futuro financiero',
     wsh_hero_sub:       'Planifica, simula y construye el patrimonio que deseas alcanzar.',
     wsh_stat_wealth:    'Patrimonio actual',
@@ -6771,7 +6777,7 @@ const T = {
     wsh_plan_projection:   'Proyección patrimonial',
     wsh_plan_soon:         'Próximamente',
     wsh_plan_updated:      'Última actualización',
-    wsh_workspaces_title:  'Workspaces',
+    wsh_workspaces_title:  'Espacios',
     wsh_ws_investment:     'Planificador de inversión',
     wsh_ws_budget:         'Presupuesto patrimonial',
     wsh_ws_property:       'Analizador inmobiliario',
@@ -6793,7 +6799,7 @@ const T = {
     // WS.2 — Scenario Builder
     wsb_title:         'Simulador de escenarios',
     wsb_subtitle:      'Compara decisiones antes de ejecutarlas.',
-    wsb_back:          'Volver a Workspace',
+    wsb_back:          'Volver a Espacio',
     wsb_current_title: 'Escenario actual',
     wsb_current_note:  'Tu punto de partida, con datos reales de tu patrimonio.',
     wsb_horizon:       'Horizonte 10 años · 6% anual',
@@ -6833,6 +6839,8 @@ const T = {
     wsb_asm_base_declared: 'El patrimonio de partida es el que TÚ has declarado.',
     wsb_asm_base_imported: 'El patrimonio de partida se importó el {d}.',
     wsb_asm_base_unknown:  'Sin patrimonio de partida declarado: la comparación mide sólo el efecto de aportar.',
+    wsb_asm_base_portfolio: 'El patrimonio de partida es el total financiero de tu Panel el {d} (sin inmuebles). Puedes cambiarlo.',
+    ws_sample_badge:   'Ejemplo',
     wsb_proj:   'Patrimonio proyectado',
     wsb_diff:   'Diferencia vs actual',
     wsb_save:   'Guardar escenario',
@@ -7021,13 +7029,13 @@ const T = {
     wsback_space:         'Volver a Mi espacio',
     // Reservado y traducido: el retorno al Dashboard existe como destino desde el
     // día que el Dashboard abra una capacidad. Hoy nadie fija ese origen.
-    wsback_dashboard:     'Volver al Dashboard',
+    wsback_dashboard:     'Volver al Panel',
     // La etiqueta CORTA de la barra compacta. La larga sigue siendo la accesible.
     wsback_s_tools:       'Herramientas',
     wsback_s_internal:    'Interno',
     wsback_s_templates:   'Plantillas',
     wsback_s_space:       'Mi espacio',
-    wsback_s_dashboard:   'Dashboard',
+    wsback_s_dashboard:   'Panel',
     wsh_help_aria:        'Ayuda y supuestos',
     wstool_back:          'Volver a Herramientas',
     // ── §4 · EL ESTADO DE GUARDADO, SIN AFIRMAR LO QUE NO SE PUEDE DEMOSTRAR ──
@@ -7044,7 +7052,7 @@ const T = {
     wsfc_sub:          'Tus herramientas y plantillas para explorar escenarios, ordenar tus finanzas y dar forma a tus planes.',
     // Usos concretos, sin datos simulados: qué puede hacer alguien con estas capacidades.
     wsfc_eg:           'Por ejemplo: calcular la cuota de una hipoteca, preparar el presupuesto del mes o saber cuánto te falta para un objetivo.',
-    wsfc_cta:          'Descubrir Workspace completo',
+    wsfc_cta:          'Descubrir Espacio completo',
     // La espera mientras el servidor resuelve el plan. No afirma NADA del plan.
     wsfc_pending:      'Preparando tu espacio de trabajo…',
     // ── §B · «TUS PLANES» EN EL DASHBOARD ────────────────────────────────────
@@ -7056,7 +7064,7 @@ const T = {
     wspl_a_open:          'Abrir',
     wspl_a_rename:        'Editar nombre',
     wspl_a_dup:           'Duplicar',
-    wspl_a_unpin:         'Quitar del Dashboard',
+    wspl_a_unpin:         'Quitar del Panel',
     wspl_a_del:           'Eliminar',
     wsloan_dn_lbl:        'intereses',
     wsbud_kpi_save:       'de tus ingresos',
@@ -7102,16 +7110,16 @@ const T = {
     wspl_m_saved:         'Acumulado',
     wspl_share_saved:     'acumulado',
     wspl_share_left:      'por ahorrar',
-    wsg_dash_q:           '¿Lo quieres en tu Dashboard?',
-    wsg_dash_yes:         'Añadir al Dashboard',
+    wsg_dash_q:           '¿Lo quieres en tu Panel?',
+    wsg_dash_yes:         'Añadir al Panel',
     wsg_created:          'Objetivo creado',
     wsg_dash_no:          'Ahora no',
     wspl_share_in:        'ingresos',
     wspl_share_out:       'gastos',
     wspl_share_done:      'cobrado',
     wspl_share_due:       'pendiente',
-    wsmse_dash_add:       'Añadir al Dashboard',
-    wsmse_dash_remove:    'Quitar del Dashboard',
+    wsmse_dash_add:       'Añadir al Panel',
+    wsmse_dash_remove:    'Quitar del Panel',
     wspl_empty:           'Todavía no has guardado ningún plan.',
     wspl_empty_cta:       'Ver plantillas',
     wspl_loading:         'Comprobando tus planes guardados…',
@@ -7174,9 +7182,9 @@ const T = {
     wsx_title:            'Tu espacio',
     wsx_pinned_title:     'Herramientas fijadas',
     wsx_pinned_open:      'Abrir',
-    wsx_pinned_unpin:     'Quitar del Dashboard',
-    wscap_dash_add:       'Mostrar en Dashboard',
-    wscap_pin_add:        'Fijar acceso en Dashboard',
+    wsx_pinned_unpin:     'Quitar del Panel',
+    wscap_dash_add:       'Mostrar en Panel',
+    wscap_pin_add:        'Fijar acceso en Panel',
     wscap_has_docs:       'Tienes {n} guardado(s). ¿Qué quieres hacer?',
     wscap_open_saved:     'Abrir guardado',
     wscap_see_all:        'Ver todos ({n})',
@@ -7189,8 +7197,8 @@ const T = {
     wsexit_text:          'Si sales ahora, este documento no los conservará.',
     wsexit_save:          'Guardar',
     wsexit_discard:       'Salir sin guardar',
-    wscap_pin_remove:     'Quitar acceso del Dashboard',
-    wscap_dash_remove:    'Quitar del Dashboard',
+    wscap_pin_remove:     'Quitar acceso del Panel',
+    wscap_dash_remove:    'Quitar del Panel',
     wscap_fav_add:        'Marcar favorito',
     wscap_fav_remove:     'Quitar favorito',
     wscap_menu:           'Opciones',
@@ -7365,7 +7373,7 @@ const T = {
     search_token_label: 'Token derivado',
     wsmse2_docs_one:    '1 documento',
     wsmse2_docs_n:      '{n} documentos',
-    wsmse2_on_dash:     'En Dashboard',
+    wsmse2_on_dash:     'En el Panel',
     wscap_pick_text:    'Elige un documento o crea uno nuevo.',
     wscap_new:          'Crear nuevo',
     wsmse2_saved:       'Guardado',
@@ -7582,10 +7590,10 @@ const T = {
     // ni una señal, ni una promesa de muestra gratuita — los permisos no la dan.
     dsc_int_t:        'Aurix Intelligence',
     dsc_int_b:        'Entiende qué está moviendo tu patrimonio: estructura, concentraciones y lo que ha cambiado.',
-    dsc_int_cta:      'Explorar Intelligence',
+    dsc_int_cta:      'Explorar Inteligencia',
     dsc_ws_t:         'Aurix Workspace',
     dsc_ws_b:         'Trabaja tus finanzas en un solo espacio y continúa cuando quieras.',
-    dsc_ws_cta:       'Explorar Workspace',
+    dsc_ws_cta:       'Explorar Espacio',
     pgw_int_l2:       'Cómo evoluciona tu patrimonio',
     pgw_int_l3:       'Qué merece tu atención',
     pgw_locked_sr:    'bloqueado',
@@ -7729,7 +7737,7 @@ const T = {
     // Additional validation
     errQtyGtZero:      'Introduce una cantidad mayor que 0.',
     // Workspace shell
-    ws_title:              'Workspace',
+    ws_title:              'Espacio',
     ws_risk_monitor:       'Monitor de riesgo',
     ws_risk_subtitle:      'Señales en vivo de tu cartera',
     ws_risk_signals:       'Señales de riesgo',
@@ -8042,7 +8050,7 @@ const T = {
     gs_view_chart:            'Ver gráfico',
     // PR-WP6D: workspace assistant + template panel
     ws_templates_btn:        'Plantillas',
-    ws_assistant_title:      'Asistente de Workspace',
+    ws_assistant_title:      'Asistente de Espacio',
     ws_templates_section:    'Plantillas',
     // WORKSPACE-WEB-MODES-1 — persistent desktop view modes.
     ws_mode_intelligence:    'Inteligencia',
@@ -8259,9 +8267,9 @@ const T = {
     pw_b2_t:           'Entiende los cambios importantes',
     pw_b2_b:           'Descubre cómo evoluciona tu patrimonio y qué movimientos merecen atención.',
     pw_b3_t:           'Una lectura más profunda',
-    pw_b3_b:           'Intelligence relaciona tus datos para ayudarte a interpretar mejor tu situación patrimonial.',
+    pw_b3_b:           'Inteligencia relaciona tus datos para ayudarte a interpretar mejor tu situación patrimonial.',
     pw_b4_t:           'Planifica tus próximos pasos',
-    pw_b4_b:           'Calcula objetivos, compara escenarios y organiza tus planes con Workspace.',
+    pw_b4_b:           'Calcula objetivos, compara escenarios y organiza tus planes con Espacio.',
     pw_trust:          'Pago gestionado por Stripe. Aurix no almacena tu tarjeta.',
     pw_micro:          'Tu plan se activa cuando el pago se confirma, no antes.',
     pw_confirming:     'Confirmando tu pago…',
@@ -8296,7 +8304,7 @@ const T = {
     ap_ind_evo:        'Evolución',
     ap_free_tier:      'Aurix Free',
     ap_free_desc:      'La base completa para visualizar y seguir tu patrimonio.',
-    ap_f_dash:         'Dashboard Patrimonial',
+    ap_f_dash:         'Panel patrimonial',
     ap_f_evo:          'Evolución Patrimonial',
     ap_f_assets:       'Registro de Activos',
     ap_f_dist:         'Distribución Patrimonial',
@@ -8342,7 +8350,7 @@ const T = {
     ap_trust_1:        'Aurix Free te muestra tu patrimonio. Aurix Premium te ayuda a entenderlo.',
     ap_trust_2:        'Tus activos, tus datos y tu acceso seguirán siendo siempre tuyos.',
     ap_close:          'Cerrar',
-    settingsFounderDesc:      'El análisis completo de Intelligence y las herramientas avanzadas del Espacio de trabajo.',
+    settingsFounderDesc:      'El análisis completo de Inteligencia y las herramientas avanzadas del Espacio.',
     settingsFounderCta:       'Conocer Aurix Premium',
     settingsFounderSoon:      'Próximamente',
     // AURIX-MONETIZATION-1 — Founder page
@@ -8518,7 +8526,7 @@ const T = {
     fintelTitle:          'Tu primer análisis está listo.',
     fintelDesc:           'AURIX ya ha analizado tus inversiones. Descubre qué revelan sobre tu patrimonio y qué merece tu atención.',
     fintelCta:            'Ver mi análisis',
-    fintelLater:          'Ahora no, ir a mi Dashboard',
+    fintelLater:          'Ahora no, ir a mi Panel',
     fintelClose:          'Cerrar',
     onbWelcomeBullet1:    'Sigue tu evolución',
     onbWelcomeBullet2:    'Entiende tu exposición',
@@ -8721,7 +8729,7 @@ const T = {
     healthBreakdownCount:        'Número de activos',
     healthBreakdownCash:         'Liquidez',
     healthDisclaimer:            'Esto no es una recomendación financiera.',
-    healthCtaWorkspace:          'Ver Workspace',
+    healthCtaWorkspace:          'Ver Espacio',
     healthCtaClose:              'Cerrar',
     healthCtxConcentration:      (name, pct) => `${name} representa el ${pct}% de tu cartera.`,
     healthCtxCrypto:             pct         => `Cripto representa el ${pct}% de tu cartera.`,
@@ -8852,6 +8860,11 @@ const T = {
     fxHeroApprox:    ' · approximate value',
     fxBadgeApprox:   'Approximate change while the exchange rate updates.',
     chartReturnSince: d => `since ${d}`,
+    chartValueChange: 'Value change',
+    chartValueSinceNote: d => `Value change since ${d}, the first date with a comparable valuation. The chart keeps your full history.`,
+    dshRet24: (p) => `24 h return: ${p}`,
+    dshRet24Money: (p, m) => `24 h return: ${p} · ${m}`,
+    dshRet24Help: 'Excluding contributions and withdrawals. The same figure as in Intelligence.',
     chartReturnSinceNote: d => `Return since ${d}, the first date with a comparable valuation. The chart keeps your full history.`,
     chartReturnFlowNote: 'The chart shows your wealth, which also rises or falls with what you add or withdraw. The percentage is the return excluding those contributions and withdrawals.',
     fxBadgeBasis:    d => `No comparable change for this period: euro valuations are consistent from ${d}.`,
@@ -9059,10 +9072,10 @@ const T = {
     ccyNotSupported: 'This currency is not yet supported in the total valuation',
     ccyRatePending:  'Fetching the exchange rate for this currency. Try again in a few seconds.',
     mkt_owned_open:  'View position',
-    acProfile:            'Profile',
+    acProfile:            'Account',
     acNotifications:      'Notifications',
     acPreferences:        'Preferences',
-    acSecurity:           'Security',
+    acSecurity:           'Data & security',
     acHelp:               'Help & support',
     acNoNotifications:    'You have no notifications',
     acSoon:               'Coming soon',
@@ -9472,6 +9485,7 @@ const T = {
     intel_h_apparent_top3: (n, names, rest) => `${names[0]}, ${names[1]} and ${names[2]} outweigh your other ${rest} investments combined.`,
     intel_h_apparent:      n => `You hold ${n} investments, but your invested money sits in just a few.`,
     intv6_h_liquidity:     p => `${p} of your financial portfolio is in cash.`,
+    intv872_h_struct:      (n, p) => `${n} holds ${p} of your financial portfolio`,
     intel_d_conc_rising:   pct => `Your main position now weighs ${pct}% and has crossed the concentration threshold.`,
     intel_d_capital:       'Your wealth rose on the cash you recorded, not on market return.',
     intel_d_intent:        pct => `You said preserving is your priority, and today one position weighs ${pct}%.`,
@@ -10220,6 +10234,8 @@ const T = {
     wsb_asm_base_declared: 'The starting wealth is the one YOU declared.',
     wsb_asm_base_imported: 'The starting wealth was imported on {d}.',
     wsb_asm_base_unknown:  'No starting wealth declared: the comparison measures only the effect of contributing.',
+    wsb_asm_base_portfolio: 'The starting wealth is the financial total on your Dashboard on {d} (real estate excluded). You can change it.',
+    ws_sample_badge:   'Example',
     wsb_proj:   'Projected wealth',
     wsb_diff:   'Difference vs current',
     wsb_save:   'Save scenario',
@@ -12087,6 +12103,9 @@ function switchLang(newLang) {
   // con la tarjeta cerrada, así que "cambiar idioma y reabrir" da el mismo resultado que
   // "cambiar idioma con la tarjeta abierta": ninguno exige recargar.
   try { if (typeof _settingsPopulate === 'function') _settingsPopulate(); } catch (_) {}
+  // PREMIUM v871 · D — la procedencia del tipo EUR/USD (Ajustes) se escribe con textContent,
+  // fuera de `data-i18n`: sin repintarla aquí se quedaba en el idioma anterior.
+  try { if (typeof _aurixFxNoteRender === 'function') _aurixFxNoteRender(); } catch (_) {}
   if (currentTab === 'market') {
     renderMarket();
   } else if (currentTab === 'workspace') {
@@ -16047,7 +16066,11 @@ function _aurixReturnContextNote(published) {
     if (!published || typeof published !== 'object' || published.returnState !== 'ok') return '';
     const pct = Number(published.badgeReturnPct != null ? published.badgeReturnPct : published.returnPct);
     if (!Number.isFinite(pct)) return '';
-    if (Number.isFinite(published.returnSinceTs)) return t('chartReturnSinceNote')(_aurixReturnSinceDate(published.returnSinceTs));
+    // PREMIUM v871 · 0 — con «Variación del valor» la cifra ES la de la línea: nada que explicar por
+    // flujos, y el «desde» habla de variación, no de rentabilidad.
+    const _vc = (typeof _aurixChartValueChange === 'function') ? _aurixChartValueChange(published) : null;
+    if (Number.isFinite(published.returnSinceTs)) return t(_vc ? 'chartValueSinceNote' : 'chartReturnSinceNote')(_aurixReturnSinceDate(published.returnSinceTs));
+    if (_vc) return '';
     // Sólo si la curva visible y el % miden la MISMA ventana: con otra base (prefijo de servidor, 24H
     // parcial) la diferencia no se debe a los flujos y la frase sería falsa.
     if (published.firstTs !== published.baselineTs || published.lastTs !== published.currentTs) return '';
@@ -23499,7 +23522,8 @@ function _wsToolSaveState() {
 function _wsBarSubHtml(sub, withState) {
   const esc = _intccEsc;
   const st = withState ? _wsToolSaveState() : null;
-  return (sub ? `<span class="wsh-bar-type">${esc(sub)}</span>` : '')
+  return ((withState && _wsToolIsSample()) ? `<span class="wsh-bar-sample" data-ws-sample="1">${esc(t('ws_sample_badge'))}</span>` : '')
+    + (sub ? `<span class="wsh-bar-type">${esc(sub)}</span>` : '')
     + (st ? `<span class="wsh-bar-state is-${st.state}" data-wsbar-state="${st.state}">${esc(t(st.key))}</span>`
       + (st.retry ? `<button type="button" class="wsh-bar-retry" data-ws-sync-retry="1">${esc(t('ws_sync_retry'))}</button>` : '') : '');
 }
@@ -23511,7 +23535,8 @@ function _wsBarStateSync() {
   if (!line) return;
   const st = _wsToolSaveState();
   const cur = line.querySelector('[data-wsbar-state]');
-  if (cur && cur.getAttribute('data-wsbar-state') === st.state) return;
+  if (cur && cur.getAttribute('data-wsbar-state') === st.state
+      && !!line.querySelector('[data-ws-sample]') === _wsToolIsSample()) return;
   const type = line.querySelector('.wsh-bar-type');
   line.innerHTML = _wsBarSubHtml(type ? type.textContent : '', true);
 }
@@ -23547,6 +23572,13 @@ let _wsToolActive  = 'compound'; // 'compound' | 'budget' | 'journal'
 let _wsToolInputs  = null;   // compound/budget: flat fields | journal: { trades: [...] }
 let _wsToolEditId  = null;   // saved project id when editing an existing one
 let _wsToolDirty   = false;
+// PREMIUM v871 · B — el borrador abierto viene de los DATOS DE MUESTRA de la plantilla
+// (ni documento ni borrador local previo). Con la primera edición deja de serlo.
+let _wsToolFromDefaults = false;
+const _WS_SAMPLE_TOOLS = Object.freeze(['budget', 'journal', 'realestate', 'receivables', 'assets']);
+function _wsToolIsSample() {
+  return _WS_SAMPLE_TOOLS.indexOf(_wsToolActive) !== -1 && _wsToolFromDefaults && !_wsToolEditId && !_wsToolDirty;
+}
 let _wsJrnDraft    = null;   // WS.8 — in-progress add/edit trade form
 let _wsJrnEditId   = null;   // WS.8 — trade id being edited (null = adding new)
 let _wsReDraft     = null;   // WS.12 — in-progress add/edit property form
@@ -27479,6 +27511,8 @@ function _wsbParams() {
     baseManual: o.baseManual != null ? o.baseManual : '',
     baseImportedAt: Number.isFinite(Number(o.baseImportedAt)) ? Number(o.baseImportedAt) : null,
     baseImportedValue: o.baseImportedValue != null ? o.baseImportedValue : null,
+    baseFrom:   o.baseFrom === 'portfolio' ? 'portfolio' : null,
+    baseFromAt: Number.isFinite(Number(o.baseFromAt)) && o.baseFromAt != null ? Number(o.baseFromAt) : null,
     convention: o.convention || _WS_PROJ_CONV_DEFAULT,
     // La moneda de la comparación. Sin parámetros guardados nace en la base
     // visible; unos parámetros ANTERIORES sin moneda quedan sin confirmar.
@@ -27514,8 +27548,33 @@ function _wsbBase() {
     if (v != null) return { value: v, known: true, source: 'imported', at: p.baseImportedAt };
   }
   const m = _wsNumOrNull(p.baseManual);
+  // PREMIUM v871 · B — una base TOMADA del Panel (ver `_wsbSeedBaseFromPortfolio`) es una cifra
+  // fija con su fecha, guardada con el documento: no se mueve sola con el mercado.
+  if (m != null && p.baseFrom === 'portfolio') return { value: m, known: true, source: 'portfolio', at: p.baseFromAt };
   if (m != null) return { value: m, known: true, source: 'declared', at: null };
   return { value: 0, known: false, source: null, at: null };
+}
+// PREMIUM v871 · B — una comparación NUEVA (sin documento abierto) y sin base escrita nace con el
+// total financiero del Panel (`investableValueBase`: inmuebles fuera), fechado. Sólo si:
+//   · la valoración está COMPLETA (un precio o un tipo sin cargar daría un total corto);
+//   · la comparación está en la moneda visible (un total en € no es una base en $).
+// Si no, se sigue pidiendo la base, como antes. Un documento guardado nunca se toca: lo suyo
+// es lo que se guardó, también una base desconocida.
+function _wsbSeedBaseFromPortfolio() {
+  try {
+    if (_wsbEditId) return;
+    const p = _wsbParams();
+    if (p.baseMode === 'imported' || _wsNumOrNull(p.baseManual) != null) return;
+    const ccy = _wsCcyCode(p.currency);
+    if (!ccy || typeof baseCurrency === 'undefined' || ccy !== String(baseCurrency).toUpperCase()) return;
+    const val = (typeof _aurixAssessValuationCompleteness === 'function') ? _aurixAssessValuationCompleteness() : null;
+    if (!val || !val.totalActive || !val.complete) return;
+    const v = (typeof investableValueBase === 'function') ? investableValueBase() : null;
+    if (!(Number.isFinite(v) && v > 0)) return;
+    // Sin un refresco fiable no hay fecha cierta para la cifra: no se toma.
+    if (!(typeof lastRefreshAt === 'number' && lastRefreshAt > 0)) return;
+    _wsbParamsSet({ baseManual: String(Math.round(v * 100) / 100), baseFrom: 'portfolio', baseFromAt: lastRefreshAt });
+  } catch (_) {}
 }
 // Los escenarios GUARDADOS del usuario, o los tres de arranque si no hay ninguno.
 // Los de arranque ya NO afirman estabilidad: se distinguen por su APORTACIÓN, que
@@ -27839,6 +27898,10 @@ function _wsbParamInput(el) {
   // invita a un segundo guardado que no guarda nada nuevo.
   const changed = String((_wsbParams() || {})[k]) !== String(el.value);
   const patch = {}; patch[k] = el.value;          // crudo: se puede borrar
+  // PREMIUM v871 · B — si el usuario cambia la base tomada del Panel, pasa a ser suya. La
+  // reemisión del mismo valor al salir del campo no es un cambio. Comparación numérica: el campo
+  // reemite la cifra con formato («1.603,07») y el parámetro la guarda cruda («1603.07»).
+  if (k === 'baseManual' && changed && _wsNumOrNull(el.value) !== _wsNumOrNull((_wsbParams() || {}).baseManual)) { patch.baseFrom = null; patch.baseFromAt = null; }
   _wsbParamsSet(patch);
   const root = document.querySelector('.wsh-sb');
   if (!root) return;
@@ -27889,6 +27952,7 @@ function _wsbAssumptionsListHtml(cmp) {
     t('wstool_asm_timing_end'),
     String(t('wsb_asm_common') || '').replace('{yl}', _wsbYl(cmp.years)),
     cmp.base.source === 'imported' ? String(t('wsb_asm_base_imported') || '').replace('{d}', _intccDate(cmp.base.at))
+      : cmp.base.source === 'portfolio' ? String(t('wsb_asm_base_portfolio') || '').replace('{d}', _intccDate(cmp.base.at))
       : cmp.base.known ? t('wsb_asm_base_declared') : t('wsb_asm_base_unknown'),
   ];
   return rows.filter(Boolean).map(r => `<li>${esc(r)}</li>`).join('');
@@ -27988,7 +28052,7 @@ let _wsbDirty  = true;     // ¿hay cambios sin guardar respecto a la instancia?
 // Los supuestos que definen la comparación. Es la lista EXHAUSTIVA de lo que se
 // guarda y de lo que se restaura: si un parámetro influye en el resultado y no
 // está aquí, reabrir el documento lo recalcularía con el del último borrador.
-const _WSB_DOC_KEYS = Object.freeze(['baseMode', 'baseManual', 'years', 'ret', 'convention', 'baseMonthly', 'altMonthly', 'altRet', 'currency']);
+const _WSB_DOC_KEYS = Object.freeze(['baseMode', 'baseManual', 'baseFrom', 'baseFromAt', 'years', 'ret', 'convention', 'baseMonthly', 'altMonthly', 'altRet', 'currency']);
 function _wsbMoney(v, signed) { return _wsMoneyIn(v, _wsbDocCcy(), signed); }
 function _wsbDocCcy() { try { return _wsCcyCode(_wsbParams().currency); } catch (_) { return null; } }
 // Sólo una comparación NUEVA (sin documento abierto) puede elegir su moneda.
@@ -28161,6 +28225,9 @@ function _wsbOpenDoc(id) {
   _WSB_DOC_KEYS.forEach(k => { if (p.inputs && p.inputs[k] !== undefined) patch[k] = p.inputs[k]; });
   // La del DOCUMENTO, aunque sea null: heredar la del borrador anterior sería reinterpretarlo.
   patch.currency = _wsDocCurrencyOf(p);
+  // PREMIUM v871 · B — y la procedencia de la base, la del documento: uno anterior a la siembra no
+  // la trae, y heredar la del borrador pondría «tomada del Panel» sobre una cifra que tecleó el usuario.
+  if (!(p.inputs && p.inputs.baseFrom === 'portfolio')) { patch.baseFrom = null; patch.baseFromAt = null; }
   const opened = _wsOpenSurface('scenario', {
     keepDoc: true,
     before: () => { _wsbParamsSet(patch); _wsbEditId = id; _wsbDirty = false; },
@@ -28174,6 +28241,7 @@ function _wsbOpenDoc(id) {
 
 function _renderScenarioBuilder() {
   const esc = _intccEsc;
+  _wsbSeedBaseFromPortfolio();
   const bl  = _wsbBaseline();
   // §C — LA COMPARACIÓN ES UN SOLO OWNER (`_wsbCompare`), con los parámetros
   // COMUNES del usuario: mismo horizonte, misma tasa, misma convención. Antes cada
@@ -30067,11 +30135,13 @@ function _wsOpenTool(toolKey, projectId) {
     // hacer sin adivinar (ver `_wsCanonicalizeInputs`).
     if (p && p.inputs) {
       _wsToolInputs = Object.assign(_wsToolDefaultsFor(key), _wsCanonicalizeInputs(p.inputs)); _wsToolEditId = projectId; _wsToolDirty = false;
+      _wsToolFromDefaults = false;
       // La moneda que el documento DECLARA (o null = sin confirmar). Nunca la base actual.
       if (_WS_CCY_TOOLS.indexOf(key) >= 0) _wsToolInputs.currency = _wsDocCurrencyOf(p);
     }
     else {
       _wsToolInputs = _wsToolDefaultsFor(key); _wsToolEditId = null; _wsToolDirty = false;
+      _wsToolFromDefaults = true;
       if (_WS_CCY_TOOLS.indexOf(key) >= 0) _wsToolInputs.currency = _wsBaseCcy();   // nace en la base visible
       // §10 — sólo un borrador NUEVO nace con el mes local actual. Un documento
       // cargado conserva lo suyo: si no trae periodo, se lee «Sin periodo» hasta
@@ -30084,6 +30154,7 @@ function _wsOpenTool(toolKey, projectId) {
     const last = _wsToolStateGet(key);
     _wsToolInputs = last ? Object.assign(_wsToolDefaultsFor(key), _wsCanonicalizeInputs(last)) : _wsToolDefaultsFor(key);
     _wsToolEditId = null; _wsToolDirty = false;
+    _wsToolFromDefaults = !last;
     // Borrador NUEVO: nace en la base visible. Borrador ANTERIOR sin moneda: sus
     // cifras se escribieron con otro símbolo posible, así que queda sin confirmar.
     if (_WS_CCY_TOOLS.indexOf(key) >= 0) _wsToolInputs.currency = last ? _wsCcyCode(last.currency) : _wsBaseCcy();
@@ -30156,7 +30227,7 @@ function _wsToolSaveBarSync(bar) {
   const h = _wsToolSaveBarHtml();
   // Un aviso de «falta un campo» añadido a la barra caduca con la siguiente edición.
   const stale = !!(bar.querySelector && bar.querySelector('.wsg-reqerr'));
-  if (!stale && bar._wsHtml === h && bar._wsNode && bar._wsNode === bar.firstElementChild) return;
+  if (!stale && bar._wsHtml === h && bar._wsNode && bar._wsNode === bar.firstElementChild) { try { _wsBarStateSync(); } catch (_) {} return; }
   bar.innerHTML = h; bar._wsHtml = h; bar._wsNode = bar.firstElementChild;
   try { _wsBarStateSync(); } catch (_) {}
 }
@@ -35104,11 +35175,22 @@ function _dshMoneyCompact(n) {
 // Percentage, capped so an extreme TOTAL never becomes a giant "+22902.25%"
 // titular. Returns the clean text, the capped flag, and the real value (for a
 // tooltip / secondary line).
+// PREMIUM v871 · C — UN SOLO CONVENIO NUMÉRICO POR IDIOMA en los porcentajes: «1.234,56» en
+// español y «1,234.56» en inglés, con miles agrupados (como los importes). Recibe el valor
+// ABSOLUTO; el signo lo pone cada llamador, que es quien ya decidía su forma.
+function _aurixPctDigits(abs, dp) {
+  const d = dp == null ? 2 : dp;
+  const n = Number(abs);
+  if (!Number.isFinite(n)) return '—';
+  const loc = (typeof lang !== 'undefined' && lang === 'en') ? 'en-US' : 'es-ES';
+  try { return new Intl.NumberFormat(loc, { useGrouping: 'always', minimumFractionDigits: d, maximumFractionDigits: d }).format(n); }
+  catch (_) { return n.toFixed(d); }
+}
 function _dshFmtPct(p) {
   if (!Number.isFinite(p)) return { text: '—', capped: false, raw: '—' };
   const sign = p > 0 ? '+' : (p < 0 ? '-' : '');
   const a = Math.abs(p);
-  const raw = `${sign}${a.toFixed(2)}%`;
+  const raw = `${sign}${((typeof _aurixPctDigits === 'function') ? _aurixPctDigits(a, 2) : (a).toFixed(2))}%`;
   if (a > 999) return { text: `${sign}999%+`, capped: true, raw };
   return { text: raw, capped: false, raw };
 }
@@ -50271,14 +50353,56 @@ function _aurixAuditTemporalWindowCore(options, deps) {
 }
 try { if (typeof window !== 'undefined') window._aurixAuditTemporalWindowCore = _aurixAuditTemporalWindowCore; } catch (_) {}
 
+// PREMIUM v871 · 0 — «VARIACIÓN DEL VALOR». El badge pasa a decir lo que cambió el patrimonio
+// en el MISMO intervalo que ya medía (baseline → actual del frame), aportaciones y retiradas
+// incluidas: es lo que dibuja la línea. La rentabilidad sin flujos se publica UNA vez, bajo el
+// total, con la cifra de Inteligencia. Sólo presentación: el motor y `returnPct` no cambian,
+// y el badge sigue publicándose sólo cuando el contrato del motor lo permite.
+function _aurixChartValueChange(emg) {
+  try {
+    if (!emg) return null;
+    // Sólo sobre el intervalo que DIBUJA la línea (o el anclado «desde», que el sufijo declara). Un
+    // 24H parcial arranca después de un escalón de capital: su base deja fuera la aportación y la
+    // cifra no sería la variación del valor en 24 h. Ahí se queda la cifra del motor, sin etiqueta.
+    if (emg.partial24hPublished) return null;
+    if (!Number.isFinite(emg.returnSinceTs) && Number.isFinite(emg.firstTs) && Number.isFinite(emg.baselineTs) && emg.firstTs !== emg.baselineTs) return null;
+    // Y sólo si el intervalo cubre el rango (el mismo 0,8 del motor). No depende de banderas que un
+    // frame LKG restaurado no conserva: se mide con campos que sí guarda (rango, base, actual).
+    const _span = (typeof _AURIX_EMG_RANGE_MS !== 'undefined' && _AURIX_EMG_RANGE_MS) ? _AURIX_EMG_RANGE_MS[String(emg.range || '').toLowerCase()] : null;
+    if (!Number.isFinite(emg.returnSinceTs) && String(emg.range || '').toLowerCase() !== 'all' && Number.isFinite(_span) && _span > 0
+        && !((Number(emg.currentTs) - Number(emg.baselineTs)) / _span >= 0.8)) return null;
+    const a = Number(emg.baselineValue), b = Number(emg.currentValue);
+    if (!Number.isFinite(a) || !Number.isFinite(b) || !(a > 0)) return null;
+    const value = b - a, pct = (value / a) * 100;
+    if (!Number.isFinite(pct)) return null;
+    return { value, pct, color: pct > 0.05 ? 'up' : (pct < -0.05 ? 'down' : 'flat') };
+  } catch (_) { return null; }
+}
 // Emergency badge text/tone from the emergency chart object (honours %/€ mode).
 function _aurixEmergencyBadgeText(emg) {
   try {
+    const vc = (typeof _aurixChartValueChange === 'function') ? _aurixChartValueChange(emg) : null;
+    const pct = vc ? vc.pct : emg.returnPct, val = vc ? vc.value : emg.returnValue;
     const mode = (typeof activePerfMode !== 'undefined' && activePerfMode === 'curr') ? 'curr' : 'pct';
-    if (mode === 'curr') return ((typeof _dshFmtMoney0 === 'function') ? _dshFmtMoney0(emg.returnValue) : ((emg.returnValue >= 0 ? '+' : '') + Math.round(emg.returnValue))) + _aurixReturnSinceSuffix(emg);
-    const pf = (typeof _dshFmtPct === 'function') ? _dshFmtPct(emg.returnPct) : null;
-    return (pf ? pf.text : ((emg.returnPct >= 0 ? '+' : '') + emg.returnPct.toFixed(2) + '%')) + _aurixReturnSinceSuffix(emg);
+    if (mode === 'curr') return ((typeof _dshFmtMoney0 === 'function') ? _dshFmtMoney0(val) : ((val >= 0 ? '+' : '') + Math.round(val))) + _aurixReturnSinceSuffix(emg);
+    const pf = (typeof _dshFmtPct === 'function') ? _dshFmtPct(pct) : null;
+    return (pf ? pf.text : ((pct >= 0 ? '+' : '') + pct.toFixed(2) + '%')) + _aurixReturnSinceSuffix(emg);
   } catch (_) { return ''; }
+}
+// Badge completo: etiqueta «Variación del valor» + cifra. Sin variación medible, la cifra sola.
+function _aurixEmergencyBadgeHtml(emg) {
+  let lab = '';
+  try {
+    if ((typeof _aurixChartValueChange === 'function') && _aurixChartValueChange(emg) && typeof t === 'function') {
+      const l = t('chartValueChange');
+      if (typeof l === 'string' && l && l !== 'chartValueChange') lab = '<span class="wsc-metric-lab">' + l + '</span>';
+    }
+  } catch (_) { lab = ''; }
+  return lab + '<span class="wsc-metric-val">' + _aurixEmergencyBadgeText(emg) + '</span>';
+}
+function _aurixEmergencyBadgeTone(emg, fallback) {
+  const vc = (typeof _aurixChartValueChange === 'function') ? _aurixChartValueChange(emg) : null;
+  return vc ? vc.color : fallback;
 }
 // TOTAL anclado «desde fecha fiable»: el % dice desde cuándo, para no leerse como toda la historia.
 function _aurixReturnSinceDate(ts) {
@@ -50344,8 +50468,9 @@ function _aurixEmergencyPaintBadgeNode(el, emg, surface) {
       const contract = _aurixResolveChartReturnContract(vs, emg && emg.range, _ctxC);
       if (typeof _aurixMarkReturnPainted === 'function') _aurixMarkReturnPainted(el, contract.state === 'ok');
       if (contract.state === 'ok') {
-        el.innerHTML = '<span class="wsc-metric-val">' + _aurixEmergencyBadgeText(emg) + '</span>';
-        el.className = 'chart-change ' + (contract.colorState === 'positive' ? 'up' : (contract.colorState === 'negative' ? 'down' : 'flat'));
+        el.innerHTML = (typeof _aurixEmergencyBadgeHtml === 'function') ? _aurixEmergencyBadgeHtml(emg) : '<span class="wsc-metric-val">' + _aurixEmergencyBadgeText(emg) + '</span>';
+        const _tone0 = contract.colorState === 'positive' ? 'up' : (contract.colorState === 'negative' ? 'down' : 'flat');
+        el.className = 'chart-change ' + ((typeof _aurixEmergencyBadgeTone === 'function') ? _aurixEmergencyBadgeTone(emg, _tone0) : _tone0);
       } else if (contract.state === 'neutral') {
         el.innerHTML = '<span class="wsc-metric-val">' + (_fxPrep() ? _fxPrepText() : _aurixReturnInsufficientText()) + '</span>';
         el.className = 'chart-change flat';
@@ -50366,8 +50491,8 @@ function _aurixEmergencyPaintBadgeNode(el, emg, surface) {
     // ── v495 fallback (flag OFF) ──
     if (typeof _aurixMarkReturnPainted === 'function') _aurixMarkReturnPainted(el, !!(emg && emg.state === 'ready' && Number.isFinite(emg.returnPct)));
     if (emg && emg.state === 'ready' && Number.isFinite(emg.returnPct)) {
-      el.innerHTML = '<span class="wsc-metric-val">' + _aurixEmergencyBadgeText(emg) + '</span>';
-      el.className = 'chart-change ' + emg.color;
+      el.innerHTML = (typeof _aurixEmergencyBadgeHtml === 'function') ? _aurixEmergencyBadgeHtml(emg) : '<span class="wsc-metric-val">' + _aurixEmergencyBadgeText(emg) + '</span>';
+      el.className = 'chart-change ' + ((typeof _aurixEmergencyBadgeTone === 'function') ? _aurixEmergencyBadgeTone(emg, emg.color) : emg.color);
     } else if (emg && emg.state === 'ready' && emg.returnState === 'insufficient_return_history') {
       el.innerHTML = '<span class="wsc-metric-val">' + _aurixReturnInsufficientText() + '</span>';
       el.className = 'chart-change flat';
@@ -59042,7 +59167,7 @@ function _aurixCategoryPerfUpdateHeader(panel, type) {
   changeEl.className = 'category-perf-change is-' + tone + (agg.state === 'partial' ? ' is-partial' : '');
   const absText = (typeof formatBase === 'function') ? formatBase(Math.abs(abs)) : Math.abs(abs).toFixed(2);
   const partialTag = (agg.state === 'partial') ? ' · ' + t('categoryPerfPartial') : '';
-  changeEl.textContent = `${sign}${absText} (${sign}${Math.abs(pct).toFixed(2)}%)${partialTag}`;
+  changeEl.textContent = `${sign}${absText} (${sign}${((typeof _aurixPctDigits === 'function') ? _aurixPctDigits(Math.abs(pct), 2) : (Math.abs(pct)).toFixed(2))}%)${partialTag}`;
 }
 
 function _aurixCategoryPerfApplyRange(range) {
@@ -62825,7 +62950,7 @@ function _aurixCatReturnDisplay(type) {
   const pct = agg.returnPct;
   const tone = pct > 0 ? 'up' : (pct < 0 ? 'down' : 'flat');
   const sign = pct >= 0 ? '+' : '−';
-  return { text: sign + Math.abs(pct).toFixed(2) + '%', tone: tone };
+  return { text: sign + ((typeof _aurixPctDigits === 'function') ? _aurixPctDigits(Math.abs(pct), 2) : (Math.abs(pct)).toFixed(2)) + '%', tone: tone };
 }
 // ════════════════════════════════════════════════════════════════════════════
 // §7 · LAS CATEGORÍAS VACÍAS NO OCUPAN SITIO
@@ -63187,7 +63312,47 @@ function updatePerformance() {
   // only "what is my portfolio worth and is it synced/healthy?". This kills
   // the split where the hero showed the amount and the chart showed the %.
   // The element is kept in the DOM (a clean revert point) but stays hidden.
-  if (summaryPerfEl) summaryPerfEl.style.display = 'none';
+  // PREMIUM v871 · 0 — vuelve con UNA sola cifra: la rentabilidad 24 h de Inteligencia (sin
+  // aportaciones ni retiradas), con su mismo owner y su misma puerta de frescura. El gráfico
+  // ya no la repite: él dice «Variación del valor». Sin cifra certificada no se pinta nada.
+  if (!summaryPerfEl) return;
+  const r = (typeof _aurixPanelRet24 === 'function') ? _aurixPanelRet24() : null;
+  if (!r) { summaryPerfEl.style.display = 'none'; summaryPerfEl.textContent = ''; summaryPerfEl.removeAttribute('title'); summaryPerfEl.className = 'summary-perf'; return; }
+  // El MISMO formateador que «Hoy» en Inteligencia: mismo redondeo y mismo signo.
+  const pf = (typeof _intv21Pct === 'function') ? _intv21Pct(r.pct, 2, true) : _dshFmtPct(r.pct).text;
+  summaryPerfEl.textContent = r.money != null ? t('dshRet24Money')(pf, _dshFmtMoney0(r.money)) : t('dshRet24')(pf);
+  summaryPerfEl.title = t('dshRet24Help');
+  summaryPerfEl.className = 'summary-perf ' + (r.pct > 0 ? 'positive' : (r.pct < 0 ? 'negative' : ''));
+  summaryPerfEl.setAttribute('data-ret24', String(r.pct));
+  summaryPerfEl.style.display = '';
+}
+// La rentabilidad 24 h que publica Inteligencia («Hoy»), con su MISMA puerta: ventana válida,
+// cubre las 24 h y acaba ahora (último dato de ≤ 6 h, nunca en el futuro). El importe sólo se
+// da cuando es exacto: sin ningún flujo en la ventana y con el % igual a fin/inicio − 1 a la
+// precisión publicada; si no, sólo el %. Memo corto: el Panel se repinta en cada tick.
+let _aurixPanelRet24Memo = null;
+function _aurixPanelRet24() {
+  try {
+    const now = (typeof _aurixNow === 'function') ? _aurixNow() : Date.now();
+    const key = String(typeof baseCurrency !== 'undefined' ? baseCurrency : '') + '|' + String(typeof lastRefreshAt !== 'undefined' ? lastRefreshAt : '');
+    let p;
+    if (_aurixPanelRet24Memo && _aurixPanelRet24Memo.key === key && now - _aurixPanelRet24Memo.at < 4000) p = _aurixPanelRet24Memo.p;
+    else {
+      p = (typeof _aurixInvestablePerformance === 'function') ? _aurixInvestablePerformance('24h') : null;
+      _aurixPanelRet24Memo = { key, at: now, p };
+    }
+    if (!(p && p.valid && Number.isFinite(p.returnPct) && p.coversNominal !== false
+        && Number.isFinite(p.endAt) && now - p.endAt <= 6 * 3600e3 && p.endAt <= now + 6e5
+        // Inteligencia además falla cerrado con el reloj por detrás del último dato (`_aurixTodayDataStale`).
+        && p.endAt <= now)) return null;
+    let money = null;
+    const noFlows = !p.flowCount && !p.externalFlowCount && !p.tradeFlowCount && !p.unmatchedFlows;
+    if (noFlows && p.startValue > 0 && Number.isFinite(p.endValue)) {
+      const simple = (p.endValue / p.startValue - 1) * 100;
+      if (Math.abs(simple - p.returnPct) < 0.005) money = p.endValue - p.startValue;
+    }
+    return { pct: p.returnPct, money };
+  } catch (_) { return null; }
 }
 
 // ── Detail View ────────────────────────────────────────────
@@ -68377,7 +68542,7 @@ function safePriceIn(val, ccy, type) {
 function safePrice(val) { return safePriceIn(val, 'USD'); }
 function safeChange(val) {
   if (typeof val !== 'number' || isNaN(val)) return '—';
-  return `${val >= 0 ? '+' : ''}${val.toFixed(2)}%`;
+  return `${val >= 0 ? '+' : '-'}${((typeof _aurixPctDigits === 'function') ? _aurixPctDigits(Math.abs(val), 2) : (Math.abs(val)).toFixed(2))}%`;
 }
 
 // Con moneda, el número y el símbolo siguen el idioma exactamente como el Panel (formatCurrency:
@@ -72621,6 +72786,67 @@ function _intelDiscoveryHeadline(d) {
   }
   return _intelDiscoveryText(d);
 }
+// PREMIUM v871 · 0 — el total invertible EN VIVO del Panel (`investableValueBase`, el del hero),
+// sólo si la valoración está completa y el último refresco fue bueno: con un precio o un tipo sin
+// cargar, o con el refresco fallido, no se presenta como «en vivo» y se queda el último punto.
+function _intv872LiveTotal() {
+  try {
+    if (!(typeof lastRefreshAt === 'number' && lastRefreshAt > 0)) return null;
+    const st = (typeof _lastUpdateState !== 'undefined') ? _lastUpdateState : null;
+    if (st === 'error' || st === 'rate_limit') return null;
+    // Con el EUR/USD no actual el total es «valor aproximado» en el Panel: no se presenta como vivo.
+    if (typeof _aurixFxEurState === 'function' && _aurixFxEurState().status !== 'live' && typeof _aurixFxEurExposureNative === 'function' && _aurixFxEurExposureNative() > 0) return null;
+    const val = (typeof _aurixAssessValuationCompleteness === 'function') ? _aurixAssessValuationCompleteness() : null;
+    if (!val || !val.totalActive || !val.complete) return null;
+    const v = (typeof investableValueBase === 'function') ? investableValueBase() : null;
+    if (!(Number.isFinite(v) && v > 0)) return null;
+    return { value: v, at: lastRefreshAt };
+  } catch (_) { return null; }
+}
+function _intv872AsOfText() {
+  try {
+    const fn = t('updatedNow');
+    if (typeof fn !== 'function' || !(typeof lastRefreshAt === 'number' && lastRefreshAt > 0)) return '';
+    return fn(new Date(lastRefreshAt).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'es-ES', { hour: '2-digit', minute: '2-digit', hour12: false }));
+  } catch (_) { return ''; }
+}
+// PREMIUM v871 · A — «Actualizado a las HH:MM» con la MISMA hora y el mismo texto que el Panel
+// (`lastRefreshAt`, `updatedNow`). Sin refresco fiable no se inventa una hora: no se pinta.
+function _intv872AsOfHtml(esc) {
+  try {
+    if (!(typeof lastRefreshAt === 'number' && lastRefreshAt > 0)) return '';
+    // Mismo criterio que el Panel: si el último refresco falló, se dice hace cuánto, no una hora.
+    const st = (typeof _lastUpdateState !== 'undefined') ? _lastUpdateState : null;
+    if (st === 'error' || st === 'rate_limit') {
+      const sf = t('updateStaleSince');
+      if (typeof sf !== 'function') return '';
+      return `<p class="intcc-hero-asof" data-asof="${lastRefreshAt}">${(esc || _intccEsc)(sf(Math.max(0, Math.round((Date.now() - lastRefreshAt) / 60000))))}</p>`;
+    }
+    const fn = t('updatedNow');
+    if (typeof fn !== 'function') return '';
+    const hhmm = new Date(lastRefreshAt).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'es-ES', { hour: '2-digit', minute: '2-digit', hour12: false });
+    return `<p class="intcc-hero-asof" data-asof="${lastRefreshAt}">${(esc || _intccEsc)(fn(hhmm))}</p>`;
+  } catch (_) { return ''; }
+}
+// PREMIUM v871 · A — titular del estado `structure`: el peso de la mayor inversión
+// (o de la liquidez, si pesa más), con el universo y el redondeo de Factores. Sin
+// pesos certificados devuelve '' y el llamador cae a la lectura de Salud.
+function _intv872StructureTitle() {
+  // Un peso sobre una valoración PARCIAL (un precio o un tipo sin cargar) sería falso: sin cifra.
+  try {
+    const val = (typeof _aurixAssessValuationCompleteness === 'function') ? _aurixAssessValuationCompleteness() : null;
+    if (!val || !val.complete) return '';
+  } catch (_) { return ''; }
+  let U = null;
+  try { U = (typeof _intv6Universe === 'function') ? _intv6Universe() : null; } catch (_) { U = null; }
+  if (!U) return '';
+  const inv = U.invested || [];
+  if (U.liquidity.w > 0 && (!inv.length || U.liquidity.w > inv[0].w)) {
+    return _intv4T('intv6_h_liquidity', _intv21Pct(U.liquidity.w * 100, 0)).replace(/\.$/, '');
+  }
+  if (!inv.length || !(inv[0].w > 0) || !inv[0].name) return '';
+  return _intv4T('intv872_h_struct', inv[0].name, _intv21Pct(inv[0].w * 100, 0));
+}
 function _intelQuestionText(q) {
   if (!q) return { text: '', why: '' };
   switch (q.field) {
@@ -72715,7 +72941,7 @@ function _intv5Reading(core, score, snap, intel, findingCount) {
     monitoring: 'healthy', no_data: 'balanced',
     // Los tres estados de la bandeja reutilizan las clases visuales que ya
     // existen: no hay lenguaje visual nuevo que mantener.
-    review_pending: 'attention', all_reviewed: 'healthy', no_news: 'balanced' };
+    review_pending: 'attention', all_reviewed: 'healthy', no_news: 'balanced', structure: 'balanced' };
   // NINGÚN ESTADO PUEDE PRONUNCIAR UN NÚMERO QUE EL DESTINO NO PUEDA MOSTRAR. Si
   // la lista canónica está vacía, los dos estados que dicen «N lecturas han
   // cambiado» dejan de ser publicables y se cae al estado que describe la
@@ -72747,6 +72973,22 @@ function _intv5Reading(core, score, snap, intel, findingCount) {
     // exige haber podido comparar; con menos de dos observaciones eso es
     // DESCONOCIDO, y se explica la disponibilidad en vez de fabricar calma.
     nowState = hasEvidence ? 'no_news' : 'insufficient_history';
+  }
+  // ── PREMIUM v871 · A — UN SOLO RELATO POR ESTADO ────────────────────────
+  // Con Salud en banda positiva («Estable»), un nivel ESTÁTICO sin cambio material
+  // titulaba «Tu patrimonio requiere atención» mientras el ancla era nueva y, tras
+  // varias visitas (`memory.persisting`), «No hay novedades»: dos titulares opuestos
+  // con los MISMOS datos, y el primero contradecía al anillo. Ahora ese estado dice
+  // el HECHO que explica la cifra —el peso de la mayor inversión, con el mismo
+  // universo y redondeo que Factores— y no depende de cuántas veces se haya visto.
+  // Con hallazgos pendientes o revisados manda la bandeja, como antes.
+  // Sólo si el ancla es un NIVEL (no un cambio notable recién medido: ése conserva su titular).
+  const _anchorIns = anchorId ? (intel.attention || []).find(i => i && (i.id === anchorId || i.insightId === anchorId)) : null;
+  // Un ancla que no está en la lista publicada no se puede clasificar: se falla hacia MOSTRAR.
+  const _anchorIsChange = !_anchorIns || _anchorIns.severity === _AURIX_AI_SEVERITY.NOTABLE_CHANGE;
+  if (activeReviewCount === 0 && allCount === 0 && rawState === 'attention_material_fact' && !hasMaterialChange && !_anchorIsChange
+      && _AURIX_INTEL_HEALTH_POSITIVE.indexOf(String((score && score.band) || '')) !== -1) {
+    nowState = 'structure';
   }
   let title, sub;
   switch (nowState) {
@@ -72799,6 +73041,10 @@ function _intv5Reading(core, score, snap, intel, findingCount) {
       title = _intv4T('intel_now_history'); sub = _intv4T('intel_sub_history'); break;
     case 'monitoring':
       title = _intv4T('intel_now_monitoring'); sub = _intv4T('intel_sub_monitoring'); break;
+    case 'structure':
+      title = ((typeof _intv872StructureTitle === 'function') ? _intv872StructureTitle() : '') || (_intccHealthReading(score, intel).read || '').replace(/\.$/, '')
+        || _intv4T('intel_now_stable');
+      sub = ''; break;
     case 'readings_changed':
       title = _intv4T('intel_now_changed'); sub = _intv4T('intel_sub_changed', changeCount); break;
     // `stable_no_change` NO aparece aquí a propósito: la cadena de estados de
@@ -74583,15 +74829,25 @@ function _aurixCmpProviderRange(r) {
   return _AURIX_CMP_PROVIDER_RANGE[String(r || '')] || r;
 }
 const _AURIX_CMP_STATE_KEY = 'aurix_cmp_state_v1';
+// PREMIUM v871 · B — sin periodo ELEGIDO por el usuario, el comparador abre en el más largo
+// que ya tenga rentabilidad certificada (TOTAL si la tiene) en vez de aterrizar en un TOTAL
+// vacío. Si ninguno la tiene, TOTAL, como antes. Una elección guardada se respeta siempre.
+function _intv14CmpDefaultRange() {
+  try {
+    const order = ['all', '1y', '90d', '30d', '7d', '24h'].filter(r => _AURIX_CMP_RANGES.indexOf(r) !== -1);
+    const ok = order.find(r => _aurixComparisonSync(r).state === _AURIX_CMP_STATE.READY);
+    return ok || 'all';
+  } catch (_) { return 'all'; }
+}
 function _intv14CmpState() {
   const def = { range: 'all', benchmarkId: null };
   try {
     const rec = _aurixIntelReadOwned(_AURIX_CMP_STATE_KEY, {});
-    if (!rec) return def;
+    if (!rec) return { range: _intv14CmpDefaultRange(), benchmarkId: null };
     const r = String(rec.range || '').toLowerCase();
     const id = rec.benchmarkId ? String(rec.benchmarkId) : null;
     return {
-      range: _AURIX_CMP_RANGES.indexOf(r) !== -1 ? r : def.range,
+      range: _AURIX_CMP_RANGES.indexOf(r) !== -1 ? r : _intv14CmpDefaultRange(),
       benchmarkId: _aurixCmpBenchmark(id) ? id : null,      // un id inventado en storage no entra
     };
   } catch (_) { return def; }
@@ -75467,6 +75723,9 @@ function _intv21TodayItems(core, stories, W) {
       items.push({ factId: 'price_' + (h24 ? '24h' : 'session') + ':' + mover.id, family: 'price_move', period: h24 ? '24H' : 'session',
         kind: 'mover', priority: 3, value: +chg.toFixed(4), unit: 'pct', dir: chg > 0 ? 'up' : 'down', assetId: mover.id, assetName: mover.name,
         weight: mover.w, evidence: 'quote_change', freshness: now,
+        // PREMIUM v871 · A — la cifra publicada, redondeada UNA vez: la etiqueta del Hero
+        // la reutiliza (redondear `value`, ya recortado a 4 decimales, daba 3,8 frente a 3,9).
+        pctText: _intv21Pct(chg, 1, true),
         text: _intv4T((h24 ? 'intv21_today_mover' : 'intv21_today_mover_session') + (chg > 0 ? '_up' : '_down'), mover.name, _intv21Pct(Math.abs(chg), 1)) });
     });
   }
@@ -76471,7 +76730,15 @@ function _intv22WinLead(win, startTs) {
 }
 // Inicio · Actual · Cambio, con la unidad de cada métrica (pp para pesos).
 function _intv22Stats(metric, s) {
-  const a = s.pts[0], b = s.pts[s.pts.length - 1];
+  const a = s.pts[0];
+  let b = s.pts[s.pts.length - 1];
+  // PREMIUM v871 · 0 — en «Valor», «Último valor» es el total EN VIVO del Panel (con su hora);
+  // el cambio y el titular salen de esa misma cifra. Sin total vivo fiable, el último punto.
+  let live = false;
+  if (metric === 'value') {
+    const lv = (typeof _intv872LiveTotal === 'function') ? _intv872LiveTotal() : null;
+    if (lv && lv.at >= b.ts) { b = { ts: lv.at, v: lv.value }; live = true; }
+  }
   // CIERRE FINAL · coherencia de redondeo. Inicio, final y cambio salen de los MISMOS
   // valores originales; si a un decimal se leen iguales pero difieren, las tres cifras
   // pasan a dos decimales (nunca «3,4 → 3,4, cambio −0,1») y el titular dice «apenas».
@@ -76489,7 +76756,7 @@ function _intv22Stats(metric, s) {
   else { const dd = b.v - a.v; delta = sgn(dd, dp) + _intv21Fixed(dd, dp) + ' pp'; }
   // V7 · ¿se movió entre medias? (a la MISMA precisión publicada; ningún umbral nuevo)
   const moved = s.pts.slice(1, -1).some(p => val(p.v) !== val(a.v));
-  return { a, b, start: val(a.v), now: val(b.v), delta, moved, slight: dp === 2 };
+  return { a, b, start: val(a.v), now: val(b.v), delta, moved, slight: dp === 2, live };
 }
 // El titular RESUME y los KPIs llevan las cifras: sin repetir Inicio/Último dato/
 // Cambio ni paréntesis. La dirección sale de las MISMAS cifras que se pintan (a la
@@ -76825,7 +77092,7 @@ function _intv22EvoModuleHtml(esc) {
       </div>
       <dl class="intv22-stats">
         <div><dt>${esc(kl[0])}</dt><dd>${esc(st.start)}</dd></div>
-        <div><dt>${esc(kl[1])}</dt><dd title="${esc(lastDay)}"${stale ? '' : ` aria-label="${esc(st.now + ' · ' + lastDay)}"`}>${esc(st.now)}${stale ? `<span class="intv7-asof">${esc(_intv4T('intv7_k_asof', lastDay))}</span>` : ''}</dd></div>
+        <div><dt>${esc(kl[1])}</dt>${st.live ? `<dd data-live="1">${esc(st.now)}<span class="intv7-asof">${esc(_intv872AsOfText())}</span></dd>` : `<dd title="${esc(lastDay)}"${stale ? '' : ` aria-label="${esc(st.now + ' · ' + lastDay)}"`}>${esc(st.now)}${stale ? `<span class="intv7-asof">${esc(_intv4T('intv7_k_asof', lastDay))}</span>` : ''}</dd>`}</div>
         <div><dt${peakHelp ? ` title="${esc(peakHelp)}"` : ''}>${esc(kl[2])}${peakHelp ? `<span class="intcc-sr-only">. ${esc(peakHelp)}</span>` : ''}</dt><dd class="is-${tone}">${esc(st.delta)}</dd></div>
       </dl>
       <div class="intv21-evo-plot${anim ? ' is-anim' : ''}${g.bars ? ' is-bars' : ''}" data-chart="${g.bars ? 'bars' : 'line'}" tabindex="0" role="img"
@@ -77155,7 +77422,7 @@ function _intv22HeroTags(ctx) {
     // de X», que parecía un enlace sin descubrimiento.
     if (mv) tags.push({ id: 'tag_move', dim: 'movement', sig: mv.factId, target: 'today:' + mv.factId, tone: 'calm',
       label: mv.kind === 'driver' ? _intv4T('intv3_tag_driver', mv.assetName)
-        : _intv4T('intv51_tag_quote', mv.assetName, _intv21Pct(mv.value, 1, true), _intv4T(mv.period === '24H' ? 'intv51_p_24h' : 'intv51_p_session')) });
+        : _intv4T('intv51_tag_quote', mv.assetName, mv.pctText || _intv21Pct(mv.value, 1, true), _intv4T(mv.period === '24H' ? 'intv51_p_24h' : 'intv51_p_session')) });
     // 4 · Liquidez: la serie de Evolución que la sustenta, con su periodo real.
     try {
       const av = _intv22Availability().liquidity;
@@ -77705,6 +77972,7 @@ function _renderIntelligenceCommandCenter() {
           ${reading.sub ? `<p class="intcc-hero-sub">${esc(reading.sub)}</p>` : ''}
           ${seeChangesHtml}
           ${tagsHtml}
+          ${(typeof _intv872AsOfHtml === 'function') ? _intv872AsOfHtml(esc) : ''}
           ${chips.length ? `<div class="intcc-chips">${chips.map(c => `<span class="intcc-chip is-${esc(c.tone)}">${esc(c.label)}</span>`).join('')}</div>` : ''}
         </div>
         <div class="intcc-hero-orb-wrap">${_intccOrbHtml()}</div>
@@ -77723,6 +77991,7 @@ function _renderIntelligenceCommandCenter() {
         ${reading.sub ? `<p class="intcc-m-hero-hint">${esc(reading.sub)}</p>` : ''}
         ${seeChangesMobileHtml}
         ${tagsMobileHtml}
+        ${(typeof _intv872AsOfHtml === 'function') ? _intv872AsOfHtml(esc) : ''}
         ${ctxChips.length ? `<div class="intcc-chips">${ctxChips.map(c =>
           `<span class="intcc-chip is-${esc(c.tone)}">${esc(c.label)}</span>`).join('')}</div>` : ''}
       </div>
@@ -79277,7 +79546,7 @@ function render(animate = false) {
 
     const change24   = asset.change24h;
     const changeHtml = (!isCash && typeof change24 === 'number')
-      ? `<span class="change ${change24 >= 0 ? 'up' : 'down'}">${change24 >= 0 ? '▲' : '▼'} ${Math.abs(change24).toFixed(2)}%</span>`
+      ? `<span class="change ${change24 >= 0 ? 'up' : 'down'}">${change24 >= 0 ? '▲' : '▼'} ${((typeof _aurixPctDigits === 'function') ? _aurixPctDigits(Math.abs(change24), 2) : (Math.abs(change24)).toFixed(2))}%</span>`
       : '';
     const flashClass = (asset.prevPrice != null && asset.prevPrice !== asset.price)
       ? (asset.price > asset.prevPrice ? 'flash-up' : 'flash-down')
@@ -79359,7 +79628,7 @@ function render(animate = false) {
     if (pnlData) {
       const pSign = pnlData.abs >= 0 ? '+' : '−';
       const pCls  = pnlData.abs >= 0 ? 'up' : 'down';
-      pnlHtml = `<span class="asset-pnl ${pCls}">${pSign}${formatBase(Math.abs(pnlData.abs))} (${pSign}${Math.abs(pnlData.pct).toFixed(1)}%)</span>`;
+      pnlHtml = `<span class="asset-pnl ${pCls}">${pSign}${formatBase(Math.abs(pnlData.abs))} (${pSign}${((typeof _aurixPctDigits === 'function') ? _aurixPctDigits(Math.abs(pnlData.pct), 1) : (Math.abs(pnlData.pct)).toFixed(1))}%)</span>`;
     }
 
     const actionsHtml = isRE
@@ -79391,7 +79660,7 @@ function render(animate = false) {
       const darChangeCls  = typeof change24 === 'number'
         ? (change24 > 0.005 ? 'up' : change24 < -0.005 ? 'down' : 'flat') : '';
       const darChangeHtml = (!isCash && darChangeCls)
-        ? `<span class="dar-change ${darChangeCls}">${change24 >= 0 ? '+' : ''}${change24.toFixed(2)}%</span>`
+        ? `<span class="dar-change ${darChangeCls}">${change24 >= 0 ? '+' : '−'}${((typeof _aurixPctDigits === 'function') ? _aurixPctDigits(Math.abs(change24), 2) : (Math.abs(change24)).toFixed(2))}%</span>`
         : '';
 
       const qtyStr = (() => {
@@ -79430,8 +79699,8 @@ function render(animate = false) {
         <div class="dar-right">
           <div class="dar-value ${isCash ? '' : flashClass}"${(!isCash && prevValueBase != null) ? ` data-from="${prevValueBase.toFixed(6)}" data-to="${valueBase.toFixed(6)}"` : ''}>${primaryValueText}</div>
           ${cashIsCrossCurrency ? `<span class="dar-fx">≈ ${formatBase(valueBase)}</span>` : ''}
-          ${pnlData ? `<span class="dar-pnl ${pnlData.abs >= 0 ? 'up' : 'down'}"><span class="dar-metric-label">${t('darPnlLabel')}: </span>${pnlData.abs >= 0 ? '+' : '−'}${formatBase(Math.abs(pnlData.abs))} (${pnlData.abs >= 0 ? '+' : '−'}${Math.abs(pnlData.pct).toFixed(1)}%)</span>` : ''}
-          ${categoryValue > 0 ? `<span class="dar-cat-pct"><span class="dar-metric-label">${t('darWeightLabel')}: </span>${((valueBase / categoryValue) * 100).toFixed(1)}%</span>` : ''}
+          ${pnlData ? `<span class="dar-pnl ${pnlData.abs >= 0 ? 'up' : 'down'}"><span class="dar-metric-label">${t('darPnlLabel')}: </span>${pnlData.abs >= 0 ? '+' : '−'}${formatBase(Math.abs(pnlData.abs))} (${pnlData.abs >= 0 ? '+' : '−'}${((typeof _aurixPctDigits === 'function') ? _aurixPctDigits(Math.abs(pnlData.pct), 1) : (Math.abs(pnlData.pct)).toFixed(1))}%)</span>` : ''}
+          ${categoryValue > 0 ? `<span class="dar-cat-pct"><span class="dar-metric-label">${t('darWeightLabel')}: </span>${((typeof _aurixPctDigits === 'function') ? _aurixPctDigits((valueBase / categoryValue) * 100, 1) : ((valueBase / categoryValue) * 100).toFixed(1))}%</span>` : ''}
           ${darChangeHtml}
           <div class="dar-actions">${darActionsHtml}</div>
         </div>`;
@@ -80886,9 +81155,12 @@ async function _gsRunSearch() {
   });
 }
 
+// PREMIUM v871 · D — la etiqueta de tipo en el idioma de la interfaz (antes, siempre en inglés).
 function _gsBadgeFor(type) {
   const k = String(type || '').toLowerCase();
-  const map = { crypto:'CRYPTO', stock:'STOCK', etf:'ETF', fund:'FUND', index:'INDEX', commodity:'COMM', metal:'METAL' };
+  const es = { crypto:'CRIPTO', stock:'ACCIÓN', etf:'ETF', fund:'FONDO', index:'ÍNDICE', commodity:'MATERIA', metal:'METAL' };
+  const en = { crypto:'CRYPTO', stock:'STOCK', etf:'ETF', fund:'FUND', index:'INDEX', commodity:'COMM', metal:'METAL' };
+  const map = (typeof lang !== 'undefined' && lang === 'en') ? en : es;
   return { kind: k, label: map[k] || '' };
 }
 
@@ -83887,7 +84159,7 @@ function openAssetDetailModal(assetId) {
   const pnlRow = document.getElementById('adPnLRow');
   if (pnl) {
     const sign = pnl.abs >= 0 ? '+' : '';
-    pnlEl.textContent = `${sign}${formatBase(pnl.abs)} (${sign}${pnl.pct.toFixed(2)}%)`;
+    pnlEl.textContent = `${sign}${formatBase(pnl.abs)} (${pnl.pct < 0 ? '-' : sign}${((typeof _aurixPctDigits === 'function') ? _aurixPctDigits(Math.abs(pnl.pct), 2) : (Math.abs(pnl.pct)).toFixed(2))}%)`;
     pnlEl.className = 'ad-value ' + (pnl.abs >= 0 ? 'ad-value--pos' : 'ad-value--neg');
     pnlRow.style.display = '';
   } else {
@@ -90561,7 +90833,10 @@ function _settingsPopulate() {
   const emailEl  = document.getElementById('settingsAccountEmail');
   const statusEl = document.getElementById('settingsAccountStatus');
 
-  if (tierEl) tierEl.textContent = planTierName(plan.tier);
+  // PREMIUM v871 · F — con acceso Premium CONCEDIDO (sin suscripción) la tarjeta dice lo que el
+  // usuario tiene: Premium. Que el plan contratado sea Free lo explica la descripción en una línea.
+  const _grantedOnly = !isPremiumTier(plan.tier) && _aurixAccessGranted();
+  if (tierEl) tierEl.textContent = planTierName(_grantedOnly ? 'premium' : plan.tier);
 
   // Tier-aware description for the current-plan card (replaces the old asset
   // usage meter, removed in AURIX-MONETIZATION-1 · Phase 7 — Aurix does not cap
@@ -90585,6 +90860,9 @@ function _settingsPopulate() {
   const offerDesc = document.getElementById('planOfferDesc');
   const offerCta  = document.getElementById('planFounderCta');
   const _offerPrem = isPremiumTier(plan.tier);
+  // PREMIUM v871 · F — quien ya tiene el acceso no ve la tarjeta de venta («Conocer Aurix Premium»):
+  // no hay nada que contratar ni suscripción que gestionar.
+  { const offerCard = document.getElementById('planCardOffer'); if (offerCard) offerCard.hidden = _grantedOnly; }
   if (offerDesc) {
     const k = _offerPrem ? 'pw_active_note' : 'settingsFounderDesc';
     try { offerDesc.setAttribute('data-i18n', k); } catch (_) {}
@@ -90643,8 +90921,9 @@ function _settingsPopulate() {
       const tk = plan.tier;
       chip.setAttribute('data-tier', tk);
       chip.textContent = tk === 'founder' ? 'FOUNDER' : tk === 'premium' ? 'PREMIUM' : 'FREE';
-      // Plan contratado Free + acceso concedido: se dicen las dos cosas.
-      if (tk !== 'premium' && _aurixAccessGranted()) { chip.textContent = 'FREE · ' + _settingsT('settingsAccessGranted'); chip.setAttribute('data-access', 'granted'); }
+      // PREMIUM v871 · F — plan contratado Free + acceso concedido: la insignia dice PREMIUM, como la
+      // del menú («FREE · ACCESO PREMIUM» se leía como plan gratuito). El matiz va en la descripción.
+      if (tk !== 'premium' && _aurixAccessGranted()) { chip.textContent = 'PREMIUM'; chip.setAttribute('data-access', 'granted'); }
       else chip.removeAttribute('data-access');
     }
   });
@@ -92092,8 +92371,9 @@ try {
 
         <footer class="aurix-premium-footer">
           ${(!managed && (year || month)) ? `<p class="aurix-premium-terms is-after-benefits">${esc(t('pw_terms'))}</p>` : ''}
-          <p class="aurix-premium-trust-1">${esc(t('pw_trust'))}</p>
-          <p class="aurix-premium-microcopy">${esc(t('pw_micro'))}</p>
+          ${/* PREMIUM v871 · F — sin suscripción no hay pago: el pie de pago no aplica. */''}
+          ${grantedOnly ? '' : `<p class="aurix-premium-trust-1">${esc(t('pw_trust'))}</p>
+          <p class="aurix-premium-microcopy">${esc(t('pw_micro'))}</p>`}
           ${managed ? '' : `<button type="button" class="aurix-premium-stayfree">${esc(t('pw_stay_free'))}</button>`}
         </footer>
       </div>`;
