@@ -661,7 +661,7 @@ try { if (typeof window !== 'undefined') _aurixInstallDiagnosticsShare(window); 
 // APPJS_V y que el `app.js?v=` que index solicita. Si se queda atrás, `executedVersion`
 // nunca iguala a `expected`, la coherencia es imposible y el aviso "nueva versión
 // disponible" se queda fijo para siempre por muchas recargas que haga el usuario.
-try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '836'; } catch (_) {}
+try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '835'; } catch (_) {}
 
 // ── OWNER ÚNICO DEL AVISO "NUEVA VERSIÓN DISPONIBLE" ────────────────────────────
 // Esta app NO tiene Service Worker: todas las referencias a `navigator.serviceWorker` sólo
@@ -5022,7 +5022,6 @@ const T = {
     addLiquidity:    '+ Añadir liquidez',
     noPrices:        'precios no cargados',
     assetCount:      n => n === 1 ? '1 activo' : `${n} activos`,
-    assetCountRe:    (n, r) => `${n === 1 ? '1 activo' : n + ' activos'} + ${r === 1 ? '1 inmueble' : r + ' inmuebles'} (no incluido${r === 1 ? '' : 's'})`,
     // Sections
     distribution:    'Distribución del patrimonio',
     evolution:       'Evolución del patrimonio',
@@ -5048,7 +5047,7 @@ const T = {
     chartHoldSlow:            'Tu evolución está tardando más de lo habitual',
     chartHoldFailed:          'No hemos podido cargar tu evolución.',
     chartHoldRetry:           'Reintentar',
-    chartTipValue:   'Patrimonio',     // v876 · P0-02: el MISMO nombre que el total y que «Evolución del patrimonio»
+    chartTipValue:   'Valor cartera',
     perfSnapshotTitle: 'Resumen de rendimiento',
     perfMax:         'Máximo',
     perfMin:         'Mínimo',
@@ -5106,7 +5105,6 @@ const T = {
     fxRateLine:      (r, src, d) => `Cambio EUR/USD: 1 € = ${r} $ · ${src} · ${d}`,
     fxRateStale:     (r, d) => `Cambio EUR/USD no actual: último conocido 1 € = ${r} $ (${d}). Los totales convertidos son aproximados.`,
     fxRateNone:      'Sin tipo de cambio EUR/USD disponible: los totales convertidos son aproximados.',
-    fxAgeNow: 'ahora mismo', fxAgeMin: m => `hace ${m} min`, fxAgeH: h => `hace ${h} h`, fxAgeD: d => `hace ${d} ${d === 1 ? 'día' : 'días'}`,
     fxHeroApprox:    ' · valor aproximado',   // estado breve y neutro (≥768 px); el detalle está en Ajustes
     fxBadgeApprox:   'Variación aproximada mientras se actualiza el tipo de cambio.',
     chartReturnSince: d => `desde ${d}`,
@@ -5118,8 +5116,6 @@ const T = {
     dshRet24: (p) => `Rentabilidad 24 h: ${p}`,
     dshRet24Money: (p, m) => `Rentabilidad 24 h: ${p} · ${m}`,
     dshRet24Help: 'Sin contar aportaciones ni retiradas. La misma cifra que en Inteligencia.',
-    dshRet24At: (hm) => `a las ${hm}`,
-    dshRet24AtHelp: (hm) => `Medida con el último registro de tu historial (${hm}). El total de arriba se actualiza con cada precio; esta cifra, con cada registro.`,
     chartReturnSinceNote: d => `Rentabilidad desde el ${d}, primera fecha con valoración comparable. La curva conserva toda tu historia.`,
     chartReturnFlowNote: 'La curva muestra tu patrimonio, que también sube o baja con lo que añades o retiras. El porcentaje es la rentabilidad sin esas aportaciones ni retiradas.',
     fxBadgeBasis:    d => `Sin variación comparable en este periodo: la valoración en euros es homogénea desde el ${d}.`,
@@ -5635,10 +5631,6 @@ const T = {
     numHintDecimal:    (v, alt) => `Se lee como ${v}. Si son miles, escribe ${alt}.`,
     numHintInvalid:    'Número no válido. Usa sólo cifras y una coma para los decimales.',
     numHintPositive:   'Debe ser mayor que 0.',
-    numHintStrippedNeg:   'Sólo cantidades positivas: se ha quitado el signo «−».',
-    numHintStrippedChars: 'Sólo cifras: se han quitado letras o símbolos.',
-    numHintMax:           'Máximo superado: demasiadas cifras.',
-    numPh2:               '0,00',
     numConfirmGroup:   (v, alt) => `¿Seguro que son ${v}? Pulsa otra vez para confirmar, o escribe ${alt} si es un decimal.`,
     errQtyMustPositive:'La cantidad debe ser positiva.',
     // Insights
@@ -5914,7 +5906,6 @@ const T = {
     intcc_mhint_div:   'Tu cartera mantiene una diversificación razonable entre varias categorías.',
     intcc_mhint_watch: 'Aurix seguirá vigilando liquidez, concentración y diversificación.',
     intcc_health_title:   'Salud',
-    intcc_health_wait:    'Calculando tu salud con los precios actuales…',
     // Ayuda accesible (tooltip y descripción): qué mide Salud, sin párrafo debajo.
     intcc_health_help:    'Mide cómo se reparte el peso entre tus posiciones; no es una valoración del riesgo.',
     // ── CIERRE CORRECTIVO §4 · EL ALCANCE DE LA CIFRA ───────────────────────
@@ -6113,10 +6104,6 @@ const T = {
     intv6_k_eff_start: 'Posiciones efectivas al inicio', intv6_k_liq_start: 'Liquidez al inicio', intv6_k_liq_end: 'Liquidez al final',
     intv6_k_val_start: 'Valor inicial', intv6_k_val_end: 'Último valor', intv6_k_val_chg: 'Cambio de valor (con aportaciones)',
     intv875_k_ret: 'Rentabilidad (sin aportaciones)', intv875_ret_na: 'No disponible',
-    intv876_h_value_up_ret: (l, p) => `${l}, el valor de tu cartera subió, aportaciones incluidas; sin ellas, tu rentabilidad fue ${p}.`,
-    intv876_h_value_down_ret: (l, p) => `${l}, el valor de tu cartera bajó, retiradas incluidas; sin ellas, tu rentabilidad fue ${p}.`,
-    intv876_h_value_up_nort: l => `${l}, el valor de tu cartera subió, aportaciones incluidas. Aún no hay datos suficientes para saber qué parte fue rentabilidad.`,
-    intv876_h_value_down_nort: l => `${l}, el valor de tu cartera bajó, retiradas incluidas. Aún no hay datos suficientes para saber qué parte fue rentabilidad.`,
     intv875_k_ret_help: 'Lo que ganaron o perdieron tus inversiones en este periodo, sin contar el dinero que añadiste o retiraste.',
     intv22_h_liq_up: l => `${l}, tu liquidez ganó peso en la cartera.`,
     intv22_h_liq_down: l => `${l}, tu liquidez perdió peso en la cartera.`,
@@ -6277,9 +6264,9 @@ const T = {
     intv5_if_class_down: (c, p) => `Si todo lo que tienes en ${c} bajara un ${p}`, intv5_if_class_up: (c, p) => `Si todo lo que tienes en ${c} subiera un ${p}`, intv5_if_class_flat: c => `Si todo lo que tienes en ${c} no cambiara`,
     intv21_scn_aria: 'Escenario',
     intv21_scn_opt_top1: 'Mayor posición', intv21_scn_opt_top3: 'Tres mayores', intv21_scn_opt_class: 'Mayor clase',
-    intv21_scn_lead_top1: n => `Si ${n} cayera un 10 %, tu patrimonio invertible bajaría aproximadamente:`,
-    intv21_scn_lead_top3: n => `Si tus tres mayores posiciones (${n}) cayeran un 10 %, tu patrimonio invertible bajaría aproximadamente:`,
-    intv21_scn_lead_class: c => `Si todo lo que tienes en ${c} cayera un 10 %, tu patrimonio invertible bajaría aproximadamente:`,
+    intv21_scn_lead_top1: n => `Si ${n} cae un 10 %, tu patrimonio invertible bajaría aproximadamente:`,
+    intv21_scn_lead_top3: n => `Si tus tres mayores posiciones (${n}) caen un 10 %, tu patrimonio invertible bajaría aproximadamente:`,
+    intv21_scn_lead_class: c => `Si todo lo que tienes en ${c} cae un 10 %, tu patrimonio invertible bajaría aproximadamente:`,
     intv21_scn_viz_aria: p => `Impacto aproximado: ${p} de tu patrimonio invertible.`,
     intv21_scn_unit: 'de tu patrimonio invertible',
     intv21_scn_affected: 'Peso afectado', intv21_scn_rest: 'Resto de la cartera',
@@ -6418,7 +6405,6 @@ const T = {
     // mitad de una superficie oscura, sin buscador y sin forma de agrupar 54
     // instrumentos. Se sustituye por un combobox propio.
     cmp_pick_none: 'Elegir comparador',
-    cmp_range_off: 'Aún no hay rentabilidad certificada para este periodo',
     cmp_pick_search: 'Buscar por nombre o símbolo',
     cmp_pick_close: 'Cerrar',
     cmp_pick_empty: 'Ningún instrumento coincide con esa búsqueda.',
@@ -7148,7 +7134,6 @@ const T = {
     wsmse_dash_remove:    'Quitar del Panel',
     wspl_empty:           'Todavía no has guardado ningún plan.',
     wspl_empty_cta:       'Ver plantillas',
-    wspl_new:             '+ Nuevo plan',
     wspl_loading:         'Comprobando tus planes guardados…',
     wspl_remote_only:     'Tu cuenta tiene documentos guardados que este dispositivo todavía no puede recuperar. Siguen intactos en tu cuenta.',
     wspl_recover_note:    n => `${n === 1 ? 'Hay 1 documento antiguo' : 'Hay ' + n + ' documentos antiguos'} de tu cuenta cuya vigencia no se puede confirmar (pudo borrarse). No se restaura${n === 1 ? '' : 'n'} solo${n === 1 ? '' : 's'}.`,
@@ -7507,7 +7492,7 @@ const T = {
     // porque mezclar price return con total return sería comparar dos cosas
     // distintas y llamarlo comparación.
     wscmp_n:            'Comparador de rentabilidad',
-    wscmp_sub:          'Compara la rentabilidad de tu patrimonio con la de un índice de referencia. Todas las referencias se publican como rentabilidad de precio, sin dividendos.',
+    wscmp_sub:          'Compara la rentabilidad de tu patrimonio con la de un índice de referencia. Los cuatro índices se publican como rentabilidad de precio, sin dividendos.',
     wscmp_off:          'El comparador está desactivado en este dispositivo.',
     wsloan_save:        'Guardar simulación',
     wsloan_in_amount:   'Importe solicitado',
@@ -7531,11 +7516,6 @@ const T = {
     wsnum_negative:    'No puede ser negativo.',
     wsnum_over100:     'Debe estar entre 0 y 100 %.',
     wsnum_unrealistic: 'Poco realista: más del 30 % al año.',
-    wsnum_empty:       'Campo vacío: se calcula con 0.',
-    wsnum_chars:       'Sólo cifras: sin letras ni símbolos.',
-    wsnum_max_amount:  'Máximo 1.000.000.000.',
-    wsnum_max_years:   'Máximo 100 años.',
-    wsnum_stale:       'Los resultados no están actualizados: corrige los datos en rojo.',
     wsloan_ins_term:    (y, amt) => `Reducir ${y} años el plazo ahorra aproximadamente ${amt}.`,
     // §G — «un punto porcentual», no «un 1 %»: la simulación suma 1 pp al tipo
     // (3,5 → 4,5), no lo multiplica por 1,01. Son dos cosas distintas y la frase
@@ -7556,9 +7536,6 @@ const T = {
     wsloan_am_capital:  'Capital',
     wsloan_am_interest: 'Interés',
     wsloan_am_balance:  'Pendiente',
-    wsloan_am_year:     'Año',
-    wsloan_am_paid:     'Pagado',
-    wsloan_am_hint:     'Toca un año para ver sus meses.',
     wsloan_cmp_btn:     'Comparar escenario',
     wsloan_cmp_title:   'Escenario B',
     wsloan_cmp_newpay:  'Cuota del escenario B',
@@ -8254,8 +8231,6 @@ const T = {
     menuLangLabel:            'Idioma',
     menuCurrLabel:            'Moneda',
     menuLogout:               'Cerrar sesión',
-    menuLogoutConfirm:        '¿Cerrar sesión en este dispositivo?',
-    mktTf_1M: '30D', mktTf_1Y: '1A', mktTf_ALL: 'TOTAL',   // v876 · P1-07: las etiquetas del Panel
     // WN.P1 refinement — Aurix Premium modal (fully localized)
     // ── M.04 · PAYWALL REAL ─────────────────────────────────────────────────
     // Precios: no están aquí. Vienen de `billing_prices`, que es lo que se cobra.
@@ -8442,9 +8417,6 @@ const T = {
     settingsPrefs:            'Preferencias',
     settingsLang:             'Idioma',
     settingsCurrency:         'Moneda base',
-    settingsContrast:         'Bordes',
-    settingsContrastStd:      'Estándar',
-    settingsContrastMore:     'Reforzados',
     // SETTINGS-INVESTOR-PROFILE-1 — investor profile section copy.
     // Tone: tuning, not banking. No "risk tolerance assessment" wording.
     settingsProfileTitle:        'Perfil inversor',
@@ -8828,7 +8800,6 @@ const T = {
     addLiquidity:    '+ Add liquidity',
     noPrices:        'prices not loaded',
     assetCount:      n => n === 1 ? '1 asset' : `${n} assets`,
-    assetCountRe:    (n, r) => `${n === 1 ? '1 asset' : n + ' assets'} + ${r === 1 ? '1 property' : r + ' properties'} (not included)`,
     // Sections
     distribution:    'Portfolio distribution',
     evolution:       'Portfolio evolution',
@@ -8906,7 +8877,6 @@ const T = {
     fxRateLine:      (r, src, d) => `EUR/USD rate: €1 = $${r} · ${src} · ${d}`,
     fxRateStale:     (r, d) => `EUR/USD rate not current: last known €1 = $${r} (${d}). Converted totals are approximate.`,
     fxRateNone:      'No EUR/USD exchange rate available: converted totals are approximate.',
-    fxAgeNow: 'just now', fxAgeMin: m => `${m} min ago`, fxAgeH: h => `${h} h ago`, fxAgeD: d => `${d} ${d === 1 ? 'day' : 'days'} ago`,
     fxHeroApprox:    ' · approximate value',
     fxBadgeApprox:   'Approximate change while the exchange rate updates.',
     chartReturnSince: d => `since ${d}`,
@@ -8918,8 +8888,6 @@ const T = {
     dshRet24: (p) => `24 h return: ${p}`,
     dshRet24Money: (p, m) => `24 h return: ${p} · ${m}`,
     dshRet24Help: 'Excluding contributions and withdrawals. The same figure as in Intelligence.',
-    dshRet24At: (hm) => `as of ${hm}`,
-    dshRet24AtHelp: (hm) => `Measured at the latest record in your history (${hm}). The total above updates with every price; this figure, with every record.`,
     chartReturnSinceNote: d => `Return since ${d}, the first date with a comparable valuation. The chart keeps your full history.`,
     chartReturnFlowNote: 'The chart shows your wealth, which also rises or falls with what you add or withdraw. The percentage is the return excluding those contributions and withdrawals.',
     fxBadgeBasis:    d => `No comparable change for this period: euro valuations are consistent from ${d}.`,
@@ -9412,10 +9380,6 @@ const T = {
     numHintDecimal:    (v, alt) => `Read as ${v}. For thousands, type ${alt}.`,
     numHintInvalid:    'Not a valid number. Use digits and a dot for decimals.',
     numHintPositive:   'Must be greater than 0.',
-    numHintStrippedNeg:   'Positive amounts only: the “−” sign was removed.',
-    numHintStrippedChars: 'Digits only: letters or symbols were removed.',
-    numHintMax:           'Maximum exceeded: too many digits.',
-    numPh2:               '0.00',
     numConfirmGroup:   (v, alt) => `Is it really ${v}? Press again to confirm, or type ${alt} for a decimal.`,
     errQtyMustPositive:'The quantity must be positive.',
     // Insights
@@ -9620,7 +9584,6 @@ const T = {
     intcc_mhint_div:   'Your portfolio keeps a reasonable spread across several categories.',
     intcc_mhint_watch: 'Aurix will keep watching liquidity, concentration and diversification.',
     intcc_health_title:   'Health',
-    intcc_health_wait:    'Calculating your health with current prices…',
     intcc_health_help:    'Measures how weight is spread across your positions; it is not a risk rating.',
     intv17_health_metric: 'Weight spread across positions',
     intv16_health_scope: 'measures how weight is spread across your positions; it is not a grade on your decisions nor a measure of risk',
@@ -9766,10 +9729,6 @@ const T = {
     intv6_k_eff_start: 'Effective positions at start', intv6_k_liq_start: 'Cash at start', intv6_k_liq_end: 'Cash at end',
     intv6_k_val_start: 'Starting value', intv6_k_val_end: 'Latest value', intv6_k_val_chg: 'Value change (incl. contributions)',
     intv875_k_ret: 'Return (excl. contributions)', intv875_ret_na: 'Not available',
-    intv876_h_value_up_ret: (l, p) => `${l}, your portfolio value rose, contributions included; without them, your return was ${p}.`,
-    intv876_h_value_down_ret: (l, p) => `${l}, your portfolio value fell, withdrawals included; without them, your return was ${p}.`,
-    intv876_h_value_up_nort: l => `${l}, your portfolio value rose, contributions included. There is not enough data yet to tell how much was return.`,
-    intv876_h_value_down_nort: l => `${l}, your portfolio value fell, withdrawals included. There is not enough data yet to tell how much was return.`,
     intv875_k_ret_help: 'What your investments gained or lost in this period, not counting money you added or withdrew.',
     intv22_h_liq_up: l => `${l}, cash took up more of your portfolio.`,
     intv22_h_liq_down: l => `${l}, cash took up less of your portfolio.`,
@@ -10039,7 +9998,6 @@ const T = {
     cmp_a11y: (mine, other) => `Performance comparison between ${mine} and ${other}, rebased to 100 at the first common date.`,
     cmp_b_sp500: 'S&P 500', cmp_b_ndx100: 'Nasdaq 100', cmp_b_btc: 'Bitcoin', cmp_b_gold: 'Gold',
     cmp_pick_none: 'Choose comparator',
-    cmp_range_off: 'No certified return for this period yet',
     cmp_pick_search: 'Search by name or symbol',
     cmp_pick_close: 'Close',
     cmp_pick_empty: 'No instrument matches that search.',
@@ -10560,7 +10518,6 @@ const T = {
     wsmse_dash_remove:    'Remove from Dashboard',
     wspl_empty:           'You have not saved any plan yet.',
     wspl_empty_cta:       'See templates',
-    wspl_new:             '+ New plan',
     wspl_loading:         'Checking your saved plans…',
     wspl_remote_only:     'Your account has saved documents that this device cannot recover yet. They remain intact in your account.',
     wspl_recover_note:    n => `${n === 1 ? 'There is 1 old document' : 'There are ' + n + ' old documents'} in your account whose status cannot be confirmed (it may have been deleted). ${n === 1 ? 'It is' : 'They are'} not restored automatically.`,
@@ -10894,7 +10851,7 @@ const T = {
     wsloan_n:           'Loan simulator',
     wsloan_sub:         'Simulate any financing and understand its real cost.',
     wscmp_n:            'Return comparator',
-    wscmp_sub:          'Compare your portfolio return against a benchmark index. All benchmarks are published as price return, without dividends.',
+    wscmp_sub:          'Compare your portfolio return against a benchmark index. All four are published as price return, without dividends.',
     wscmp_off:          'The comparator is switched off on this device.',
     wsloan_save:        'Save simulation',
     wsloan_in_amount:   'Loan amount',
@@ -10915,11 +10872,6 @@ const T = {
     wsnum_negative:    'Cannot be negative.',
     wsnum_over100:     'Must be between 0 and 100%.',
     wsnum_unrealistic: 'Unrealistic: more than 30% a year.',
-    wsnum_empty:       'Empty field: calculated as 0.',
-    wsnum_chars:       'Digits only: no letters or symbols.',
-    wsnum_max_amount:  'Maximum 1,000,000,000.',
-    wsnum_max_years:   'Maximum 100 years.',
-    wsnum_stale:       'Results are not up to date: fix the fields in red.',
     wsloan_ins_term:    (y, amt) => `Cutting ${y} years off the term saves about ${amt}.`,
     wsloan_ins_rate:    (amt, a, b) => `One percentage point more on the rate (${a} → ${b}) raises the payment by ${amt}/mo.`,
     wsloan_ct_title:    'Which loan is being simulated',
@@ -10935,9 +10887,6 @@ const T = {
     wsloan_am_capital:  'Principal',
     wsloan_am_interest: 'Interest',
     wsloan_am_balance:  'Balance',
-    wsloan_am_year:     'Year',
-    wsloan_am_paid:     'Paid',
-    wsloan_am_hint:     'Tap a year to see its months.',
     wsloan_cmp_btn:     'Compare scenario',
     wsloan_cmp_title:   'Scenario B',
     wsloan_cmp_newpay:  'Scenario B payment',
@@ -11590,8 +11539,6 @@ const T = {
     menuLangLabel:            'Language',
     menuCurrLabel:            'Currency',
     menuLogout:               'Sign out',
-    menuLogoutConfirm:        'Sign out on this device?',
-    mktTf_1M: '30D', mktTf_1Y: '1Y', mktTf_ALL: 'ALL',
     // WN.P1 refinement — Aurix Premium modal (fully localized)
     pw_open:           'See Aurix Premium',
     pw_eyebrow:        'AURIX PREMIUM',
@@ -11756,9 +11703,6 @@ const T = {
     settingsPrefs:            'Preferences',
     settingsLang:             'Language',
     settingsCurrency:         'Base currency',
-    settingsContrast:         'Borders',
-    settingsContrastStd:      'Standard',
-    settingsContrastMore:     'Enhanced',
     settingsProfileTitle:        'Investor profile',
     settingsPrefsTitle:          'Preferences',
     settingsProfileSub:          'Adjust how Aurix interprets your portfolio signals.',
@@ -13578,7 +13522,6 @@ let _aurixPrevAssetCount = (() => {
   return 0;
 })();
 
-var _aurixDerivedStateInit = false;   // v876 · P1-23 — `var`: legible antes de su línea (sin TDZ)
 function save(context) {
   try {
     try { if (typeof _aurixSyncState !== 'undefined') _aurixSyncState.lastSaveContext = context || 'mutation'; } catch (_) {}
@@ -13616,10 +13559,7 @@ function save(context) {
     // ALLOCATION formulas see fresh data without waiting for the next
     // market:update tick. recomputeDerivedFinancialState is idempotent
     // and guarded by an internal `processing` flag.
-    // v876 · P1-23 — un save() de la CARGA (antes de declararse el estado derivado) lanzaba
-    // «Cannot access 'DERIVED_FINANCIAL_STATE' before initialization» en consola. Antes de esa
-    // declaración el recálculo no puede hacer nada; después, se ejecuta igual que siempre.
-    if (_aurixDerivedStateInit === true && typeof recomputeDerivedFinancialState === 'function') {
+    if (typeof recomputeDerivedFinancialState === 'function') {
       try { recomputeDerivedFinancialState('mutation-sync'); }
       catch (e) { console.warn('[portfolio] derived recompute failed:', e?.message); }
     }
@@ -13666,34 +13606,14 @@ function _ledgerTrade(asset, type, qty, price, ts, realized) {
   // wealthLedger — a buy adds invested capital, a sell removes it.
   try {
     if (asset) {
-      // v876 · P0-09 / P0-10 — el flujo es el VALOR DE MERCADO de lo que entra o sale, ahora: el mismo
-      // salto que registra la serie (que valora con `asset.price` y `assetNativeValue`). Antes era
-      // cantidad × precio de COMPRA: (a) con oro en gramos multiplicaba gramos por el precio de la ONZA
-      // (≈31× de más, sin pureza) y la rentabilidad fallaba cerrada; (b) comprar por debajo del mercado
-      // dejaba la diferencia dentro de la rentabilidad aunque ocurrió antes de que Aurix la midiera.
-      // El coste (costBasis, transacción, «vs coste») sigue siendo el precio de compra: no se toca.
-      // Todas las llamadas son de este instante (Date.now()), así que el precio de mercado vigente es
-      // el correcto. Sin precio de mercado válido se conserva el cálculo anterior.
-      let _flowNative = (Number(qty) || 0) * (Number(price) || 0);
-      try {
-        const _mkt = Number(asset.price);
-        if (asset.type !== 'cash' && Number.isFinite(_mkt) && _mkt > 0 && typeof assetNativeValue === 'function') {
-          const _v = assetNativeValue(Object.assign({}, asset, { qty: Number(qty) || 0 }));
-          if (Number.isFinite(_v) && _v >= 0) _flowNative = _v;
-        }
-      } catch (_) {}
-      const usd = _nativeToUSD(_flowNative, asset.assetCurrency);
-      // El COSTE de la operación (cantidad × precio de la operación) viaja aparte: es lo que Inteligencia
-      // publica como «coste registrado» (`_aurixRegisteredOperations`), y ya no es el importe del flujo.
-      const _costUSD = _nativeToUSD((Number(qty) || 0) * (Number(price) || 0), asset.assetCurrency);
+      const usd = _nativeToUSD((Number(qty) || 0) * (Number(price) || 0), asset.assetCurrency);
       if (Number.isFinite(usd) && usd > 0) {
         // A1 — la intención aquí la determina el MECANISMO sin ambigüedad: ésta es
         // la ruta interna de compraventa, declarada interna por el propio contrato
         // del ledger (app.js:11062-11068). No es una inferencia.
         _aurixCaptureFlow(type === 'sell' ? 'asset_remove' : 'asset_add',
           type === 'sell' ? -usd : usd, ts, asset.id, null, 'user',
-          Object.assign({ intent: type === 'sell' ? 'INTERNAL_SELL' : 'INTERNAL_BUY' },
-            Number.isFinite(_costUSD) ? { costUSD: +(type === 'sell' ? -_costUSD : _costUSD).toFixed(2) } : {}));
+          { intent: type === 'sell' ? 'INTERNAL_SELL' : 'INTERNAL_BUY' });
       }
     }
   } catch (_) {}
@@ -14022,33 +13942,6 @@ function _aurixNewFlowId() {
 // Append a flow, idempotent by id. `extra.flowId` fija una identidad estable
 // (owner de cash); sin él se conserva el id determinista legacy, que sigue siendo
 // correcto para eventos que nunca se editan (asset_add/asset_remove de trades).
-// v876 · P0-10 — EL COSTE DE UNA OPERACIÓN, EN CUALQUIER DISPOSITIVO. Desde v876 el importe de un flujo
-// asset_add / asset_remove es el VALOR DE MERCADO de lo que entra o sale (lo que neutraliza la serie), así que
-// no puede publicarse como «coste registrado». El coste es cantidad × precio de la OPERACIÓN, y vive en la
-// transacción de la posición con el mismo instante y el mismo lado — que se sincroniza con la cartera, a
-// diferencia de `costUSD`, que sólo existe en el dispositivo que la capturó. Orden: transacción ⇒ `costUSD`
-// local ⇒ `amountUSD` (filas anteriores a v876, donde el importe ERA el coste). Con signo del flujo.
-// Primer instante en que un flujo de compraventa puede valer a mercado (v876, 3-12-2026, 00:00 UTC).
-const _AURIX_FLOW_MARKET_SINCE = Date.UTC(2026, 11, 3);
-function _aurixFlowCostUSD(f) {
-  try {
-    const sign = Number(f.amountUSD) < 0 ? -1 : 1;
-    const a = (f && f.assetId && typeof assets !== 'undefined' && Array.isArray(assets))
-      ? assets.find(x => x && String(x.id) === String(f.assetId)) : null;
-    const side = sign < 0 ? 'sell' : 'buy';
-    const tx = (a && Array.isArray(a.transactions))
-      ? a.transactions.find(t => t && Number(t.ts) === Number(f.ts) && String(t.type || 'buy').toLowerCase() === side && !t.opening) : null;
-    if (tx && Number.isFinite(Number(tx.qty)) && Number.isFinite(Number(tx.price)) && typeof _nativeToUSD === 'function') {
-      const usd = _nativeToUSD(Math.abs(Number(tx.qty) * Number(tx.price)), a.assetCurrency);
-      if (Number.isFinite(usd)) return sign * usd;
-    }
-    if (Number.isFinite(Number(f.costUSD))) return Number(f.costUSD);
-    // Desde v876 el importe ES valor de mercado: sin transacción ni `costUSD` el coste no se conoce y
-    // no se publica (falla cerrado). La fecha viaja con la fila; un campo nuevo no (sólo es local).
-    if (Number(f.ts) >= _AURIX_FLOW_MARKET_SINCE) return NaN;
-  } catch (_) {}
-  return f ? f.amountUSD : NaN;
-}
 function _aurixCaptureFlow(kind, amountUSD, ts, assetId, note, source, extra) {
   try {
     if (!Number.isFinite(amountUSD) || Math.round(Math.abs(amountUSD) * 100) === 0) return; // never NaN / ~0
@@ -14961,13 +14854,7 @@ function _aurixBackfillFlowsFromTransactions() {
         // financiero: fuera, siempre.
         if (tx.opening === true) continue;
         scanned++;
-        // v876 · P0-09 / P0-10 — la MISMA valoración que la captura en vivo (`_ledgerTrade`): el precio de
-        // mercado del momento si la transacción lo guardó (`mkt`, altas desde v876) y la fórmula del oro
-        // (gramos × pureza × spot/onza). Sin `mkt`, el precio de la operación, como antes.
-        const _txPx = (Number.isFinite(Number(tx.mkt)) && Number(tx.mkt) > 0) ? Number(tx.mkt) : Number(tx.price);
-        const native = (a.karat != null && String(a.ticker || '').toUpperCase() === 'XAU' && typeof _goldGrams === 'function')
-          ? Math.abs(_goldGrams(Number(tx.qty), a.goldUnit || 'g') * _goldPurity(a.karat) * (_txPx / OZ_TO_G))
-          : Math.abs(Number(tx.qty) * _txPx);
+        const native = Math.abs(Number(tx.qty) * Number(tx.price));
         // Tx PASADA en EUR: ancla 0,92 (el tipo del cliente en aquel escalón), no el de hoy (TWR estable).
         const _cur = String(a.assetCurrency || 'USD').toUpperCase();
         const usd = (_cur === 'EUR') ? native / _AURIX_EUR_ANCHOR
@@ -15755,19 +15642,13 @@ function _aurixNumSubmitReject(el) {
   try { _aurixNumHint(el, String(el.value || '').trim() === '' ? t('numHintPositive') : '', true); if (String(el.value || '').trim() !== '') _aurixNumHintFor(el); } catch (_) {}
   try { el.focus(); } catch (_) {}
 }
-// v876 · P0-11 — más de 15 cifras enteras ya no se representan con exactitud: máximo superado.
-function _aurixNumTooLong(el) {
-  try { return (String((el && el.value) || '').replace(/\s/g, '').split(/[.,](?=\d{0,2}$)/)[0] || '').replace(/\D/g, '').length > 15; } catch (_) { return false; }
-}
 function _aurixNumUntouched(el) { return !!(el && el.dataset.numExact != null && el.dataset.numText === el.value); }
 
 // La pista vive al final del grupo del campo (no junto al input: hay filas flex).
 function _aurixNumHint(el, msg, warn) {
   if (!el) return;
   let h = el.__aurixNumHint;
-  // v876 · P1-01 — el campo se marca con su error (borde rojo) y se desmarca al resolverse.
-  if (!msg) { if (h) { h.hidden = true; h.textContent = ''; h.classList.remove('is-warn'); } try { el.removeAttribute('aria-invalid'); } catch (_) {} return; }
-  try { if (warn) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid'); } catch (_) {}
+  if (!msg) { if (h) { h.hidden = true; h.textContent = ''; h.classList.remove('is-warn'); } return; }
   if (!h) {
     h = document.createElement('span');
     h.className = 'input-hint num-hint';
@@ -15780,15 +15661,7 @@ function _aurixNumHint(el, msg, warn) {
   h.textContent = msg; h.hidden = false; h.classList.toggle('is-warn', !!warn);
 }
 function _aurixNumHintFor(el) {
-  if (!el || _aurixNumUntouched(el)) return _aurixNumHint(el, '');
-  // v876 · P0-11 — qué se ha quitado, aunque el campo quede vacío.
-  const _strip = el.dataset.numStripped;
-  if (_strip === 'neg') return _aurixNumHint(el, t('numHintStrippedNeg'), true);
-  if (_strip === 'chars') return _aurixNumHint(el, t('numHintStrippedChars'), true);
-  if (String(el.value || '').trim() === '') return _aurixNumHint(el, '');
-  // v876 · P0-11 — demasiadas cifras: no es «número no válido» sino un máximo superado (más de 15
-  // cifras enteras ya no se representan con exactitud).
-  if (_aurixNumTooLong(el)) return _aurixNumHint(el, t('numHintMax'), true);
+  if (!el || _aurixNumUntouched(el) || String(el.value || '').trim() === '') return _aurixNumHint(el, '');
   const L = el.dataset.numLang;
   const r = _aurixReadNumberText(String(el.value), L);
   if (!Number.isFinite(r.value)) {
@@ -15826,14 +15699,9 @@ function attachFormatter(input) {
   if (!input || input.__aurixNum) return;
   input.__aurixNum = true;
   input.addEventListener('input', () => {
-    // v876 · P0-11 — lo que se quita se DICE (antes «−5» o una letra desaparecían en silencio).
-    // El aviso se queda mientras se sigue tecleando («−5» ⇒ «5» con el aviso); se limpia al vaciar el campo
-    // o al volver a entrar en él.
-    if (String(input.value || '') === '') delete input.dataset.numStripped;
-    if (input.dataset.numPositive === '1' && /-/.test(input.value)) { input.value = input.value.replace(/-/g, ''); input.dataset.numStripped = 'neg'; }
+    if (input.dataset.numPositive === '1' && /-/.test(input.value)) input.value = input.value.replace(/-/g, '');
     const v = input.value;
     const clean = v.replace(/[^\d.,\-]/g, '');
-    if (clean !== v) input.dataset.numStripped = 'chars';
     if (clean !== v) {
       const pos = (typeof input.selectionStart === 'number') ? input.selectionStart : v.length;
       const keep = v.slice(0, pos).replace(/[^\d.,\-]/g, '').length;
@@ -15846,7 +15714,6 @@ function attachFormatter(input) {
     }
     _aurixNumHintFor(input);
   });
-  input.addEventListener('focus', () => { if (input.dataset.numStripped) { delete input.dataset.numStripped; _aurixNumHintFor(input); } });
   input.addEventListener('blur', () => {
     if (_aurixNumUntouched(input) || String(input.value || '').trim() === '') return;
     if (input.dataset.numAmbigFor === input.value) return;   // ya canónico y sin tocar desde entonces
@@ -15862,10 +15729,8 @@ function attachFormatter(input) {
       if (input.dataset.numAmbigOk === input.value) input.dataset.numAmbigOk = txt;
     }
     input.value = txt;
-    // v876 · P1-01 — sin ambigüedad, al salir se conserva el aviso que corresponda («Debe ser mayor que 0»).
-    if (r.ambiguous === 'group' || r.ambiguous === 'decimal') _aurixNumHint(input, r.ambiguous === 'group' ? t('numHintGroup')(txt, r.alt) : t('numHintDecimal')(txt, r.alt));
-    else if (input.dataset.numPositive === '1' && !(r.value > 0)) _aurixNumHint(input, t('numHintPositive'), true);
-    else _aurixNumHint(input, '');
+    _aurixNumHint(input, r.ambiguous === 'group' ? t('numHintGroup')(txt, r.alt)
+      : r.ambiguous === 'decimal' ? t('numHintDecimal')(txt, r.alt) : '');
   });
   if (input.form) input.form.addEventListener('reset', () => {
     ['numExact', 'numText', 'numAmbig', 'numAmbigOk', 'numAmbigFor', 'numAmbigValue', 'numAmbigAlt'].forEach(k => { delete input.dataset[k]; });
@@ -15885,23 +15750,9 @@ function formatCurrency(amount, currency) {
   }).format(amount);
 }
 function formatBase(amount) { return formatCurrency(amount, baseCurrency); }
-// v876 · P0-08 (D-06) — cifra abreviada con el convenio del idioma: «17,7 mil» / «1,35 M» en español,
-// «17.7K» / «1.35M» en inglés. Sin idioma declarado (pruebas aisladas) se mantiene el formato inglés.
-function _aurixCompactNum(v, maxFrac) {
-  const es = (typeof lang !== 'undefined' && lang !== 'en');
-  try { return new Intl.NumberFormat(es ? 'es-ES' : 'en-US', { notation: 'compact', maximumFractionDigits: maxFrac == null ? 1 : maxFrac }).format(v); }
-  catch (_) { return String(Math.round(v)); }
-}
 function formatShort(amount) {
-  const abs = Math.abs(amount);
-  if (abs >= 1_000 && typeof lang !== 'undefined' && lang !== 'en') {
-    // Español: la moneda detrás, como en el total («17,7 mil €»).
-    // Cabe en el centro del donut (~78 px a 360): sin decimal desde 100 mil y «$» en vez de «US$».
-    const sym = baseCurrency === 'EUR' ? '€' : (baseCurrency === 'USD' ? '$' : baseCurrency);
-    const fr = abs >= 1e8 ? 0 : abs >= 1e6 ? (abs >= 1e7 ? 1 : 2) : (abs >= 1e5 ? 0 : 1);
-    return (amount < 0 ? '−' : '') + _aurixCompactNum(abs, fr) + '\u00a0' + sym;
-  }
   const sym = baseCurrency === 'EUR' ? '€' : '$';
+  const abs = Math.abs(amount);
   if (abs >= 1_000_000) return sym + (amount / 1_000_000).toFixed(2) + 'M';
   if (abs >= 1_000)     return sym + (amount / 1_000).toFixed(1) + 'K';
   return formatBase(amount);
@@ -16102,24 +15953,10 @@ function _aurixFxEurInvolved() {
   const list = (typeof activeAssets === 'function') ? activeAssets() : [];
   return list.some(a => { if (!a || a.type === 'real_estate') return false; const c = String(a.assetCurrency || 'USD').toUpperCase(); return c !== base && (c === 'EUR' || base === 'EUR'); });
 }
-// v876 · P1-13 — cuándo es el tipo, sin ambigüedad de día/mes y con su antigüedad:
-// «3 dic, 11:15 · hace 12 min» / «Dec 3, 11:15 AM · 12 min ago».
-function _aurixFxWhen(at) {
-  try {
-    if (!Number.isFinite(Number(at))) return '';
-    const en = (typeof lang !== 'undefined' && lang === 'en');
-    const d = new Date(Number(at)).toLocaleString(en ? 'en-US' : 'es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-    const now = (typeof _aurixNow === 'function') ? _aurixNow() : Date.now();
-    const m = Math.floor((now - Number(at)) / 60000);
-    if (!(m >= 0)) return d;
-    const age = m < 1 ? t('fxAgeNow') : m < 60 ? t('fxAgeMin')(m) : m < 1440 ? t('fxAgeH')(Math.floor(m / 60)) : t('fxAgeD')(Math.floor(m / 1440));
-    return d + ' · ' + age;
-  } catch (_) { return ''; }
-}
 function _aurixFxNoteText(st) {
   const loc = (typeof lang !== 'undefined' && lang === 'en') ? 'en-GB' : 'es-ES';
   const r = st.rate ? st.rate.toLocaleString(loc, { minimumFractionDigits: 4, maximumFractionDigits: 4 }) : '';
-  const d = (typeof _aurixFxWhen === 'function') ? _aurixFxWhen(st.at) : '';
+  const d = st.at ? new Date(st.at).toLocaleString(loc, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
   return st.status === 'live' ? t('fxRateLine')(r, st.source, d) : st.status === 'stale' ? t('fxRateStale')(r, d) : t('fxRateNone');
 }
 // Procedencia verificable del tipo (valor, fuente, fecha) en Ajustes; devuelve el estado.
@@ -16130,7 +15967,7 @@ function _aurixFxNoteRender() {
     if (el) {
       const loc = (typeof lang !== 'undefined' && lang === 'en') ? 'en-GB' : 'es-ES';
       const r = st.rate ? st.rate.toLocaleString(loc, { minimumFractionDigits: 4, maximumFractionDigits: 4 }) : '';
-      const d = (typeof _aurixFxWhen === 'function') ? _aurixFxWhen(st.at) : '';
+      const d = st.at ? new Date(st.at).toLocaleString(loc, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
       el.textContent = st.status === 'live' ? t('fxRateLine')(r, st.source, d)
                      : st.status === 'stale' ? t('fxRateStale')(r, d) : t('fxRateNone');
       el.classList.toggle('is-warn', st.status !== 'live');
@@ -16999,10 +16836,7 @@ function migrateLegacyAssetToTransactions(asset) {
   const isGold = asset.ticker === 'XAU' && asset.karat;
   const effectiveOz = isGold ? (_goldGrams(asset.qty, asset.goldUnit || 'g') * _goldPurity(asset.karat) / OZ_TO_G) : 0;
   const avgPrice = (isGold && effectiveOz > 0) ? (asset.costBasis / effectiveOz) : (asset.costBasis / asset.qty);
-  // P2-COSTE-LEGADO: la operación sintética nace con el contrato de precio nuevo. Sin la marca,
-  // sanitizeTransactionPrices la trataba como precio del parser antiguo y dividía entre 100 todo
-  // coste unitario > 100.000 (un inmueble o una BRK.A heredados), recortando el coste 100×.
-  asset.transactions = [{ type: 'buy', qty: asset.qty, price: avgPrice, ts: Date.now(), pv: _AURIX_TX_PRICE_CONTRACT, pvPrice: avgPrice }];
+  asset.transactions = [{ type: 'buy', qty: asset.qty, price: avgPrice, ts: Date.now() }];
 }
 
 function syncQtyFromTransactions(asset) {
@@ -18237,8 +18071,6 @@ const DERIVED_FINANCIAL_STATE = {
     lastSource:     null,
   },
 };
-_aurixDerivedStateInit = true;   // v876 · P1-23 — ver save()
-
 
 // ── FC-10: Financial formula runtime ──────────────────────────────────────────
 // Deterministic, sync-only, pure formula engine. Consumes immutable financial
@@ -21947,7 +21779,7 @@ function _formatComputedValue(v, format) {
     // AW-3: render allocation objects as "SYMBOL (xx.x%)" instead of raw JSON.
     if (v.symbol) {
       const pct = (typeof v.allocation === 'number')
-        ? ` (${((typeof _aurixPct1 === 'function') ? _aurixPct1(v.allocation * 100) : (v.allocation * 100).toFixed(1) + '%')})`
+        ? ` (${(v.allocation * 100).toFixed(1)}%)`
         : '';
       return _escapeWorkspaceText(v.symbol + pct);
     }
@@ -22663,7 +22495,7 @@ function _renderWorkspaceMobileLegacy(sheet) {
   // touched.
 
   const snap   = (typeof _aurixHealthSnapshot === 'function') ? _aurixHealthSnapshot() : null;
-  const score  = { score: null, tone: 'neutral' };   // índice antiguo retirado (v876)
+  const score  = (typeof _aurixHealthScore  === 'function') ? _aurixHealthScore(snap) : { score: null, tone: 'neutral' };
   const assetCount = snap ? snap.assetCount : 0;
 
   // Empty-state branch: cockpit only activates with real holdings.
@@ -23714,18 +23546,6 @@ function _wsSurfaceHeadHtml(o) {
       </details>` : ''}
     </header>${actions}${wrap ? '</div>' : ''}`;
 }
-// v876 · P1-17 — la ayuda «?» de cada herramienta (un <details> nativo) se cierra al tocar fuera y con
-// Escape: abierta tapaba los campos de debajo y sólo se cerraba volviendo a pulsar «?».
-if (typeof document !== 'undefined' && !window.__aurixWshHelpWired) {
-  window.__aurixWshHelpWired = true;
-  document.addEventListener('click', e => {
-    try { document.querySelectorAll('details.wsh-bar-help[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }); } catch (_) {}
-  }, true);
-  document.addEventListener('keydown', e => {
-    if (e.key !== 'Escape') return;
-    try { document.querySelectorAll('details.wsh-bar-help[open]').forEach(d => { d.open = false; const s = d.querySelector('summary'); if (s) s.focus(); }); } catch (_) {}
-  });
-}
 // ── EL ESTADO QUE PUBLICA LA BARRA, Y SÓLO EL DEMOSTRABLE ──────────────────────────────────
 // «Guardado» exige que el almacén haya aceptado la escritura (`_wsToolEditId` sólo se fija tras
 // un `_ws4Persist` correcto) y que no haya cambios desde entonces. Si la subida remota de ese
@@ -23952,21 +23772,6 @@ function _wsWorkWire() {
 function _wsNavBackGuarded(fromPop) {
   let dirty = false;
   try { dirty = _wshView === 'tool' && _wsToolDirty === true && _wsCanPersist(); } catch (_) { dirty = false; }
-  // v876 · P1-03 — LA MISMA REGLA EN ESCENARIOS: editado y guardable ⇒ se pregunta al salir.
-  let scen = false;
-  try { scen = !dirty && _wshView === 'scenario' && _wsbDirty === true && _wsbTouched === true && _wsCanPersist() && !!(_wsbTwoWay() || {}).ok; } catch (_) { scen = false; }
-  if (scen) {
-    const restoreS = () => { if (fromPop) { try { history.pushState(Object.assign({}, history.state || {}, { aurixWork: 1 }), ''); _wsWorkHist = true; } catch (_) {} } };
-    _wsChoiceModal({
-      title: t('wsexit_title'), text: t('wsexit_text'),
-      options: [
-        { label: t('wsexit_save'), primary: true, run: () => { restoreS(); _wsbSaveInstance(); } },
-        { label: t('wsexit_discard'), danger: true, run: () => { _wsbTouched = false; _wsNavBack(); } },
-      ],
-      onCancel: restoreS,
-    });
-    return;
-  }
   if (!dirty) { _wsNavBack(); return; }
   const restore = () => { if (fromPop) { try { history.pushState(Object.assign({}, history.state || {}, { aurixWork: 1 }), ''); _wsWorkHist = true; } catch (_) {} } };
   _wsChoiceModal({
@@ -25452,7 +25257,6 @@ function _wsOpenSurface(key, opts) {
   // silencio un documento que el usuario no abrió, que es exactamente la decisión
   // que §4 prohíbe tomar por él.
   if (k === 'scenario' && !(opts && opts.keepDoc)) { _wsbEditId = null; _wsbDirty = true; }
-  if (k === 'scenario') _wsbTouched = false;
   _wshView = (k === 'projection') ? 'planning' : k;
   renderWorkspaceHome();
   return true;
@@ -26860,10 +26664,7 @@ function _renderDashboardPlans() {
   }).join('');
   const _rec = (typeof _wsDocsPullSkippedAbsent === 'number' && _wsDocsPullSkippedAbsent > 0)
     ? `<p class="wspl-note is-warn">${esc(t('wspl_recover_note')(_wsDocsPullSkippedAbsent))} <button type="button" class="wspl-link" data-ws-recover>${esc(t('wspl_recover_btn'))}</button></p>` : '';
-  // v876 · P1-21 — con planes guardados también se puede empezar uno nuevo desde aquí (antes sólo desde
-  // Espacio › herramienta › Guardar). Lleva a las plantillas, como el botón del estado vacío.
-  const headNew = head.replace('</header>', `<button type="button" class="wspl-new" data-wspl-templates>${esc(t('wspl_new'))}</button></header>`);
-  return `${headNew}<section class="wsx-grp" data-wsx-grp="plans"><h3 class="wsx-gtitle">${esc(t('wspl_title'))}</h3>${_rec}
+  return `${head}<section class="wsx-grp" data-wsx-grp="plans"><h3 class="wsx-gtitle">${esc(t('wspl_title'))}</h3>${_rec}
     <div class="wspl-grid" id="wsPlansGrid" data-wspl-n="${docs.length}">${cards}</div></section>${pinnedHtml}
     <span id="dashReorderHintPlans" class="intcc-sr-only">${esc(t('dash_reorder_hint_plans'))}</span>`;
 }
@@ -27974,12 +27775,6 @@ function _wsbTwoWay() {
 // DOS SERIES, ETIQUETADAS. §11 prohíbe distinguirlas sólo por color: cada línea
 // lleva su nombre al final, y el gráfico entero tiene una alternativa textual
 // para quien no puede verlo.
-// v876 · P0-08 — % entero con miles agrupados y el convenio del idioma («+1.250 %» / «+1,250%»).
-function _wsbFmtPctInt(n) {
-  const en = (typeof lang !== 'undefined' && lang === 'en');
-  try { return new Intl.NumberFormat(en ? 'en-US' : 'es-ES', { useGrouping: 'always', maximumFractionDigits: 0 }).format(n) + (en ? '%' : '\u202f%'); }
-  catch (_) { return String(n) + '%'; }
-}
 function _wsbTwoLineChartHtml(cmp) {
   const esc = _intccEsc;
   const W = 360, H = 190, padL = 12, padR = 12, padT = 16, padB = 28;
@@ -28171,7 +27966,7 @@ function _wsbImpactInnerHtml(cmp) {
       </div>
       <div class="wsb-impact-uplift">
         <span class="wsb-impact-delta">${spread >= 0 ? '+' : '−'}${esc(_wsbMoney(Math.abs(spread)))}</span>
-        ${spreadPct != null ? `<span class="wsb-impact-pct">${spreadPct >= 0 ? '+' : '−'}${(typeof _wsbFmtPctInt === 'function') ? _wsbFmtPctInt(Math.abs(spreadPct)) : Math.abs(spreadPct) + '%'}</span>`
+        ${spreadPct != null ? `<span class="wsb-impact-pct">${spreadPct >= 0 ? '+' : '−'}${Math.abs(spreadPct)}%</span>`
                             : `<span class="wsb-impact-pct is-na">${esc(t('wsb_pct_na'))}</span>`}
         <span class="wsb-impact-cap">${esc(t('wsb_impact_spread'))}</span>
       </div>`;
@@ -28228,7 +28023,7 @@ function _wsbParamInput(el) {
   // Tocar un supuesto deja la instancia abierta DESALINEADA con lo que se ve, y
   // la barra lo dice en el mismo gesto: nada de un «Guardado ✓» que describa
   // unos números que ya no están en pantalla.
-  if (changed) { _wsbDirty = true; _wsbTouched = true; }
+  if (changed) _wsbDirty = true;
   _wsbSaveBarSync(root);
 }
 // Los supuestos de la comparación, en su propio owner para que el render inicial y
@@ -28338,9 +28133,6 @@ function _wsbTwoWayOutHtml(cmp) {
 // decisión que las siete herramientas.
 let _wsbEditId = null;     // instancia abierta, o null = borrador nuevo
 let _wsbDirty  = true;     // ¿hay cambios sin guardar respecto a la instancia?
-// v876 · P1-03 — ¿el usuario ha TOCADO algo en esta visita? Un borrador nuevo nace «sin guardar»
-// (`_wsbDirty`), pero salir sin haber tocado nada no debe preguntar.
-let _wsbTouched = false;
 // Los supuestos que definen la comparación. Es la lista EXHAUSTIVA de lo que se
 // guarda y de lo que se restaura: si un parámetro influye en el resultado y no
 // está aquí, reabrir el documento lo recalcularía con el del último borrador.
@@ -30054,11 +29846,7 @@ function _wsFieldUnit(u) {
 // agrupados del idioma («1.000.000» en es, «1,000,000» en en), con decimales opcionales detrás.
 function _wsNumIssue(el) {
   const raw = String((el && el.value) || '').trim().replace(/\s/g, '');
-  // v876 · P0-07 — vacío se calcula como 0: se DICE (antes 0,00 sin aviso). No bloquea: en muchos
-  // campos (gastos, seguro, aportación) 0 es un valor legítimo.
-  if (!raw) return { warn: 'empty' };
-  // v876 · P0-07 — letras o símbolos: «abc» se tomaba como 0 y «abc-5» se leía como negativo.
-  if (/[^\d.,\-]/.test(raw)) return { block: 'chars' };
+  if (!raw) return null;
   if (/-/.test(raw)) return { block: 'negative' };
   const en = (typeof lang !== 'undefined' && lang === 'en');
   const seps = (raw.match(/[.,]/g) || []).length;
@@ -30066,16 +29854,10 @@ function _wsNumIssue(el) {
     const ok = en ? /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(raw) : /^\d{1,3}(\.\d{3})+(,\d+)?$/.test(raw);
     if (!ok) return { block: 'malformed' };
   }
-  let pct = false, unit = '';
-  try { const u = el.parentNode && el.parentNode.querySelector('.ws4-field-unit'); unit = u ? u.textContent.trim() : ''; pct = unit === '%'; } catch (_) {}
-  const n = _wsNumOrNull(raw);
-  // v876 · P0-07 — topes: un importe de más de mil millones o un plazo de más de 100 años no es
-  // una simulación, y producía cifras de 15 dígitos que desbordaban la tarjeta.
-  if (n != null && !pct) {
-    if (/^(?:[€$£]|US\$|[A-Z]{3})$/.test(unit) && n > 1e9) return { block: 'max_amount' };
-    if (/^(?:años?|years?)$/i.test(unit) && n > 100) return { block: 'max_years' };
-  }
+  let pct = false;
+  try { const u = el.parentNode && el.parentNode.querySelector('.ws4-field-unit'); pct = !!(u && u.textContent.trim() === '%'); } catch (_) {}
   if (!pct) return null;
+  const n = _wsNumOrNull(raw);
   if (n == null) return null;
   if (n > 100) return { block: 'over100' };
   if (n > 30) return { warn: 'unrealistic' };
@@ -30106,20 +29888,6 @@ function _wsNumIssueHint(el, v) {
     if (v.block) { el.setAttribute('aria-invalid', 'true'); el.classList.add('is-invalid'); }
     else { el.removeAttribute('aria-invalid'); el.classList.remove('is-invalid'); }
   } catch (_) {}
-  finally { try { _wsNumStaleSync(el); } catch (_) {} }
-}
-// v876 · P0-07 / P1-02 — con un dato BLOQUEADO el cálculo se queda en el último válido: los
-// resultados se atenúan y una línea lo dice, para que no se lean como si fueran del dato nuevo.
-function _wsNumStaleSync(el) {
-  const root = el && el.closest && el.closest('.aurix-wsh');
-  if (!root) return;
-  const bad = [].slice.call(root.querySelectorAll('.ws4-num[aria-invalid="true"]')).some(x => x.isConnected);
-  if (bad) root.setAttribute('data-ws-stale', '1'); else root.removeAttribute('data-ws-stale');
-  root.querySelectorAll('.ws4-num-stale').forEach(n => { if (!bad) n.remove(); });
-  if (bad && !root.querySelector('.ws4-num-stale')) {
-    const box = root.querySelector('.ws4-num-hints');
-    if (box) { const p = document.createElement('p'); p.className = 'ws4-num-hint ws4-num-stale'; p.textContent = t('wsnum_stale'); box.appendChild(p); }
-  }
 }
 // ── §27 · EL SUFIJO DE UN CAMPO TIENE UN OWNER ────────────────────────────
 // Estaba escrito a mano en DIECINUEVE sitios, siempre igual, y la hoja reservaba para él
@@ -30244,7 +30012,7 @@ function _wsCcyOnSelect(el) {
     _wsToolRepaint();
   } else if (scope === 'scenario') {
     if (!_wsbCcyEditable()) return;
-    _wsbParamsSet({ currency: c }); _wsbDirty = true; _wsbTouched = true;
+    _wsbParamsSet({ currency: c }); _wsbDirty = true;
     _wsbRepaintSurface();
   }
 }
@@ -33197,14 +32965,10 @@ function calculateReceivables(items) {
 }
 function _wsRecvNewDraft() { return { personOrCompany: '', concept: '', units: '', unitPrice: '', paidAmount: '', dueDate: '', notes: '' }; }
 function _wsRecvDemo() {
-  // v876 · P1-20 — el vencimiento de ejemplo es RELATIVO a hoy (dentro de 15 días): una fecha fija de
-  // 2024 salía siempre «Vencido» y el ejemplo enseñaba un estado de error.
-  let _due = '';
-  try { const d = new Date(Date.now() + 15 * 864e5); _due = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); } catch (_) { _due = ''; }
   return [
     { id: 'rc_d1', personOrCompany: 'Hamburguesas Celestiales', concept: 'Pedido palés', units: 1, unitPrice: 6000, paidAmount: 2000, dueDate: '', notes: '' },
     { id: 'rc_d2', personOrCompany: 'Cliente B', concept: 'Diseño web', units: 1, unitPrice: 2400, paidAmount: 0, dueDate: '', notes: '' },
-    { id: 'rc_d3', personOrCompany: 'Inquilino Piso 2', concept: 'Alquiler', units: 1, unitPrice: 1250, paidAmount: 0, dueDate: _due, notes: '' },
+    { id: 'rc_d3', personOrCompany: 'Inquilino Piso 2', concept: 'Alquiler', units: 1, unitPrice: 1250, paidAmount: 0, dueDate: '2024-01-15', notes: '' },
     { id: 'rc_d4', personOrCompany: 'Préstamo Marcos', concept: 'Préstamo personal', units: 1, unitPrice: 3200, paidAmount: 3200, dueDate: '', notes: '' },
   ];
 }
@@ -33632,30 +33396,14 @@ function _wsLoanContractHtml(res) {
         <ul class="wstool-asm-list">${rows.filter(Boolean).map(r => `<li>${esc(r)}</li>`).join('')}</ul>
       </details>`;
 }
-// v876 · P1-18 — la tabla ya no son 360 filas (o 360 tarjetas en móvil): un resumen por AÑO
-// —pagado, capital, interés y saldo al cierre— que se despliega en sus meses. Las cifras anuales
-// son la SUMA de las mensuales del mismo `res.table` (el saldo, el del último mes del año): no hay
-// un segundo cálculo. Un último año parcial (plazo no entero) agrupa sólo sus meses.
-function _wsLoanAmortYears(table) {
-  const years = [];
-  (table || []).forEach(x => {
-    const yi = Math.floor((x.month - 1) / 12);
-    const y = years[yi] || (years[yi] = { year: yi + 1, payment: 0, principal: 0, interest: 0, balance: 0, months: [] });
-    y.payment += x.payment; y.principal += x.principal; y.interest += x.interest; y.balance = x.balance; y.months.push(x);
-  });
-  return years.filter(Boolean);
-}
 function _wsLoanAmortHtml(res) {
   const esc = _intccEsc;
   if (!res.table.length) return '';
-  const cell = (lbl, v) => `<span class="wsloan-yr-c"><i>${esc(lbl)}</i><b>${esc(_wsMoney(v))}</b></span>`;
-  const head = `<div class="wsloan-yr-head" aria-hidden="true"><span></span><span>${esc(t('wsloan_am_paid'))}</span><span>${esc(t('wsloan_am_capital'))}</span><span>${esc(t('wsloan_am_interest'))}</span><span>${esc(t('wsloan_am_balance'))}</span></div>`;
-  const years = _wsLoanAmortYears(res.table).map(y => `<details class="wsloan-yr"><summary class="wsloan-yr-row"><span class="wsloan-yr-n">${esc(t('wsloan_am_year'))} ${y.year}</span>${cell(t('wsloan_am_paid'), y.payment)}${cell(t('wsloan_am_capital'), y.principal)}${cell(t('wsloan_am_interest'), y.interest)}${cell(t('wsloan_am_balance'), y.balance)}</summary>
-      <div class="wsloan-yr-months">${y.months.map(x => `<div class="wsloan-yr-row is-month"><span class="wsloan-yr-n">${esc(t('wsloan_am_month'))} ${x.month}</span>${cell(t('wsloan_am_payment'), x.payment)}${cell(t('wsloan_am_capital'), x.principal)}${cell(t('wsloan_am_interest'), x.interest)}${cell(t('wsloan_am_balance'), x.balance)}</div>`).join('')}</div>
-    </details>`).join('');
+  const rows = res.table.map(x => `<tr><td>${x.month}</td><td>${esc(_wsMoney(x.payment))}</td><td>${esc(_wsMoney(x.principal))}</td><td>${esc(_wsMoney(x.interest))}</td><td>${esc(_wsMoney(x.balance))}</td></tr>`).join('');
+  const cards = res.table.map(x => `<div class="wsloan-amort-card"><span class="wsloan-amort-m">${esc(t('wsloan_am_month'))} ${x.month}</span><span><i>${esc(t('wsloan_am_capital'))}</i> <b>${esc(_wsMoney(x.principal))}</b></span><span><i>${esc(t('wsloan_am_interest'))}</i> <b>${esc(_wsMoney(x.interest))}</b></span><span><i>${esc(t('wsloan_am_balance'))}</i> <b>${esc(_wsMoney(x.balance))}</b></span></div>`).join('');
   return `<details class="wsloan-amort"><summary>${esc(t('wsloan_amort_title'))}</summary>
-    <p class="wsloan-yr-hint">${esc(t('wsloan_am_hint'))}</p>
-    <div class="wsloan-yr-list">${head}${years}</div>
+    <div class="wsloan-amort-tablewrap"><table class="wsloan-amort-table"><thead><tr><th>${esc(t('wsloan_am_month'))}</th><th>${esc(t('wsloan_am_payment'))}</th><th>${esc(t('wsloan_am_capital'))}</th><th>${esc(t('wsloan_am_interest'))}</th><th>${esc(t('wsloan_am_balance'))}</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="wsloan-amort-cards">${cards}</div>
   </details>`;
 }
 function _wsLoanOutHtml(inp) {
@@ -35272,7 +35020,7 @@ function updateDonut() {
         <span class="legend-dot" style="background:${m.color}"></span>
         <span class="legend-label">${m.label}</span>
       </span>
-      <span class="legend-percent">${((typeof _aurixPct1 === 'function') ? _aurixPct1(pct) : (pct).toFixed(1) + '%')}</span>
+      <span class="legend-percent">${pct.toFixed(1)}%</span>
     </div>`;
   }).join('');
 
@@ -35393,7 +35141,7 @@ function _aurixCompositionHover(idx, on) {
     const e = (on && _aurixModalEntries && _aurixModalEntries[idx]) ? _aurixModalEntries[idx] : null;
     if (e) {
       const esc = (typeof escHtml === 'function') ? escHtml : (s => String(s));
-      tip.innerHTML = '<span class="act-dot" style="background:' + e.color + '"></span><span class="act-name">' + esc(e.label) + '</span><span class="act-pct">' + ((typeof _aurixPct1 === 'function') ? _aurixPct1(e.pct) : (e.pct).toFixed(1) + '%') + '</span><span class="act-val">' + esc(e.value || '') + '</span>';
+      tip.innerHTML = '<span class="act-dot" style="background:' + e.color + '"></span><span class="act-name">' + esc(e.label) + '</span><span class="act-pct">' + e.pct.toFixed(1) + '%</span><span class="act-val">' + esc(e.value || '') + '</span>';
       tip.classList.add('show');
     } else { tip.classList.remove('show'); }
   }
@@ -35452,7 +35200,7 @@ function renderCompositionModalDonut() {
     '</svg>' +
     '<div class="aurix-composition-center"><span class="aurix-composition-center-val">100%</span><span class="aurix-composition-center-sub">' + esc(sub) + '</span></div>';
   legend.innerHTML = entries.map((e, i) =>
-    '<li data-idx="' + i + '"><span class="acl-dot" style="background:' + e.color + '"></span><span class="acl-label">' + esc(e.label) + '</span><span class="acl-pct">' + ((typeof _aurixPct1 === 'function') ? _aurixPct1(e.pct) : (e.pct).toFixed(1) + '%') + '</span></li>'
+    '<li data-idx="' + i + '"><span class="acl-dot" style="background:' + e.color + '"></span><span class="acl-label">' + esc(e.label) + '</span><span class="acl-pct">' + e.pct.toFixed(1) + '%</span></li>'
   ).join('');
   if (reveal) { chart.classList.add('donut-ready'); requestAnimationFrame(() => requestAnimationFrame(() => { try { chart.classList.add('donut-reveal'); } catch (_) {} })); }
   _aurixCompositionWireHover();   // donut ↔ legend brightness sync + tooltip
@@ -35558,11 +35306,9 @@ function _dshCurParts() {
 // Compact money (K/M) with the SAME currency token as the hero. e.g. 444.5K US$.
 function _dshMoneyCompact(n) {
   const { cur, prefix, locale } = _dshCurParts();
-  const a = Math.abs(n), sign = n < 0 ? '−' : '';   // v876 · P2-06: menos tipográfico
+  const a = Math.abs(n), sign = n < 0 ? '-' : '';
   let num;
-  // v876 · P0-08 — en español «444,5 mil US$», no «444.5K US$».
-  if (a >= 1e3 && locale === 'es-ES') num = _aurixCompactNum(a, a >= 1e6 ? 2 : 1);
-  else if (a >= 1e6) num = (a / 1e6).toFixed(2) + 'M';
+  if (a >= 1e6) num = (a / 1e6).toFixed(2) + 'M';
   else if (a >= 1e3) num = (a / 1e3).toFixed(1) + 'K';
   else num = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(a);
   return prefix ? `${sign}${cur}${num}` : `${sign}${num} ${cur}`;
@@ -35582,20 +35328,12 @@ function _aurixPctDigits(abs, dp) {
   try { return new Intl.NumberFormat(loc, { useGrouping: 'always', minimumFractionDigits: d, maximumFractionDigits: d }).format(n); }
   catch (_) { return n.toFixed(d); }
 }
-// v876 · P0-08 — peso/porcentaje con un decimal y el convenio del idioma: «38,5 %» / «38.5%».
-function _aurixPct1(v) {
-  const en = (typeof lang !== 'undefined' && lang === 'en');
-  return _aurixPctDigits(v, 1) + (en ? '%' : '\u202f%');
-}
 function _dshFmtPct(p) {
   if (!Number.isFinite(p)) return { text: '—', capped: false, raw: '—' };
-  // v876 · P0-08 / P2-06 — signo menos tipográfico (−) y, en español, espacio fino antes de «%»
-  // («+0,06 %»), como el resto de la app; en inglés «+0.06%».
-  const sign = p > 0 ? '+' : (p < 0 ? '−' : '');
+  const sign = p > 0 ? '+' : (p < 0 ? '-' : '');
   const a = Math.abs(p);
-  const pc = (typeof lang !== 'undefined' && lang !== 'en') ? '\u202f%' : '%';
-  const raw = `${sign}${((typeof _aurixPctDigits === 'function') ? _aurixPctDigits(a, 2) : (a).toFixed(2))}${pc}`;
-  if (a > 999) return { text: `${sign}999${pc}+`, capped: true, raw };
+  const raw = `${sign}${((typeof _aurixPctDigits === 'function') ? _aurixPctDigits(a, 2) : (a).toFixed(2))}%`;
+  if (a > 999) return { text: `${sign}999%+`, capped: true, raw };
   return { text: raw, capped: false, raw };
 }
 
@@ -35751,7 +35489,7 @@ function _dshComputeInsights() {
 function _dshBuildCompoHtml() {
   const dist = (typeof getInvestableDistribution === 'function') ? getInvestableDistribution() : null;
   const invShare = _dshInvestableShare();
-  const centerVal = Number.isFinite(invShare) ? `${((typeof _aurixPct1 === 'function') ? _aurixPct1(invShare) : (invShare).toFixed(1) + '%')}` : '—';
+  const centerVal = Number.isFinite(invShare) ? `${invShare.toFixed(1)}%` : '—';
 
   if (!dist || !dist.length) {
     return `<div class="perf-donut perf-donut--empty">
@@ -35773,7 +35511,7 @@ function _dshBuildCompoHtml() {
 
   const legend = dist.slice(0, 5).map(seg => {
     const m = TYPE_META[seg.type] || TYPE_META.other;
-    return `<div class="perf-legend-item"><span class="perf-legend-left"><span class="perf-legend-dot" style="background:${m.color}"></span><span class="perf-legend-label">${m.donutLabel || m.label}</span></span><span class="perf-legend-pct">${((typeof _aurixPct1 === 'function') ? _aurixPct1(seg.pct) : (seg.pct).toFixed(1) + '%')}</span></div>`;
+    return `<div class="perf-legend-item"><span class="perf-legend-left"><span class="perf-legend-dot" style="background:${m.color}"></span><span class="perf-legend-label">${m.donutLabel || m.label}</span></span><span class="perf-legend-pct">${seg.pct.toFixed(1)}%</span></div>`;
   }).join('');
 
   return `
@@ -40308,18 +40046,12 @@ function _aurixRegisteredOperations(dayStart, nowTs, flows, recentStart) {
       // `asset_add` es qty × precio en el instante de la transacción, que es
       // justamente eso. NO es valoración actual y no se le puede llamar así (§3:
       // «no confundir ambos»).
-      // v876 · P0-10 — desde que el flujo vale a MERCADO, `amountUSD` ya no es el coste. El coste se
-      // reconstruye de la TRANSACCIÓN (que se sincroniza): igual en cualquier dispositivo.
-      let _src = (typeof _aurixFlowCostUSD === 'function') ? _aurixFlowCostUSD(f) : f.amountUSD;
-      // Coste desconocido (flujo v876 sin transacción): la operación se publica como ACTO, sin cifra.
-      const _costKnown = Number.isFinite(Number(_src));
-      if (!_costKnown) _src = f.amountUSD;
-      const amt = (typeof toBase === 'function') ? toBase(_src, 'USD') : _src;
+      const amt = (typeof toBase === 'function') ? toBase(f.amountUSD, 'USD') : f.amountUSD;
       if (!Number.isFinite(amt)) { out.status = _AURIX_FACT_STATUS.LOW_CONFIDENCE; out.reason = 'fx_unavailable'; return out; }
       const r = {
         flowId: String(f.id), assetId: f.assetId ? String(f.assetId) : null,
         kind: String(f.kind), side: String(f.kind) === 'asset_remove' ? 'out' : 'in',
-        costUSD: +Math.abs(amt).toFixed(2), signedUSD: +amt.toFixed(2), costKnown: _costKnown,
+        costUSD: +Math.abs(amt).toFixed(2), signedUSD: +amt.toFixed(2),
         effectiveAt: Number(f.ts), recordedAt: rec,
         effectiveToday: Number(f.ts) >= dayStart && Number(f.ts) <= nowTs,
         // DESCONOCIDO NO ES HOY. Sin `recordedAt` esto es `false`, no `true`.
@@ -40959,7 +40691,6 @@ function _aurixFactLedger(opts) {
         // peso se derivaría de la misma cifra no certificada.
         const costCertified = (r) => {
           if (r.side !== 'in') return false;               // producto ≠ coste, valoración ≠ coste
-          if (r.costKnown === false) return false;         // v876: importe a mercado sin coste reconstruible
           try {
             const a = (typeof assets !== 'undefined' && Array.isArray(assets))
               ? assets.find(x => x && String(x.id) === String(r.assetId)) : null;
@@ -53899,20 +53630,14 @@ if (typeof window !== 'undefined') {
 }
 
 // Compact axis value label, e.g. 61.2k / 1.84M. No currency token (clean).
-// v876 · P2-02 — el eje y el tooltip del gráfico hablan el idioma de la app: meses/días en
-// inglés con la app en inglés, y en español coma decimal y punto de miles («20,2K», «1.550»).
-// Sólo texto: mismo número de caracteres, ninguna medida ni geometría cambia. La regla va
-// DENTRO de cada formateador (sin helpers nuevos): los gates del gráfico los cargan aislados.
 function _wscFmtAxisVal(v) {
   // SPEC CHART_PRODUCTION_CERTIFICATION — institutional axis labels (VISUAL ONLY, axis-text formatter; the
   // two callers are Y-tick rendering — NEVER the tooltip/badge/return, so no financial number is affected).
   // Uppercase K/M and drop decimals that add no information: 20000→"20K", 20200→"20.2K", 1.5e6→"1.5M", 2e6→"2M".
-  const es = (typeof lang !== 'undefined' && lang !== 'en');
-  const L = x => (es ? String(x).replace(/[.,]/g, c => (c === '.' ? ',' : '.')) : x);
   const a = Math.abs(v);
   const strip = (n, d) => { let s = n.toFixed(d); if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, ''); return s; };
-  if (a >= 1e6) return L(strip(v / 1e6, 2) + 'M');
-  if (a >= 1e3) return L(strip(v / 1e3, 1) + 'K');
+  if (a >= 1e6) return strip(v / 1e6, 2) + 'M';
+  if (a >= 1e3) return strip(v / 1e3, 1) + 'K';
   return Math.round(v).toString();
 }
 
@@ -53941,13 +53666,11 @@ function _wscNiceTicks(lo, hi, maxTicks) {
 // Format a value at a given nice step — decimals derived from the STEP so the
 // ticks stay clean AND distinct even on a tight domain (24.8k / 25.0k / 25.2k).
 function _wscFmtAxisValStep(v, step) {
-  const es = (typeof lang !== 'undefined' && lang !== 'en');
-  const L = x => (es ? String(x).replace(/[.,]/g, c => (c === '.' ? ',' : '.')) : x);
   const a = Math.abs(v), s = Math.abs(step) || a || 1;
-  if (a >= 1e6) return L(s < 1e4 ? Math.round(v).toLocaleString('en-US') : (v / 1e6).toFixed(s >= 1e6 ? 0 : 1) + 'M');
-  if (a >= 1e3) return L(s < 100 ? Math.round(v).toLocaleString('en-US') : (v / 1e3).toFixed(s >= 1e3 ? 0 : 1) + 'k');   // tight domain → clean integer, no awkward k-decimals
-  if (a >= 1) return L(v.toFixed(s >= 1 ? 0 : 1));
-  return L(v.toFixed(2));
+  if (a >= 1e6) return s < 1e4 ? Math.round(v).toLocaleString('en-US') : (v / 1e6).toFixed(s >= 1e6 ? 0 : 1) + 'M';
+  if (a >= 1e3) return s < 100 ? Math.round(v).toLocaleString('en-US') : (v / 1e3).toFixed(s >= 1e3 ? 0 : 1) + 'k';   // tight domain → clean integer, no awkward k-decimals
+  if (a >= 1) return v.toFixed(s >= 1 ? 0 : 1);
+  return v.toFixed(2);
 }
 
 // ── WN.23 — Premium Visual Finish parameters (styling only) ─────────────────
@@ -54124,11 +53847,11 @@ function _wscXTicks(t0, t1, range) {
   const span = (t1 - t0) || 1, N = 5, ticks = [];
   const fmt = ts => {
     const d = new Date(ts);
-    if (range === '24h') return d.toLocaleTimeString(((typeof lang !== 'undefined' && lang === 'en') ? 'en-US' : 'es-ES'), { hour: '2-digit', minute: '2-digit' });
-    if (range === '7d')  return d.toLocaleDateString(((typeof lang !== 'undefined' && lang === 'en') ? 'en-US' : 'es-ES'), { weekday: 'short' });
-    if (range === '30d') return d.toLocaleDateString(((typeof lang !== 'undefined' && lang === 'en') ? 'en-US' : 'es-ES'), { day: 'numeric', month: 'short' });
-    if (range === '1y')  return d.toLocaleDateString(((typeof lang !== 'undefined' && lang === 'en') ? 'en-US' : 'es-ES'), { month: 'short' });
-    return d.toLocaleDateString(((typeof lang !== 'undefined' && lang === 'en') ? 'en-US' : 'es-ES'), { month: 'short', year: '2-digit' });
+    if (range === '24h') return d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+    if (range === '7d')  return d.toLocaleDateString('es-ES', { weekday: 'short' });
+    if (range === '30d') return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+    if (range === '1y')  return d.toLocaleDateString('es-ES', { month: 'short' });
+    return d.toLocaleDateString('es-ES', { month: 'short', year: '2-digit' });
   };
   for (let i = 0; i < N; i++) ticks.push({ frac: i / (N - 1), label: fmt(t0 + span * (i / (N - 1))) });
   return ticks;
@@ -54828,9 +54551,9 @@ if (typeof window !== 'undefined') {
 // Format a snapshot timestamp for the tooltip, scaled to the active range.
 function _wscFmtTs(ts) {
   const dt = new Date(ts);
-  if (activeRange === '24h') return dt.toLocaleTimeString(((typeof lang !== 'undefined' && lang === 'en') ? 'en-US' : 'es-ES'), { hour: '2-digit', minute: '2-digit' });
-  if (activeRange === 'all') return dt.toLocaleDateString(((typeof lang !== 'undefined' && lang === 'en') ? 'en-US' : 'es-ES'), { day: 'numeric', month: 'short', year: '2-digit' });
-  return dt.toLocaleDateString(((typeof lang !== 'undefined' && lang === 'en') ? 'en-US' : 'es-ES'), { day: 'numeric', month: 'short' });
+  if (activeRange === '24h') return dt.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  if (activeRange === 'all') return dt.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: '2-digit' });
+  return dt.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
 }
 
 // Lightweight desktop hover tooltip (crosshair + cursor dot + value/time). Pure
@@ -54942,8 +54665,8 @@ function _wscAttachTooltip(plot, model) {
     hairH.style.transform = `translateY(${py}px)`;
     cur.style.transform   = `translate(${px}px, ${py}px)`;
     const dt = new Date(tts);
-    const dateStr = dt.toLocaleDateString(((typeof lang !== 'undefined' && lang === 'en') ? 'en-US' : 'es-ES'), { day: 'numeric', month: 'short', year: 'numeric' });
-    const timeStr = showTime ? `<span class="wsc-tip-time">${dt.toLocaleTimeString(((typeof lang !== 'undefined' && lang === 'en') ? 'en-US' : 'es-ES'), { hour: '2-digit', minute: '2-digit' })}</span>` : '';
+    const dateStr = dt.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+    const timeStr = showTime ? `<span class="wsc-tip-time">${dt.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}</span>` : '';
     tip.innerHTML =
       `<span class="wsc-tip-date">${dateStr}</span>${timeStr}` +
       `<span class="wsc-tip-lbl">${t('chartTipValue')}</span>` +
@@ -54995,8 +54718,8 @@ function _wscAttachTooltipInstitutional(plot, model) {
     hairH.style.transform = `translateY(${py}px)`;
     cur.style.transform = `translate(${px}px, ${py}px)`;
     const dt = new Date(res.pointTs);
-    const dateStr = dt.toLocaleDateString(((typeof lang !== 'undefined' && lang === 'en') ? 'en-US' : 'es-ES'), { day: 'numeric', month: 'short', year: 'numeric' });
-    const timeStr = showTime ? `<span class="wsc-tip-time">${dt.toLocaleTimeString(((typeof lang !== 'undefined' && lang === 'en') ? 'en-US' : 'es-ES'), { hour: '2-digit', minute: '2-digit' })}</span>` : '';
+    const dateStr = dt.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+    const timeStr = showTime ? `<span class="wsc-tip-time">${dt.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}</span>` : '';
     tip.innerHTML =
       `<span class="wsc-tip-date">${dateStr}</span>${timeStr}` +
       `<span class="wsc-tip-lbl">${t('chartTipValue')}</span>` +
@@ -55006,7 +54729,7 @@ function _wscAttachTooltipInstitutional(plot, model) {
     tip.style.left = `${pl.tx}px`; tip.style.top = `${pl.ty}px`; tip.style.transform = 'none';
     plot.classList.add('wsc-hot');
     selIndex = res.pointIndex;
-    try { plot.setAttribute('aria-label', `${rangeLabel} ${dateStr}${showTime ? ' ' + dt.toLocaleTimeString(((typeof lang !== 'undefined' && lang === 'en') ? 'en-US' : 'es-ES'), { hour: '2-digit', minute: '2-digit' }) : ''}: ${formatBase(res.pointValue)}`); } catch (_) {}
+    try { plot.setAttribute('aria-label', `${rangeLabel} ${dateStr}${showTime ? ' ' + dt.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : ''}: ${formatBase(res.pointValue)}`); } catch (_) {}
     if (st8) { st8.active = true; st8.lastDistancePx = res.distancePx; st8.activeSegmentId = res.segmentId; st8.selectedPointIsReal = true; st8.source = res.source; }
   };
   const resolveAt = (clientX, source) => {
@@ -57307,7 +57030,7 @@ function renderAurixMobileDonutLite() {
           return '<div class="legend-item" data-idx="' + i + '">' +
             '<span class="legend-left"><span class="legend-dot" style="background:' + meta.color + '"></span>' +
             '<span class="legend-label">' + label + '</span></span>' +
-            '<span class="legend-percent">' + ((typeof _aurixPct1 === 'function') ? _aurixPct1((d.pct > 0 ? d.pct : 0)) : ((d.pct > 0 ? d.pct : 0)).toFixed(1) + '%') + '</span></div>';
+            '<span class="legend-percent">' + (d.pct > 0 ? d.pct : 0).toFixed(1) + '%</span></div>';
         }).join('');
       }
     } catch (_) {}
@@ -60226,13 +59949,6 @@ function _aurixMktBuildDetailVM(input, deps) {
 //     que con 1M/1Y/ALL seleccionado se seguía leyendo la variación de 24 horas bajo otra
 //     temporalidad. Exactamente lo que el SPEC prohíbe.
 const _AURIX_MKT_RANGE_LABEL = Object.freeze({ '24h': '24H', '7d': '1W', '30d': '1M', '1y': '1Y', 'all': 'ALL' });
-// v876 · P1-07 — los periodos de la ficha con las MISMAS etiquetas que el Panel y en el idioma activo
-// (antes 1W/1M/1Y/ALL también en español). La clave interna (`_AURIX_MKT_RANGE_MAP`) no cambia.
-function _aurixMktRangeUi() {
-  return (typeof lang !== 'undefined' && lang === 'en')
-    ? { '24h': '24H', '7d': '7D', '30d': '30D', '1y': '1Y', 'all': 'ALL' }
-    : { '24h': '24H', '7d': '7D', '30d': '30D', '1y': '1A', 'all': 'TOTAL' };
-}
 // Serie y meta del rango ACTIVO. Se guardan para poder repintar el header sin volver a
 // pedir nada (requisito: cero llamadas nuevas).
 let _aurixMktSeries  = null;
@@ -60412,7 +60128,7 @@ function _aurixMktRenderHead(vm, opts) {
   // ── PERIODO (nivel 3) ──────────────────────────────────────────────────────
   const periodEl = document.getElementById('mktPrvPeriod');
   if (periodEl) {
-    const label = ((typeof _aurixMktRangeUi === 'function') ? _aurixMktRangeUi()[vm.range] : _AURIX_MKT_RANGE_LABEL[vm.range]) || '';
+    const label = _AURIX_MKT_RANGE_LABEL[vm.range] || '';
     if (label) { periodEl.textContent = label; periodEl.hidden = false; }
     else       { periodEl.textContent = '';    periodEl.hidden = true;  }
   }
@@ -60878,11 +60594,10 @@ function _aurixMktOpenSymbol(symbol, itemOverride) {
   if (rangesHost && typeof window.AurixCharts.createRangePills === 'function') {
     try {
       _aurixMktRanges = window.AurixCharts.createRangePills(rangesHost, {
-        ranges:  ['24h', '7d', '30d', '1y', 'all'].map(k => _aurixMktRangeUi()[k]),
-        initial: _aurixMktRangeUi()['30d'],
+        ranges:  ['24H','1W','1M','1Y','ALL'],
+        initial: '1M',
         onChange: label => {
-          const _ui = _aurixMktRangeUi();
-          const r = Object.keys(_ui).find(k => _ui[k] === label) || _AURIX_MKT_RANGE_MAP[label] || '30d';
+          const r = _AURIX_MKT_RANGE_MAP[label] || '30d';
           if (r === _aurixMktRange) return;
           _aurixMktRange = r;
           // MARKET-V2-02B — la serie y la variación del rango anterior se descartan EN EL
@@ -63521,14 +63236,9 @@ function _aurixCatReturnDisplay(type) {
   } catch (_) { return null; }
   if (!agg || agg.returnPct == null || (agg.state !== 'ready' && agg.state !== 'partial')) return null;
   const pct = agg.returnPct;
-  // v876 · P0-13 — un inmueble sin variación frente a su coste no pinta «+0,00 %»: era ruido junto
-  // a la cifra mayor de la pantalla. Cualquier variación real se sigue publicando.
-  if (key === 'real_estate' && Math.abs(pct) < 0.005) return null;
   const tone = pct > 0 ? 'up' : (pct < 0 ? 'down' : 'flat');
   const sign = pct >= 0 ? '+' : '−';
-  // v876 · P2-06 — mismo convenio que el Panel: espacio fino antes de «%» en español.
-  const pc = (typeof lang !== 'undefined' && lang === 'en') ? '%' : '\u202f%';
-  return { text: sign + ((typeof _aurixPctDigits === 'function') ? _aurixPctDigits(Math.abs(pct), 2) : (Math.abs(pct)).toFixed(2)) + pc, tone: tone };
+  return { text: sign + ((typeof _aurixPctDigits === 'function') ? _aurixPctDigits(Math.abs(pct), 2) : (Math.abs(pct)).toFixed(2)) + '%', tone: tone };
 }
 // ════════════════════════════════════════════════════════════════════════════
 // §7 · LAS CATEGORÍAS VACÍAS NO OCUPAN SITIO
@@ -63658,7 +63368,7 @@ function updateCategoryCards() {
         // only, never a participation %/bar.
         if (!dist.nonInvestable) {
           const wLbl = card.querySelector('.cat-card-weight-label');
-          if (wLbl) wLbl.textContent = `${t('catWeightLabel')} · ${((typeof _aurixPct1 === 'function') ? _aurixPct1(dist.pct) : (dist.pct).toFixed(1) + '%')}`;
+          if (wLbl) wLbl.textContent = `${t('catWeightLabel')} · ${dist.pct.toFixed(1)}%`;
           const wFill = card.querySelector('.cat-card-bar-fill');
           if (wFill) wFill.style.width = `${Math.max(0, Math.min(100, Number(dist.pct) || 0)).toFixed(1)}%`;
         }
@@ -63775,7 +63485,7 @@ function updateCategoryCards() {
     // not investable, so they don't compete in the distribution.
     const weight = (isEmpty || dist.nonInvestable) ? '' :
       `<div class="cat-card-weight" aria-hidden="true">
-        <span class="cat-card-weight-label">${t('catWeightLabel')} · ${((typeof _aurixPct1 === 'function') ? _aurixPct1(dist.pct) : (dist.pct).toFixed(1) + '%')}</span>
+        <span class="cat-card-weight-label">${t('catWeightLabel')} · ${dist.pct.toFixed(1)}%</span>
         <div class="cat-card-bar"><span class="cat-card-bar-fill" style="width:${allocPct.toFixed(1)}%;background:${m.color}"></span></div>
       </div>`;
     const emptySub  = isEmpty ? `<span class="cat-card-pct">${t('emptyCatSub')}</span>` : '';
@@ -63785,7 +63495,7 @@ function updateCategoryCards() {
 
     // Zona de agarre: decorativa para el lector de pantalla (un control dentro de un <button>
     // no es válido); el teclado reordena con Alt+flechas sobre la propia tarjeta.
-    return `<button class="cat-card${isEmpty ? ' cat-card--empty' : ''}${(!isEmpty && dist.nonInvestable) ? ' cat-card--excluded' : ''}" data-type="${type}"${isEmpty ? ' aria-disabled="true"' : ''} aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight" aria-describedby="dashReorderHint">
+    return `<button class="cat-card${isEmpty ? ' cat-card--empty' : ''}" data-type="${type}"${isEmpty ? ' aria-disabled="true"' : ''} aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight" aria-describedby="dashReorderHint">
       <span class="dash-grip" aria-hidden="true" title="${t('dash_grip')}"><svg viewBox="0 0 10 16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.3"/><circle cx="7.5" cy="3" r="1.3"/><circle cx="2.5" cy="8" r="1.3"/><circle cx="7.5" cy="8" r="1.3"/><circle cx="2.5" cy="13" r="1.3"/><circle cx="7.5" cy="13" r="1.3"/></svg></span>
       ${catStatusHtml}
       <div class="cat-card-content">
@@ -63907,10 +63617,6 @@ function updatePerformance() {
   // Mismo signo menos (−) en el % y en el importe de la misma línea.
   summaryPerfEl.textContent = r.money != null ? t('dshRet24Money')(pf, _dshFmtMoney2(r.money).replace('-', '−')) : t('dshRet24')(pf);
   summaryPerfEl.title = t('dshRet24Help');
-  // v876 · P0-01 — la cifra 24 h está anclada al ÚLTIMO REGISTRO compartido (semántica 24H
-  // certificada); el total de arriba es en vivo. No se recalcula: se dice de qué hora es.
-  const _hm = (r.endAt != null && typeof _aurixRet24HM === 'function') ? _aurixRet24HM(r.endAt) : '';
-  if (_hm) { summaryPerfEl.textContent += ' · ' + t('dshRet24At')(_hm); summaryPerfEl.title = t('dshRet24Help') + ' ' + t('dshRet24AtHelp')(_hm); }
   summaryPerfEl.className = 'summary-perf ' + (r.pct > 0 ? 'positive' : (r.pct < 0 ? 'negative' : ''));
   const _prev = summaryPerfEl.getAttribute('data-ret24');
   summaryPerfEl.setAttribute('data-ret24', String(r.pct));
@@ -63947,16 +63653,8 @@ function _aurixPanelRet24() {
       const simple = (p.endValue / p.startValue - 1) * 100;
       if (Math.abs(simple - p.returnPct) < 0.005) money = p.endValue - p.startValue;
     }
-    return { pct: p.returnPct, money, endAt: p.endAt };
+    return { pct: p.returnPct, money };
   } catch (_) { return null; }
-}
-// HH:MM local del último registro (es-ES / en-US). Vacío si no es una fecha válida.
-function _aurixRet24HM(ts) {
-  try {
-    if (!Number.isFinite(ts)) return '';
-    const loc = (typeof lang !== 'undefined' && lang === 'en') ? 'en-US' : 'es-ES';
-    return new Date(ts).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', hour12: false });
-  } catch (_) { return ''; }
 }
 
 // ── Detail View ────────────────────────────────────────────
@@ -69174,10 +68872,7 @@ function safePriceIn(val, ccy, type) {
 function safePrice(val) { return safePriceIn(val, 'USD'); }
 function safeChange(val) {
   if (typeof val !== 'number' || isNaN(val)) return '—';
-  // v876 · P2-06 — mismo convenio que el Panel (`_dshFmtPct`): menos tipográfico (−) y, en
-  // español, espacio fino antes de «%». El cero real sigue siendo «+0,00 %».
-  const pc = (typeof lang !== 'undefined' && lang === 'en') ? '%' : '\u202f%';
-  return `${val >= 0 ? '+' : '−'}${((typeof _aurixPctDigits === 'function') ? _aurixPctDigits(Math.abs(val), 2) : (Math.abs(val)).toFixed(2))}${pc}`;
+  return `${val >= 0 ? '+' : '-'}${((typeof _aurixPctDigits === 'function') ? _aurixPctDigits(Math.abs(val), 2) : (Math.abs(val)).toFixed(2))}%`;
 }
 
 // Con moneda, el número y el símbolo siguen el idioma exactamente como el Panel (formatCurrency:
@@ -69879,7 +69574,6 @@ function _aurixIntelScheduleRefresh() {
       // que retiraron valor y rentabilidad por historia sin certificar: en cuanto la
       // espera termina, se repintan sin depender de un render ajeno.
       const hydrated = (!!screen.querySelector('[data-hydrating="1"]') && !_intccHydrationPending())
-        || (!!screen.querySelector('[data-health-wait="1"]') && typeof _intccHealthPending === 'function' && !_intccHealthPending())
         || (!!screen.querySelector('[data-pending="1"]') && typeof _intv22Pending === 'function' && !_intv22Pending())
         // Cada bloque retenido se repinta cuando cae SU causa (y sólo entonces): Evolución
         // al ser publicable la historia; Explora al asentarse historia y memoria. Un fallo
@@ -70429,8 +70123,9 @@ function _intccHealthScore(snap, drivers, intel) {   // eslint-disable-line no-u
   //
   // Lo sustituye un índice que se llama por lo que mide: DISPERSIÓN DE PESOS. El
   // owner es `_aurixIntelDispersion`, que falla cerrado con una sola posición o con
-  // cualquier posición no valorable. `_aurixHealthScore` quedó retirado en v876
-  // (ninguna pantalla del cliente lo pintaba ya).
+  // cualquier posición no valorable. `_aurixHealthScore` NO se toca: sigue sirviendo
+  // al Dashboard y a Workspace, y retirarlo de ahí es una decisión de producto
+  // aparte (cuatro superficies certificadas más).
   const div  = (typeof _aurixEffectiveDiversification === 'function') ? _aurixEffectiveDiversification() : null;
   // El modelo y el contexto se RECIBEN del run que ya los calculó. Calcularlos otra
   // vez aquí significaba recorrer el fact ledger DOS veces más por render: la misma
@@ -74816,48 +74511,6 @@ function _intv9DiscoveriesHtml(intel, esc, claimedRoots, claimedIds) {
 // gate fail-closed que usa toda la persistencia, así que no hay señal nueva que
 // mantener). Fuera de ese caso el estado local ES el estado, y publicar la card
 // vacía es correcto.
-// v876 · P2-SALUD-CARGA — el «19 → 43» al recargar. La Salud se calculaba con lo que
-// hubiera antes del primer refresco de precios (caché, o una posición aún a 0 que
-// `_aurixEffectiveDiversification` descarta), y al llegar los precios saltaba. Ahora,
-// mientras ese primer refresco no se asienta, el anillo pinta un ESQUELETO (sin cifra:
-// nunca un número provisional) y se repinta al llegar. ACOTADO: si el refresco tarda
-// o falla sin asentarse, pasado el tope se publica lo que haya. El tope cuenta desde
-// la primera pintura de Inteligencia que esperó.
-const _INTCC_HEALTH_WAIT_MS = 6000;
-let _intccHealthWaitFrom = 0, _intccHealthDeadlineArmed = false, _intccHealthShownWaiting = false;
-function _intccHealthPending() {
-  try {
-    if (typeof _aurixPricesReady !== 'boolean' || _aurixPricesReady) return false;
-    if (!_intccHealthWaitFrom) _intccHealthWaitFrom = Date.now();
-    const left = _INTCC_HEALTH_WAIT_MS - (Date.now() - _intccHealthWaitFrom);
-    if (left <= 0) return false;
-    if (!_intccHealthDeadlineArmed) {
-      _intccHealthDeadlineArmed = true;
-      setTimeout(() => { try { if (typeof _aurixIntelScheduleRefresh === 'function') _aurixIntelScheduleRefresh(); } catch (_) {} }, left + 50);
-    }
-    return true;
-  } catch (_) { return false; }
-}
-// Anillo + estado de Salud, el mismo en el hero y en la card móvil. `mode`:
-// 'wait' = esqueleto sin cifra · 'arrive' = primera pintura real tras esperar
-// (entrada corta del arco y la cifra) · '' = pintura normal, sin animación.
-function _intccHealthDialHtml(score, esc, mode) {
-  if (mode === 'wait') {
-    return `
-        <div class="intcc-score-ring is-wait" data-health-wait="1" role="img" aria-busy="true" aria-label="${esc(t('intcc_health_wait'))}">
-          <svg class="intcc-score-svg" viewBox="0 0 130 130" aria-hidden="true"><circle class="intcc-score-track" cx="65" cy="65" r="52"/></svg>
-          <div class="intcc-score-num" aria-hidden="true"><span class="intcc-score-skel"></span></div>
-        </div>
-        <span class="intcc-health-badge intcc-health-badge--skel" aria-hidden="true"></span>`;
-  }
-  return `
-        <div class="intcc-score-ring${mode === 'arrive' ? ' is-arrive' : ''}">
-          ${_intccScoreRingHtml(score)}
-          <div class="intcc-score-num"><span class="intcc-score-val">${score.score != null ? score.score : '—'}</span><span class="intcc-score-suffix">${score.score != null ? '%' : ''}</span></div>
-        </div>
-        <span class="intcc-health-badge is-tone-${esc(score.tone)}${mode === 'arrive' ? ' is-arrive' : ''}">${esc(score.label)}</span>`;
-}
-
 function _intccHydrationPending() {
   try {
     if (typeof supabaseClient === 'undefined' || !supabaseClient) return false;
@@ -75663,21 +75316,10 @@ function _intv14ComparatorHtml(esc, cmp) {
   if (!_aurixCmpEnabled()) return '';
   if (!cmp || cmp.state === _AURIX_CMP_STATE.OFF) return '';
   const st = _intv14CmpState();
-  // v876 · P1-19 — un periodo sin rentabilidad certificada se ve DESACTIVADO y dice por qué, en
-  // vez de llevar a un estado vacío. El selector se queda entero (los seis periodos) y el activo
-  // nunca se desactiva, para que nadie quede atrapado. Es la misma consulta por rango que ya
-  // hacen el periodo por defecto y el aviso de periodos disponibles; aquí se hace una vez.
-  const _offTip = _intv4T('cmp_range_off');
-  const _rangeOff = r => {
-    if (r === st.range) return false;
-    try { return _aurixComparisonSync(r).state !== _AURIX_CMP_STATE.READY; } catch (_) { return false; }
-  };
-  const rangeBtns = _AURIX_CMP_RANGES.map(r => {
-    const off = _rangeOff(r);
-    return `<button type="button" class="intv14-cmp-range${r === st.range ? ' is-active' : ''}${off ? ' is-off' : ''}"
-       data-cmp-range="${esc(r)}" aria-pressed="${r === st.range ? 'true' : 'false'}"${
-      off ? ` aria-disabled="true" title="${esc(_offTip)}"` : ''}>${
-      esc(_intv4T('cmp_range_' + r))}</button>`; }).join('');
+  const rangeBtns = _AURIX_CMP_RANGES.map(r =>
+    `<button type="button" class="intv14-cmp-range${r === st.range ? ' is-active' : ''}"
+       data-cmp-range="${esc(r)}" aria-pressed="${r === st.range ? 'true' : 'false'}">${
+      esc(_intv4T('cmp_range_' + r))}</button>`).join('');
   // ── CHECKPOINT I.3 · LA LISTA DEL SELECTOR PROPIO ──────────────────────
   // Agrupada por naturaleza y en el orden declarado. Todo local: el catálogo
   // vive en el bundle, así que abrir el selector no descarga nada, no llama a
@@ -77747,7 +77389,7 @@ function _intv22EvoModuleHtml(esc) {
   { const st0 = _intv21Read(); const stored = st0.evoMetric === 'diversification' ? 'effective' : st0.evoMetric;
     if (stored && stable.retired.indexOf(stored) !== -1 && sel.metric !== stored) _intv21Write({ evoMetric: sel.metric, evoWin: sel.win }); }
   const s = sel.series, g = _intv22Svg(s, sel.metric), st = _intv22Stats(sel.metric, s);
-  let head = _intv22Headline(sel);
+  const head = _intv22Headline(sel);
   const sig = sel.metric + '|' + sel.win + '|' + s.pts[0].ts + '|' + s.pts[s.pts.length - 1].ts + '|' + s.pts.length;
   const anim = !_intv22Animated.has(sig);
   _intv22Animated.add(sig);
@@ -77783,12 +77425,6 @@ function _intv22EvoModuleHtml(esc) {
     try { rs = (!held && typeof _intv21EvoSeries === 'function') ? _intv21EvoSeries('return', sel.win) : null; } catch (_) { rs = null; }
     const rv = rs && rs.pts && rs.pts.length ? rs.pts[rs.pts.length - 1].v : null;
     const rTone = Number.isFinite(rv) ? (rv > 0 ? 'up' : (rv < 0 ? 'down' : 'flat')) : 'neutral';
-    // v876 · P0-04 — el titular no deja «subió» solo: dice lo que fue rentabilidad (la MISMA cifra del
-    // KPI) o que aún no se puede separar. Un valor que sube por aportaciones no es una ganancia.
-    if (dir === 'up' || dir === 'down') {
-      const _lead = _intv22WinLead(sel.win, st.a.ts);
-      head = Number.isFinite(rv) ? _intv4T('intv876_h_value_' + dir + '_ret', _lead, _intv21Pct(rv, 2, true)) : _intv4T('intv876_h_value_' + dir + '_nort', _lead);
-    }
     evoRet = `<div data-evo-ret><dt title="${esc(_intv4T('intv875_k_ret_help'))}">${esc(_intv4T('intv875_k_ret'))}</dt><dd class="is-${rTone}">${esc(Number.isFinite(rv) ? _intv21Pct(rv, 2, true) : _intv4T('intv875_ret_na'))}</dd></div>`;
   }
   // Liquidez ausente: su causa queda en el marcado (QA) y, si es el linaje aún no leído,
@@ -78421,10 +78057,6 @@ function _renderIntelligenceCommandCenter() {
       : null;
   } catch (_) { intel = null; }
   const score   = _intccHealthScore(snap, null, intel);
-  const _healthWait = (typeof _intccHealthPending === 'function') && _intccHealthPending();
-  const _healthShown = (typeof _intccHealthShownWaiting !== 'undefined') && _intccHealthShownWaiting;
-  const _healthMode = _healthWait ? 'wait' : (_healthShown ? 'arrive' : '');
-  if (typeof _intccHealthShownWaiting !== 'undefined') _intccHealthShownWaiting = _healthWait;
   _intelLastRun = intel;
   // ── A2 · SE MARCA POR IMPRESIÓN, NO POR PINTURA ──────────────────────────
   // Se registra que la pregunta SE MOSTRÓ, no que se respondió: es lo que hace que
@@ -78643,10 +78275,7 @@ function _renderIntelligenceCommandCenter() {
   const tagsHtml = _tagsOf21(_tags21);
   // En móvil Salud publica sus propias etiquetas (`_intccHealthReadHtml`): el hero
   // móvil no repite ninguna. En escritorio esas etiquetas no se pintan.
-  // En espera, la lectura del estado tampoco se redacta: describiría la cifra provisional.
-  const _healthRead21 = _healthWait
-    ? '<div class="intcc-m-health-read is-wait" aria-hidden="true"><span class="intcc-skel-line"></span><span class="intcc-skel-line is-short"></span></div>'
-    : _intccHealthReadHtml(score, intel, esc);
+  const _healthRead21 = _intccHealthReadHtml(score, intel, esc);
   const _healthLabels21 = (_healthRead21.match(/class="intcc-m-health-tag[^"]*"[^>]*>([^<]+)</g) || [])
     .map(m => m.replace(/^.*>/, '').replace(/<$/, '').trim().toLowerCase());
   const tagsMobileHtml = _tagsOf21(_tags21.filter(t2 => _healthLabels21.indexOf(String(t2.label).toLowerCase()) === -1), esc);
@@ -78671,7 +78300,10 @@ function _renderIntelligenceCommandCenter() {
         ${/* SALUD = título, anillo y estado. La etiqueta «Reparto del peso entre
               posiciones» se retira de la superficie (fórmula, cifra y estado
               intactos; el nombre accesible sigue diciendo qué mide). */''}
-        ${_intccHealthDialHtml(score, esc, _healthMode)}
+        <div class="intcc-score-ring">
+          ${_intccScoreRingHtml(score)}
+          <div class="intcc-score-num"><span class="intcc-score-val">${score.score != null ? score.score : '—'}</span><span class="intcc-score-suffix">${score.score != null ? '%' : ''}</span></div>
+        </div>
         ${/* ── §6 · NADA DEBAJO DEL ESTADO ──────────────────────────────────
               Se pintaban hasta DOS textos más: el detalle de disponibilidad y la
               nota de contexto («Marcaste esta concentración como deliberada»).
@@ -78684,6 +78316,7 @@ function _renderIntelligenceCommandCenter() {
               la declaración del usuario se publica como ETIQUETA NEUTRAL entre
               las de Inteligencia (ver `_intv5Chips`) y como recuerdo fechado en
               la Memoria. */''}
+        <span class="intcc-health-badge is-tone-${esc(score.tone)}">${esc(score.label)}</span>
         </div>
       <div class="intcc-hero-intel">
         <div class="intcc-hero-body">
@@ -78727,7 +78360,11 @@ function _renderIntelligenceCommandCenter() {
             el mismo sitio relativo (bajo el título, sobre el anillo). */''}
       <div class="intcc-m-health-body">
         <div class="intcc-m-health-score">
-          ${_intccHealthDialHtml(score, esc, _healthMode)}
+          <div class="intcc-score-ring">
+            ${_intccScoreRingHtml(score)}
+            <div class="intcc-score-num"><span class="intcc-score-val">${score.score != null ? score.score : '—'}</span><span class="intcc-score-suffix">${score.score != null ? '%' : ''}</span></div>
+          </div>
+          <span class="intcc-health-badge is-tone-${esc(score.tone)}">${esc(score.label)}</span>
         </div>
         ${/* ── LA EXPLICACIÓN VA AQUÍ, Y ES LO QUE LLENA LA TARJETA ──────────
               DEFECTO DE PRODUCCIÓN: la mitad derecha estaba VACÍA. Vivía de
@@ -79156,7 +78793,6 @@ if (!_intv14CmpWired) {
       e.preventDefault();
       const r = rb.getAttribute('data-cmp-range');
       if (_AURIX_CMP_RANGES.indexOf(r) === -1) return;   // un rango inventado no entra
-      if (rb.getAttribute('aria-disabled') === 'true') return;   // P1-19: periodo sin rentabilidad certificada
       if (_intv14CmpSetState({ range: r })) repaint();
       return;
     }
@@ -80088,9 +79724,7 @@ function render(animate = false) {
   countUpTotalValue(investableValueBase());
   updatePerformance();
   // El inmueble no entra en el patrimonio del hero: tampoco en su recuento.
-  // v876 · P0-13 — el recuento dice también los inmuebles, y que no están en el total.
-  { const _act = activeAssets(), _nInv = _act.filter(isInvestableAsset).length, _nRe = _act.filter(a => a && a.type === 'real_estate').length;
-    assetCountEl.textContent = _nRe > 0 ? t('assetCountRe')(_nInv, _nRe) : t('assetCount')(_nInv); }
+  assetCountEl.textContent = t('assetCount')(activeAssets().filter(isInvestableAsset).length);
   // El marcador estático de index.html llega como skeleton (nunca un «0 activos» antes de leer la cartera).
   assetCountEl.classList.remove('skeleton'); assetCountEl.removeAttribute('aria-hidden');
 
@@ -80127,9 +79761,7 @@ function render(animate = false) {
   if (activeCategory) {
     const m = TYPE_META[activeCategory] || TYPE_META.other;
     if (assetsTitleEl)   assetsTitleEl.style.display   = 'none';
-    // v876 · P2-09 — la paleta de categorías es para MARCAS (punto, barra, donut), no para texto:
-    // cripto e inmuebles daban 3,6:1. El nombre va en el color de texto y la categoría en un punto.
-    if (filterNameEl)    { filterNameEl.textContent = m.label; filterNameEl.style.color = ''; filterNameEl.style.setProperty('--cat-color', m.color); }
+    if (filterNameEl)    { filterNameEl.textContent = m.label; filterNameEl.style.color = m.color; }
     if (filterIndicator) filterIndicator.style.display = '';
   } else {
     if (assetsTitleEl)   assetsTitleEl.style.display   = '';
@@ -83563,7 +83195,7 @@ assetForm.addEventListener('submit', e => {
     }
 
     const value = _aurixReadNumberInput(qtyInput);
-    if (isNaN(value) || value <= 0 || _aurixNumTooLong(qtyInput)) { _aurixNumSubmitReject(qtyInput); return; }
+    if (isNaN(value) || value <= 0) { _aurixNumSubmitReject(qtyInput); return; }
 
     const rent = _aurixReadNumberInput(document.getElementById('reRent')) || 0;
     const ticker = name.replace(/[^a-zA-Z]/g, '').slice(0, 4).toUpperCase() || 'INMU';
@@ -83616,7 +83248,7 @@ assetForm.addEventListener('submit', e => {
     if (!nameVal) { document.getElementById('manualName')?.focus(); return; }
 
     const qty = _aurixReadNumberInput(qtyInput);
-    if (isNaN(qty) || qty <= 0 || _aurixNumTooLong(qtyInput)) { _aurixNumSubmitReject(qtyInput); return; }
+    if (isNaN(qty) || qty <= 0) { _aurixNumSubmitReject(qtyInput); return; }
     if (!_aurixNumAmbiguityGate(qtyInput)) return;   // unidades: «1.000» se confirma, no se adivina
 
     const price  = _aurixReadNumberInput(document.getElementById('manualPrice')) || 0;
@@ -83697,7 +83329,7 @@ assetForm.addEventListener('submit', e => {
     } }
 
   const qty = _aurixReadNumberInput(qtyInput);
-  if (isNaN(qty) || qty <= 0 || _aurixNumTooLong(qtyInput)) { _aurixNumSubmitReject(qtyInput); return; }
+  if (isNaN(qty) || qty <= 0) { _aurixNumSubmitReject(qtyInput); return; }
   if (!_aurixNumAmbiguityGate(qtyInput)) return;   // unidades: «1.000» se confirma, no se adivina
 
   // PURCHASE-PRICE-V1 — optional real purchase price → sourced into the first Buy
@@ -83762,7 +83394,7 @@ assetForm.addEventListener('submit', e => {
     existing.qty    = +(existing.qty + qty).toFixed(8);
     existing.price  = pendingPrice;
     if (!existing.transactions) existing.transactions = [];
-    existing.transactions.push({ type: 'buy', qty, price: _effectivePrice, ts: _buyTs, pv: _AURIX_TX_PRICE_CONTRACT, pvPrice: _effectivePrice, mkt: pendingPrice });
+    existing.transactions.push({ type: 'buy', qty, price: _effectivePrice, ts: _buyTs, pv: _AURIX_TX_PRICE_CONTRACT, pvPrice: _effectivePrice });
     if (_newLoc) existing.location = _newLoc;   // WL.2: conserve unless user set one
     _ledgerTrade(existing, 'buy', qty, _effectivePrice, _buyTs);
   } else {
@@ -83820,7 +83452,7 @@ assetForm.addEventListener('submit', e => {
         resaleMargin:      pendingResaleMargin,
         resaleFactor:      +(Math.max(0, Math.min(1, 1 - pendingResaleMargin / 100))).toFixed(4),
       } : {}),
-      transactions:  [{ type: 'buy', qty, price: _effectivePrice, ts: _buyTs, pv: _AURIX_TX_PRICE_CONTRACT, pvPrice: _effectivePrice, mkt: pendingPrice }],
+      transactions:  [{ type: 'buy', qty, price: _effectivePrice, ts: _buyTs, pv: _AURIX_TX_PRICE_CONTRACT, pvPrice: _effectivePrice }],
     });
     _ledgerTrade(assets.find(a => a.id === normalFlashId), 'buy', qty, _effectivePrice, _buyTs);
   }
@@ -84358,29 +83990,7 @@ function _aurixSyncLangCurrencyButtons() {
       b.classList.toggle('active', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    // v876 · P2-03 — sin elección guardada manda el sistema (prefers-contrast: more).
-    const _ct = _aurixContrastChoice();
-    document.querySelectorAll('.menu-contrast-btn').forEach(b => {
-      const on = b.dataset.contrastChoice === _ct;
-      b.classList.toggle('active', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
   } catch (_) {}
-}
-// v876 · P2-03 — «Bordes reforzados»: preferencia de PANTALLA de este dispositivo (como el
-// ajuste del sistema que replica), así que vive en localStorage y no se sincroniza.
-var _AURIX_CONTRAST_KEY = 'aurix_pref_contrast';   // var: el sincronizador puede correr antes de esta línea
-function _aurixContrastChoice() {
-  let v = null;
-  try { v = localStorage.getItem(_AURIX_CONTRAST_KEY); } catch (_) {}
-  if (v === 'more' || v === 'standard') return v;
-  try { return (window.matchMedia && window.matchMedia('(prefers-contrast: more)').matches) ? 'more' : 'standard'; } catch (_) { return 'standard'; }
-}
-function _aurixApplyContrast(choice) {
-  const v = (choice === 'more') ? 'more' : 'standard';
-  try { localStorage.setItem(_AURIX_CONTRAST_KEY, v); } catch (_) {}
-  try { document.documentElement.setAttribute('data-contrast', v); } catch (_) {}
-  _aurixSyncLangCurrencyButtons();
 }
 if (typeof document !== 'undefined') {
   document.addEventListener('click', e => {
@@ -84390,8 +84000,6 @@ if (typeof document !== 'undefined') {
       _aurixSyncLangCurrencyButtons();
       return;
     }
-    const ctBtn = e.target.closest && e.target.closest('.menu-contrast-btn');
-    if (ctBtn && ctBtn.dataset.contrastChoice) { _aurixApplyContrast(ctBtn.dataset.contrastChoice); return; }
     const curBtn = e.target.closest && e.target.closest('.menu-curr-btn');
     if (curBtn && curBtn.dataset.currency) {
       if (typeof _applyCurrencyChange === 'function') _applyCurrencyChange(curBtn.dataset.currency);
@@ -84499,7 +84107,7 @@ liquidityForm.addEventListener('submit', e => {
   if (!liquidityOverlay.classList.contains('open')) return;
   const curr = liquidityCurrIn.value || 'EUR';
   const qty  = _aurixReadNumberInput(liquidityQtyInput);
-  if (isNaN(qty) || qty <= 0 || _aurixNumTooLong(liquidityQtyInput)) { _aurixNumSubmitReject(liquidityQtyInput); return; }
+  if (isNaN(qty) || qty <= 0) { _aurixNumSubmitReject(liquidityQtyInput); return; }
   // ADD-FLOW-ARCHITECTURE-2: optional source label — informational
   // only, never feeds valuation. Allowed values are constrained so a
   // stale DOM can't smuggle arbitrary strings into stored assets.
@@ -84938,8 +84546,7 @@ function openAssetDetailModal(assetId) {
   const pnlRow = document.getElementById('adPnLRow');
   if (pnl) {
     const sign = pnl.abs >= 0 ? '+' : '';
-    // v876 · P2-06 — el % con el mismo convenio que el Panel (−, y espacio fino en español).
-    pnlEl.textContent = `${sign}${formatBase(pnl.abs)} (${(typeof _dshFmtPct === 'function') ? _dshFmtPct(pnl.pct).raw : ((pnl.pct < 0 ? '−' : sign) + Math.abs(pnl.pct).toFixed(2) + '%')})`;
+    pnlEl.textContent = `${sign}${formatBase(pnl.abs)} (${pnl.pct < 0 ? '-' : sign}${((typeof _aurixPctDigits === 'function') ? _aurixPctDigits(Math.abs(pnl.pct), 2) : (Math.abs(pnl.pct)).toFixed(2))}%)`;
     pnlEl.className = 'ad-value ' + (pnl.abs >= 0 ? 'ad-value--pos' : 'ad-value--neg');
     pnlRow.style.display = '';
   } else {
@@ -86340,7 +85947,6 @@ function _aurixPreloadBootIcons() {
       // pass converges out of the loading state with no manual refresh.
       _aurixPricesReady = true;
       try { recomputeDerivedFinancialState('boot'); } catch (_) {}
-      try { if (typeof _aurixIntelScheduleRefresh === 'function') _aurixIntelScheduleRefresh(); } catch (_) {}   // Salud en espera → valor real
       try { recomputeFinancialFormulas('boot'); } catch (_) {}
       try { render(); } catch (_) {}
       try { updateChart(); } catch (_) {}
@@ -86434,7 +86040,6 @@ if (!window.__AURIX_STATE_FLUSH_LISTENER__) {
 if (!window.__AURIX_VIEWPORT_LISTENER__) {
   window.__AURIX_VIEWPORT_LISTENER__ = true;
   let _aurixViewportTimer = null;
-  let _aurixViewportWasMobile = window.innerWidth <= 768;
   const _onAurixViewportChange = () => {
     clearTimeout(_aurixViewportTimer);
     _aurixViewportTimer = setTimeout(() => {
@@ -86444,15 +86049,7 @@ if (!window.__AURIX_VIEWPORT_LISTENER__) {
         try { if (typeof updateDonut === 'function') updateDonut();     } catch (_) {}
       } else {
         try { _teardownMobileCharts(); } catch (_) {}
-        // v876 · P0-12 — al CRUZAR de móvil a escritorio el gráfico y el donut de escritorio no se
-        // repintaban (quedaban en blanco hasta cambiar de pestaña). Sólo en el cruce: arrastrar el
-        // borde de una ventana de escritorio no repinta en cada paso. El ancho móvil no cambia.
-        if (_aurixViewportWasMobile) {
-          try { if (typeof updateChart === 'function') updateChart(true); } catch (_) {}
-          try { if (typeof updateDonut === 'function') updateDonut();     } catch (_) {}
-        }
       }
-      _aurixViewportWasMobile = window.innerWidth <= 768;
     }, 200);
   };
   window.addEventListener('resize',            _onAurixViewportChange, { passive: true });
@@ -88563,21 +88160,16 @@ function _aurixRenderMenuIdentity() {
   const exit   = document.getElementById('menuExit');
   if (!toggle || !panel) return;
 
-  // v876 · P1-04 — en móvil, un velo atenuado detrás del menú dice que tocar fuera lo cierra (el CSS
-  // lo muestra sólo ≤768 px; el cierre por clic fuera ya existía y no cambia).
-  let backdrop = null;
   function openMenu()  {
     try { _aurixRenderMenuIdentity(); } catch (_) {}   // DSH.MENU.02 — fresh name/badge each open
     panel.classList.add('open');
     toggle.classList.add('open');
     toggle.setAttribute('aria-expanded', 'true');
-    try { if (!backdrop) { backdrop = document.createElement('div'); backdrop.className = 'menu-backdrop'; backdrop.setAttribute('aria-hidden', 'true'); document.body.appendChild(backdrop); } backdrop.classList.add('open'); } catch (_) {}
   }
   function closeMenu() {
     panel.classList.remove('open');
     toggle.classList.remove('open');
     toggle.setAttribute('aria-expanded', 'false');
-    try { if (backdrop) backdrop.classList.remove('open'); } catch (_) {}
   }
   function isOpen() { return panel.classList.contains('open'); }
 
@@ -88602,12 +88194,7 @@ function _aurixRenderMenuIdentity() {
   });
 
   if (exit) {
-    // v876 · P1-04 — «Cerrar sesión» pide confirmación (antes salía a un toque).
-    exit.addEventListener('click', () => {
-      closeMenu();
-      if (typeof _wsChoiceModal !== 'function') { signOut(); return; }
-      _wsChoiceModal({ title: t('menuLogoutConfirm'), options: [{ label: t('menuLogout'), danger: true, run: () => signOut() }] });
-    });
+    exit.addEventListener('click', () => { closeMenu(); signOut(); });
   }
 })();
 
@@ -91922,13 +91509,6 @@ function _settingsSelectPane(pane) {
   document.querySelectorAll('.settings-panes > .settings-section').forEach(sec => {
     sec.classList.toggle('is-active', visibles.indexOf(sec.dataset.pane) >= 0);
   });
-  // v876 · P1-10 — el título dice la sección abierta («Membresía», «Preferencias»…), no siempre
-  // «Configuración». Se reasigna también su clave i18n para que cambiar de idioma lo conserve.
-  try {
-    const _TITLE_KEY = { account: 'acProfile', notifications: 'acNotifications', prefs: 'acPreferences', plan: 'settingsPlanTitle', data: 'acSecurity', help: 'acHelp' };
-    const tEl = document.getElementById('settingsTitle'), k = _TITLE_KEY[pane];
-    if (tEl && k && typeof t === 'function' && typeof t(k) === 'string') { tEl.setAttribute('data-i18n', k); tEl.textContent = t(k); }
-  } catch (_) {}
   // Reset the pane scroll so each section opens from the top.
   const panes = document.querySelector('.settings-panes');
   if (panes) { try { panes.scrollTop = 0; } catch (_) {} }
@@ -92552,8 +92132,6 @@ function exportPortfolioBackup() {
     const toggle = document.getElementById('menuToggle');
     if (panel)  panel.classList.remove('open');
     if (toggle) { toggle.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); }
-    // v876 · P1-04 — y el velo del menú móvil, que se cierra por aquí al navegar a una sección.
-    try { document.querySelectorAll('.menu-backdrop.open').forEach(b => b.classList.remove('open')); } catch (_) {}
   }
   document.addEventListener('click', e => {
     const trigger = e.target.closest && e.target.closest('[data-account-section]');
@@ -94565,11 +94143,49 @@ function _aurixHealthSnapshot() {
   return out;
 }
 
-// v876 · P2-SALUD: aquí vivía `_aurixHealthScore`, el índice de Salud antiguo
-// (escalera de deducciones 100 − …). Ninguna pantalla del cliente lo pintaba ya:
-// la Salud publicada es la de dispersión de pesos (`_aurixIntelHealth`). Sus
-// únicos consumidores eran el Workspace legado (apagado por AURIX_WS_HOME) y dos
-// sondas de depuración; ahora reciben score nulo («—»).
+// HEALTH-2: deterministic health score. Starts at 100, applies the
+// fixed deductions from the spec, clamps to [0, 100]. Returns the
+// numeric score, a human-readable label and a `tone` token that maps
+// to the ring + tag colour palette in CSS.
+function _aurixHealthScore(snap) {
+  if (!snap || snap.assetCount === 0 || snap.totUSD <= 0) {
+    return { score: null, label: t('healthScoreEmpty') || '—', tone: 'solid', explain: '' };
+  }
+  // REAL-ESTATE-INTEL: real estate is illiquid, long-term, low daily
+  // volatility — treating a single property the same as a single
+  // altcoin for the "dominant asset" deduction would over-penalize
+  // perfectly normal household structures (e.g. primary residence
+  // + a small investment portfolio). When the dominant asset OR
+  // category is real estate, we apply a softer deduction instead.
+  // WORKSPACE-LIQUIDITY-LOGIC-1: read the deduction against the largest
+  // INVESTED holding, not the absolute largest. A 65% EUR cash position
+  // is not the same risk shape as a 65% single altcoin; cash already
+  // has its own dedicated cashPct deductions below. No fallback to
+  // topAsset on purpose — if topInvestedAsset is null, the portfolio
+  // is fully liquid and the concentration deduction must not fire.
+  const dominantAsset = snap.topInvestedAsset || null;
+  const topIsRE = !!(dominantAsset && dominantAsset.type === 'real_estate');
+  const catIsRE = !!(snap.topCategory && snap.topCategory.type === 'real_estate');
+  let s = 100;
+  if (dominantAsset && dominantAsset.pctTotal > 60)       s -= topIsRE ? 8  : 25;
+  if (snap.topCategory && snap.topCategory.pctTotal > 60) s -= catIsRE ? 6  : 20;
+  if (snap.cryptoPct > 50)                                s -= 15;
+  if (snap.assetCount === 1)                              s -= 25;
+  if (snap.cashPct > 60)                                  s -= 10;
+  // CERO REAL, no «redondea a cero». La penalización existe para «no tienes NADA
+  // de liquidez»; con `cashPct` redondeado en el owner también castigaba a quien
+  // sí tiene liquidez, sólo que poca. Ni la fórmula ni el umbral cambian: cambia
+  // que el dato de entrada ya no miente.
+  if (snap.cashPct === 0)                                 s -= 5;
+  if (snap.worstAsset && snap.worstAsset.change24h < -15) s -= 10;
+  s = Math.max(0, Math.min(100, s));
+  let label, tone, explain;
+  if (s >= 80)      { label = t('healthScoreSolid');    tone = 'solid';    explain = t('healthScoreExplainSolid'); }
+  else if (s >= 60) { label = t('healthScoreModerate'); tone = 'moderate'; explain = t('healthScoreExplainModerate'); }
+  else if (s >= 40) { label = t('healthScoreElevated'); tone = 'elevated'; explain = t('healthScoreExplainElevated'); }
+  else              { label = t('healthScoreHigh');     tone = 'high';     explain = t('healthScoreExplainHigh'); }
+  return { score: s, label, tone, explain: explain || '' };
+}
 
 // WORKSPACE-INTELLIGENCE-3 — the WHY engine.
 //
@@ -94598,7 +94214,7 @@ function _aurixHealthSnapshot() {
 // the dashboard signal pool consumes.
 function _aurixWorkspaceIntelligence() {
   const snap   = (typeof _aurixHealthSnapshot === 'function') ? _aurixHealthSnapshot() : null;
-  const score  = { score: null, tone: 'neutral' };   // índice antiguo retirado (v876)
+  const score  = (typeof _aurixHealthScore    === 'function') ? _aurixHealthScore(snap) : { score: null, tone: 'neutral' };
   const assetCount = snap ? Number(snap.assetCount || 0) : 0;
   const totUSD     = snap ? Number(snap.totUSD || 0)     : 0;
   const _ti = (key, ...args) => {
@@ -95050,6 +94666,7 @@ function _aurixWorkspaceIntelligence() {
 // DEBUG-HARDEN-1: gated to dev hosts only.
 if (_aurixIsDebugHost()) window.__aurixHealthDebug = function () {
   const snap   = _aurixHealthSnapshot();
+  const score  = _aurixHealthScore(snap);
   const symbols = Array.isArray(assets)
     ? assets.map(a => a.ticker || a.name || '?').slice(0, 25)
     : [];
@@ -95073,6 +94690,9 @@ if (_aurixIsDebugHost()) window.__aurixHealthDebug = function () {
     cryptoPct:      snap.cryptoPct,
     topAsset:       snap.topAsset,
     topCategory:    snap.topCategory,
+    score:          score.score,
+    scoreLabel:     score.label,
+    scoreTone:      score.tone,
     signalPool:     computeAurixSignalPool().map(s => s.kind),
     lastComputedAt: new Date().toISOString(),
     staleKeysFound,
@@ -95243,7 +94863,7 @@ function openHealthPanel() {
 
   if (!isEmpty) {
     // Score ring + bar + label
-    const score = { score: null, label: '', tone: 'neutral' };   // índice antiguo retirado (v876)
+    const score = _aurixHealthScore(snap);
     const ring  = document.getElementById('healthScoreRing');
     const num   = document.getElementById('healthScoreNum');
     const lbl   = document.getElementById('healthScoreLabel');
@@ -95437,6 +95057,7 @@ if (typeof window !== 'undefined' && _aurixIsDebugHost()) {
     const livePool = (typeof computeAurixSignalPool === 'function')
       ? computeAurixSignalPool() : [];
     const snap  = (typeof _aurixHealthSnapshot === 'function') ? _aurixHealthSnapshot() : null;
+    const score = (typeof _aurixHealthScore    === 'function') ? _aurixHealthScore(snap) : null;
     const profile = (typeof _aurixInvestorProfile === 'function') ? _aurixInvestorProfile() : null;
     return {
       assets: Array.isArray(assets) ? assets.map(a => ({
@@ -95444,7 +95065,7 @@ if (typeof window !== 'undefined' && _aurixIsDebugHost()) {
         type:   a.type || null,
         qty:    a.quantity ?? a.qty ?? null,
       })) : [],
-      health: null,   // índice antiguo retirado (v876)
+      health: score ? { score: score.score, tone: score.tone, label: score.label } : null,
       livePool:         livePool.map(s => s.kind),
       visibilityReason: _aurixSignalVisibility,
       investorProfile:  profile,
