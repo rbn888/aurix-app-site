@@ -102,8 +102,8 @@
     //     app.js) is detectable: if tickCount freezes, the event loop is blocked.
     //   • a second visible stamp line confirms the timer was actually registered.
     (function() {
-      var BUILD = 'v875-p0';
-      var APPJS_V = '835';
+      var BUILD = 'v876-p1p2';
+      var APPJS_V = '836';
       var HTML_TS = '2026-07-09T00:00:00Z';
       var T0 = (new Date()).getTime();
       window.AURIX_BUILD = BUILD;
@@ -480,7 +480,7 @@
        reshaping (FOUT) when the real font swaps in. -->
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;900&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=835">
+  <link rel="stylesheet" href="styles.css?v=836">
 </head>
 <body style="background:#040507">
 
@@ -517,6 +517,10 @@
 <div id="bootLoader" role="status" aria-live="polite" aria-label="Aurix">
   <div class="boot-wordmark">AURIX</div>
 </div>
+<script>
+  // v876 · P2-03 — «Bordes reforzados» (Preferencias) se aplica antes de la primera pintura.
+  try { var _ct = localStorage.getItem('aurix_pref_contrast'); if (_ct === 'more' || _ct === 'standard') document.documentElement.setAttribute('data-contrast', _ct); } catch (_) {}
+</script>
 <script>
   (function() {
     // Keep the document language in sync for a11y; the splash itself is
@@ -1094,7 +1098,8 @@
             </span>
             <span class="add-v2-chevron" aria-hidden="true">›</span>
           </button>
-          <button type="button" class="add-v2-card is-disabled" data-pick="other" disabled aria-disabled="true" aria-label="Otros activos (próximamente)">
+          <!-- v876 · P1-12 (D-10) — sin fecha, no se anuncia: oculta, intacta para cuando exista. -->
+          <button type="button" class="add-v2-card is-disabled" data-pick="other" disabled aria-disabled="true" aria-label="Otros activos (próximamente)" hidden>
             <span class="add-v2-icon" aria-hidden="true">⋯</span>
             <span class="add-v2-text">
               <span class="add-v2-title" data-i18n="addV2_pick_other_title">Otros activos</span>
@@ -1238,7 +1243,7 @@
               <span data-i18n="manualPriceLabel">Precio por unidad</span><span class="label-optional" data-i18n="manualPriceOptional"> (opcional)</span>
             </label>
             <input type="text" inputmode="decimal" id="manualPrice"
-                   placeholder="0.00" autocomplete="off">
+                   placeholder="0,00" data-i18n-ph="numPh2" autocomplete="off">
           </div>
         </div>
 
@@ -1470,7 +1475,7 @@
               <label for="assetPurchasePrice">
                 <span data-i18n="purchasePriceLabel">Precio de compra</span><span id="purchasePriceUnit" class="pp-unit"></span><span class="label-optional" data-i18n="purchasePriceOptional"> (opcional)</span>
               </label>
-              <input type="text" inputmode="decimal" id="assetPurchasePrice" placeholder="0.00" autocomplete="off">
+              <input type="text" inputmode="decimal" id="assetPurchasePrice" placeholder="0,00" data-i18n-ph="numPh2" autocomplete="off">
               <span class="input-hint" data-i18n="purchasePriceHint">Precio medio pagado por unidad.</span>
             </div>
 
@@ -1679,7 +1684,7 @@
         </div>
         <div class="form-group">
           <label for="txPrice" data-i18n="txPriceLabel">Precio por unidad</label>
-          <input type="text" inputmode="decimal" id="txPrice" placeholder="0,00" autocomplete="off">
+          <input type="text" inputmode="decimal" id="txPrice" placeholder="0,00" data-i18n-ph="numPh2" autocomplete="off">
         </div>
         <!-- P0 §25 — LO QUE CUESTA O LO QUE SE COBRA, en vivo. Aquí sólo había unidades y
              precio por unidad: el usuario tenía que multiplicar de cabeza para saber cuánto
@@ -1800,7 +1805,7 @@
   <script defer src="services/portfolio-net-worth.js?v=4"></script>
   <script defer src="services/portfolio-reconstruction-adapter.js?v=1"></script>
   <script>try{if(window.__AURIX_BOOT){window.__AURIX_BOOT.appJsRequested=true;window.__AURIX_BOOT.mark('app_js_requested');}}catch(_){}</script>
-  <script src="app.js?v=835"
+  <script src="app.js?v=836"
     onload="try{if(window.__AURIX_BOOT){window.__AURIX_BOOT.appJsLoaded=true;window.__AURIX_BOOT.mark('app_js_loaded');}}catch(_){}"
     onerror="try{if(window.__AURIX_BOOT){window.__AURIX_BOOT.appJsLoadError=true;window.__AURIX_BOOT.mark('app_js_load_error');window.__AURIX_BOOT.errors.push('app.js failed to load (network/404/parse)');}}catch(_){}"></script>
   <!-- AURIX-WEALTH-ENGINE-1: pure derived-financials façade (window.wealthEngine).
@@ -1811,8 +1816,8 @@
        no UI, no DERIVED/RLS changes. -->
   <script src="services/wealth-ledger.js?v=2"></script>
   <script src="services/prices.js"></script>
-  <script src="aurora-bg.js?v=821"></script>
-  <script src="orb.js?v=821"></script>
+  <script src="aurora-bg.js?v=876"></script>
+  <script src="orb.js?v=876"></script>
 
   <!-- Watchlist Modal -->
   <div id="watchlist-modal" class="watchlist-modal hidden">
@@ -1895,9 +1900,9 @@
              sparkline asynchronously through the shared cache. -->
         <button type="button" class="mkt-filter-pill" data-mkt-tf="24H">24H</button>
         <button type="button" class="mkt-filter-pill" data-mkt-tf="7D">7D</button>
-        <button type="button" class="mkt-filter-pill" data-mkt-tf="1M">1M</button>
-        <button type="button" class="mkt-filter-pill" data-mkt-tf="1Y">1Y</button>
-        <button type="button" class="mkt-filter-pill" data-mkt-tf="ALL">ALL</button>
+        <button type="button" class="mkt-filter-pill" data-mkt-tf="1M" data-i18n="mktTf_1M">30D</button>
+        <button type="button" class="mkt-filter-pill" data-mkt-tf="1Y" data-i18n="mktTf_1Y">1A</button>
+        <button type="button" class="mkt-filter-pill" data-mkt-tf="ALL" data-i18n="mktTf_ALL">TOTAL</button>
       </div>
       <div class="mkt-filter-helper" id="mktFilterHelper" hidden></div>
     </div>
@@ -2036,6 +2041,13 @@
             <button type="button" class="menu-curr-btn menu-pref-opt" data-currency="EUR" aria-pressed="false">EUR</button>
           </div>
         </div>
+        <div class="settings-row">
+          <span class="settings-row-label" data-i18n="settingsContrast">Bordes</span>
+          <div class="menu-pref-opts" role="group" aria-label="Bordes" data-i18n-aria="settingsContrast">
+            <button type="button" class="menu-pref-opt menu-contrast-btn" data-contrast-choice="standard" aria-pressed="true" data-i18n="settingsContrastStd">Estándar</button>
+            <button type="button" class="menu-pref-opt menu-contrast-btn" data-contrast-choice="more" aria-pressed="false" data-i18n="settingsContrastMore">Reforzados</button>
+          </div>
+        </div>
         <!-- Procedencia del tipo EUR/USD: valor, fuente y fecha; o su ausencia. Lo pinta _aurixFxNoteRender(). -->
         <p class="settings-fx-note" id="settingsFxNote" aria-live="polite"></p>
       </section>
@@ -2132,7 +2144,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a2 2 0 003.4 0"/></svg>
           </div>
           <div class="ac-empty-title" data-i18n="acNoNotifications">No tienes notificaciones</div>
-          <span class="ac-soon" data-i18n="acSoon">Próximamente</span>
+          <span class="ac-soon" data-i18n="acSoon" hidden>Próximamente</span>
         </div>
       </section>
 
@@ -2185,7 +2197,8 @@
                M.06 — el subtítulo usa ahora `settingsComingSoon`, una clave NEUTRA. Antes pintaba
                `settingsImportSub`, la clave de OTRA acción: el texto era correcto en los dos
                idiomas, pero habilitar Importar habría cambiado el subtítulo de Exportar con ella. -->
-          <button type="button" class="settings-action" id="settingsExportBtn" disabled>
+          <!-- v876 · P1-12 (D-10) — Exportar e Importar sin fecha: ocultos (no desactivados a la vista). -->
+          <button type="button" class="settings-action" id="settingsExportBtn" disabled hidden>
             <span class="settings-action-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="M8 11l4 4 4-4"/><path d="M5 20h14"/></svg></span>
             <span class="settings-action-text">
               <span class="settings-action-label" data-i18n="settingsExport">Exportar datos</span>
@@ -2193,7 +2206,7 @@
             </span>
             <span class="settings-action-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
           </button>
-          <button type="button" class="settings-action" id="settingsImportBtn" disabled>
+          <button type="button" class="settings-action" id="settingsImportBtn" disabled hidden>
             <span class="settings-action-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 20h14"/></svg></span>
             <span class="settings-action-text">
               <span class="settings-action-label" data-i18n="settingsImport">Importar datos</span>
