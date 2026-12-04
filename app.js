@@ -661,7 +661,7 @@ try { if (typeof window !== 'undefined') _aurixInstallDiagnosticsShare(window); 
 // APPJS_V y que el `app.js?v=` que index solicita. Si se queda atrás, `executedVersion`
 // nunca iguala a `expected`, la coherencia es imposible y el aviso "nueva versión
 // disponible" se queda fijo para siempre por muchas recargas que haga el usuario.
-try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '838'; } catch (_) {}
+try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '839'; } catch (_) {}
 
 // ── OWNER ÚNICO DEL AVISO "NUEVA VERSIÓN DISPONIBLE" ────────────────────────────
 // Esta app NO tiene Service Worker: todas las referencias a `navigator.serviceWorker` sólo
@@ -26838,10 +26838,10 @@ function _renderDashboardPlans() {
     // subrejilla compartida, así que cabecera, cifra, visual, métricas y CTA quedan a la misma
     // altura en toda la fila sin estirar ninguna tarjeta con huecos.
     return `
-      <article class="wspl-card has-cover${enter ? ' is-enter' : ''}" data-wspl-id="${esc(p.id)}" data-wspl-kind="${esc(it.kind)}" data-wspl-ref="${esc(ref)}" data-ws-accent="${esc(spec.accent || 'blue')}">
-        ${/* Remate visual — la portada de su capacidad COMPLEMENTA (decorativa, sin cifras); los
-              datos del documento siguen mandando debajo. Sustituye al icono grande. */''}
-        <div class="wspl-cover" aria-hidden="true">${_wsCapCoverBgHtml(spec.tool)}${_wsCapCoverHtml(spec.tool)}</div>
+      <article class="wspl-card${enter ? ' is-enter' : ''}" data-wspl-id="${esc(p.id)}" data-wspl-kind="${esc(it.kind)}" data-wspl-ref="${esc(ref)}" data-ws-accent="${esc(spec.accent || 'blue')}">
+        ${/* v879 · PLANES SIN PORTADA — decisión del founder: en el Panel el inversor quiere ver SUS cifras, no
+              una ilustración. La tarjeta del plan es su resumen (nombre, cifra principal, proporción,
+              métricas, «Continuar»); las portadas se quedan en las herramientas (Espacio y accesos fijados). */''}
         <div class="wspl-card-id">
           <button type="button" class="dash-grip" title="${esc(t('dash_grip'))}" aria-label="${esc(t('dash_grip') + ' — ' + nm)}" aria-describedby="dashReorderHintPlans">
             <svg viewBox="0 0 10 16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.3"/><circle cx="7.5" cy="3" r="1.3"/><circle cx="2.5" cy="8" r="1.3"/><circle cx="7.5" cy="8" r="1.3"/><circle cx="2.5" cy="13" r="1.3"/><circle cx="7.5" cy="13" r="1.3"/></svg>
@@ -63918,7 +63918,10 @@ function updatePerformance() {
   summaryPerfEl.className = 'summary-perf ' + (r.pct > 0 ? 'positive' : (r.pct < 0 ? 'negative' : ''));
   const _prev = summaryPerfEl.getAttribute('data-ret24');
   summaryPerfEl.setAttribute('data-ret24', String(r.pct));
-  summaryPerfEl.style.display = '';
+  // v879 · PANEL LIMPIO — decisión del founder: bajo el patrimonio la línea 24 h repetía lo que ya enseña
+  // «Evolución del patrimonio» (% y € del periodo). Se calcula igual (el título del gráfico en 24H la sigue,
+  // ver abajo) pero NO se pinta: el hero se queda en cifra + activos + hora de actualización.
+  summaryPerfEl.style.display = 'none';
   // v875 · P0-02 — si la cifra de hoy cambia con 24H elegido, el título del gráfico la sigue. Sólo
   // cuando CAMBIA: el repintado del badge vuelve a pasar por aquí con la misma cifra y se detiene.
   if (_prev !== String(r.pct) && typeof activeRange !== 'undefined' && String(activeRange).toLowerCase() === '24h' && typeof _aurixPaintReturnBadge === 'function') {
@@ -69364,6 +69367,14 @@ function _applyTab(tab) {
     placeholder.style.display = 'none';
     if (workspaceEl) workspaceEl.style.display = 'none';
     render();
+    // v879 · GRÁFICO MÓVIL AL VOLVER — el pintor del móvil se salta el repintado si la firma visual no cambió,
+    // así que un dibujo hecho con el Panel oculto (otra pestaña) se quedaba a medias al volver hasta recargar.
+    // Al reaparecer el Panel se olvida esa firma y se repinta desde el estado actual: lo mismo que hace una
+    // recarga, sin tocar datos ni motor. Sólo móvil (el escritorio repinta por su propio camino).
+    if (typeof window !== 'undefined' && window.AURIX_MOBILE_SAFE) {
+      try { if (typeof _aurixLastVisualSig !== 'undefined' && _aurixLastVisualSig) _aurixLastVisualSig.mobile = null; } catch (_) {}
+      try { if (typeof scheduleAurixMobileLite === 'function') scheduleAurixMobileLite(activeRange); } catch (_) {}
+    }
     // AURIX-MOBILE-CATEGORY-POLISH-1 (#4): the category grid's visibility is
     // owned by updateCategoryCards() (render() never re-shows it). When the
     // user returns home via the logo / nav Dashboard — not the back button —
@@ -79625,8 +79636,12 @@ let _intv7GoldIO = null, _intv7ScrollAt = 0, _intv7QuietUntil = 0;
 function _intv7GoldQuiet(ms) { _intv7QuietUntil = Date.now() + (ms || 900); }
 // COLA: un destello cada vez (dos cards de una fila nunca a la vez; en móvil, ninguno
 // se pierde por coincidir con otro). Cada uno, una vez por entrada real.
+const _INTV9_GOLD_OFF = true;
 let _intv9GoldQ = [], _intv9GoldRunning = false, _intv9GoldLevel = 0;
 function _intv9GoldEnqueue(el) {
+  // v879 · INTELLIGENCE MÁS LIMPIA — decisión del founder: fuera el destello dorado que recorría el borde de
+  // cada tarjeta al entrar. Se encola nada; el resto del mecanismo queda inerte (punto de vuelta atrás limpio).
+  if (_INTV9_GOLD_OFF) return;
   if (_intv9GoldQ.indexOf(el) === -1) _intv9GoldQ.push(el);
   // Sin ráfagas: como mucho dos pendientes (las más recientes, que son las que se ven).
   if (_intv9GoldQ.length > 2) _intv9GoldQ = _intv9GoldQ.slice(-2);
