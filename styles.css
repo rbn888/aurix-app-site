@@ -33483,3 +33483,319 @@ html.aurix-private .aurix-priv-toggle { color: var(--text-link, #8fb3ff); }
 .rec-banner-t { flex: 1 1 auto; min-width: 0; font-weight: 600; }
 .rec-banner-go { flex: 0 0 auto; font-weight: 650; color: var(--text-link, #8fb3ff); }
 @media (max-width: 420px) { .rec-row-f { grid-template-columns: minmax(0, 1fr); } }
+
+/* v882 · OFERTA DE BIENVENIDA — misma familia que «Tu primer análisis» (fintel): tarjeta oscura centrada,
+   un solo botón principal. Lo legal visible y legible, sin competir con la oferta. */
+.wo-overlay { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: rgba(2, 5, 12, 0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; transition: opacity .22s ease; }
+.wo-overlay.is-open { opacity: 1; }
+.wo-overlay[hidden] { display: none; }
+body.aurix-wo-lock { overflow: hidden; }
+.wo-card { position: relative; width: min(460px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 14px; padding: 26px 24px 20px; border-radius: 22px; outline: none;
+  background: radial-gradient(120% 70% at 50% 0%, rgba(77,141,255,0.16), transparent 60%), var(--elev-1, #0b1019);
+  border: 1px solid rgba(110,150,230,0.30); box-shadow: 0 30px 80px -20px rgba(0,0,0,0.7);
+  transform: translateY(8px); transition: transform .25s cubic-bezier(0.22, 1, 0.36, 1); }
+.wo-overlay.is-open .wo-card { transform: none; }
+.wo-x { position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent;
+  color: var(--text-tertiary, #9097a6); font-size: 16px; cursor: pointer; }
+.wo-x:hover { color: var(--text-bright, #fff); background: rgba(255,255,255,0.05); }
+.wo-eyebrow { align-self: flex-start; font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: #8fb3ff; background: rgba(77,141,255,0.12); border: 1px solid rgba(110,150,230,0.3); padding: 4px 10px; border-radius: 999px; }
+.wo-title { margin: 0; font-size: 26px; line-height: 1.15; font-weight: 800; letter-spacing: -0.01em; color: var(--text-bright, #fff); text-wrap: balance; }
+.wo-sub { margin: 0; font-size: 15px; line-height: 1.5; color: var(--text-secondary, #b8bfcc); }
+.wo-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.wo-list li { position: relative; padding-left: 26px; font-size: 14.5px; line-height: 1.45; color: var(--text-primary, #e8ecf4); }
+.wo-list li::before { content: ''; position: absolute; left: 4px; top: 6px; width: 12px; height: 7px; border-left: 2px solid #6ea0ff; border-bottom: 2px solid #6ea0ff; transform: rotate(-45deg); }
+.wo-time { list-style: none; margin: 2px 0 0; padding: 12px 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+  border-radius: 14px; background: rgba(77,141,255,0.06); border: 1px solid rgba(110,150,230,0.18); }
+.wo-time li { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wo-time b { font-size: 13px; color: var(--text-bright, #fff); }
+.wo-time span { font-size: 12.5px; line-height: 1.35; color: var(--text-secondary, #b8bfcc); }
+.wo-cta { min-height: 50px; border-radius: 14px; border: 1px solid rgba(138,166,255,0.35); cursor: pointer; font: inherit; font-size: 16px; font-weight: 750;
+  color: #fff; background: var(--accent-primary-fill, #356CDA); box-shadow: 0 10px 30px -10px rgba(53,108,218,0.7); }
+.wo-cta:hover { filter: brightness(1.08); }
+.wo-later { min-height: 44px; border: 0; background: transparent; cursor: pointer; font: inherit; font-size: 14.5px; font-weight: 600; color: var(--text-secondary, #b8bfcc); }
+.wo-legal { margin: 0; font-size: 12px; line-height: 1.45; text-align: center; color: var(--text-tertiary, #9097a6); }
+.wo-cta:focus-visible, .wo-later:focus-visible, .wo-x:focus-visible { outline: 2px solid rgba(77,141,255,0.95); outline-offset: 2px; }
+@media (max-width: 420px) { .wo-time { grid-template-columns: minmax(0, 1fr); } .wo-title { font-size: 23px; } }
+@media (prefers-reduced-motion: reduce) { .wo-overlay, .wo-card { transition: none; } }
+.wo-reassure { margin: -6px 0 0; text-align: center; font-size: 13px; font-weight: 600; color: var(--status-positive-text, #6fd6a0); }
+.wo-offer { margin: -6px 0 0; font-size: 19px; font-weight: 800; line-height: 1.25; letter-spacing: -0.005em;
+  background: linear-gradient(90deg, #8fb3ff, #b7cdff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.wo-card { gap: 12px; padding: 24px 22px 18px; }
+.wo-title { font-size: 28px; }
+@media (max-width: 420px) { .wo-title { font-size: 25px; } .wo-offer { font-size: 18px; } }
+
+/* v882 · OFERTA DE BIENVENIDA — composición persuasiva: el «30» es el punto focal (sello de regalo), el titular
+   abre la curiosidad, la frase REAL de su cartera hace de prueba personal, tres beneficios, una línea de tiempo
+   que da confianza y un único botón dominante con la tranquilidad justo debajo. Tarjeta OPACA. */
+.wo-overlay { background: rgba(2, 5, 12, 0.82); }
+.wo-card { width: min(440px, 100%); gap: 14px; padding: 22px 22px 16px; text-align: left;
+  background:
+    radial-gradient(90% 46% at 50% 0%, rgba(77,141,255,0.28), transparent 70%),
+    linear-gradient(180deg, #0f1830 0%, #0a1020 46%, #080c18 100%);
+  border: 1px solid rgba(125,165,255,0.34);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.4), 0 40px 90px -24px rgba(0,0,0,0.85), 0 0 60px -20px rgba(77,141,255,0.45); }
+.wo-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding-top: 4px; }
+.wo-eyebrow { align-self: center; }
+.wo-gift { position: relative; display: flex; align-items: baseline; justify-content: center; gap: 6px; margin: 4px 0 2px; padding: 10px 22px 12px;
+  border-radius: 20px; background: linear-gradient(180deg, rgba(77,141,255,0.20), rgba(77,141,255,0.06)); border: 1px solid rgba(140,180,255,0.42);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 14px 40px -16px rgba(77,141,255,0.8); }
+.wo-gift b { font-size: 56px; line-height: 1; font-weight: 850; letter-spacing: -0.03em; color: #fff; font-variant-numeric: tabular-nums;
+  text-shadow: 0 6px 30px rgba(77,141,255,0.55); }
+.wo-gift span { font-size: 15px; font-weight: 750; letter-spacing: .02em; color: #b9cdff; text-transform: uppercase; }
+.wo-title { font-size: 26px; text-align: center; }
+.wo-offer { margin: -4px 0 0; text-align: center; font-size: 15px; font-weight: 700; -webkit-text-fill-color: initial; background: none; color: #9fbcff; }
+.wo-fact { margin: 2px 0 0; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.08); }
+.wo-fact figcaption { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #8fb3ff; margin-bottom: 4px; }
+.wo-fact blockquote { margin: 0; font-size: 15px; line-height: 1.4; font-weight: 650; color: #fff; }
+.wo-sub { font-size: 14.5px; }
+.wo-time { position: relative; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 14px 12px 12px; background: rgba(77,141,255,0.05); }
+.wo-time li { position: relative; padding-top: 18px; }
+.wo-time li i { position: absolute; top: 0; left: 0; width: 12px; height: 12px; border-radius: 50%; background: #0b1324; border: 2px solid rgba(140,180,255,0.6); }
+.wo-time li.is-now i { background: var(--accent); border-color: #9fc0ff; box-shadow: 0 0 0 4px rgba(77,141,255,0.2); }
+.wo-time li:not(:last-child)::before { content: ''; position: absolute; top: 6px; left: 14px; right: -8px; height: 2px;
+  background: linear-gradient(90deg, rgba(140,180,255,0.55), rgba(140,180,255,0.18)); }
+.wo-cta { min-height: 54px; font-size: 17px; background: linear-gradient(180deg, var(--accent-primary-fill-hi), var(--accent-primary-fill)); border-color: rgba(170,200,255,0.5);
+  box-shadow: 0 14px 34px -12px rgba(77,141,255,0.85), inset 0 1px 0 rgba(255,255,255,0.18); }
+.wo-reassure { margin: -6px 0 0; }
+.wo-later { min-height: 40px; margin-top: -6px; }
+@media (max-width: 420px) {
+  .wo-gift b { font-size: 48px; }
+  .wo-time { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .wo-time li { padding: 0 0 0 22px; }
+  .wo-time li:not(:last-child)::before { top: 14px; bottom: -14px; left: 5px; right: auto; width: 2px; height: auto; background: rgba(140,180,255,0.35); }
+}
+.wo-card { gap: 12px; }
+.wo-hero { gap: 6px; }
+.wo-gift { padding: 8px 20px 10px; margin: 2px 0 0; }
+.wo-gift b { font-size: 50px; }
+.wo-title { font-size: 25px; }
+.wo-list { gap: 6px; }
+.wo-time { padding: 12px 12px 10px; }
+
+/* v882 · JERARQUÍA DE COLOR DE LA OFERTA — dorado = lo que es regalo/premium (sello, etiqueta, marcas);
+   azul = la única acción; blanco en negrita = la idea de cada beneficio, gris = el resto. */
+.wo-card { --wo-gold: 230, 196, 128; }
+.wo-eyebrow { color: rgb(var(--wo-gold)); background: rgba(var(--wo-gold), 0.10); border-color: rgba(var(--wo-gold), 0.38); }
+.wo-gift { background: linear-gradient(180deg, rgba(var(--wo-gold), 0.16), rgba(var(--wo-gold), 0.04));
+  border-color: rgba(var(--wo-gold), 0.48); box-shadow: inset 0 1px 0 rgba(255,240,210,0.10), 0 16px 44px -18px rgba(var(--wo-gold), 0.55); }
+.wo-gift b { background: linear-gradient(180deg, #fff3d6 0%, #e6c480 55%, #c99a4a 100%); -webkit-background-clip: text; background-clip: text;
+  color: transparent; text-shadow: none; filter: drop-shadow(0 6px 18px rgba(230,196,128,0.35)); }
+.wo-gift span { color: rgb(var(--wo-gold)); }
+.wo-offer { color: #c9d6f2; font-weight: 600; }
+.wo-fact figcaption { color: rgb(var(--wo-gold)); }
+.wo-list li { color: #aab4c8; }
+.wo-list li strong { color: #fff; font-weight: 700; }
+.wo-list li::before { border-color: rgb(var(--wo-gold)); }
+.wo-reassure { font-size: 12.5px; }
+.wo-overlay { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(2, 5, 12, 0.86); }
+.wo-fact { margin-top: 6px; }
+.wo-cta { margin-top: 4px; }
+.wo-legal { font-size: 11px; line-height: 1.4; color: rgba(150,160,180,0.72); margin-top: -2px; }
+.wo-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; margin-top: 2px; }
+.wo-fact { margin-top: 0; }
+
+/* v882 · «Ver todo lo que incluye Premium» — plegado por defecto (un enlace discreto); al abrirlo, la lista con
+   las marcas doradas. No compite con el botón: quien ya quiere activar no lo necesita. */
+.wo-more { margin: -2px 0 0; }
+.wo-more > summary { list-style: none; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; cursor: pointer;
+  font-size: 14px; font-weight: 650; color: #b9cdff; border-radius: 10px; }
+.wo-more > summary::-webkit-details-marker { display: none; }
+.wo-more > summary::after { content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg); transition: transform .2s ease; }
+.wo-more[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.wo-more > summary:hover { color: #fff; }
+.wo-more > summary:focus-visible { outline: 2px solid rgba(77,141,255,0.95); outline-offset: 2px; }
+.wo-more .wo-list { margin: 6px 0 4px; padding: 12px 14px; gap: 8px; border-radius: 14px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); }
+.wo-more .wo-list li { font-size: 13.5px; }
+
+/* v882 · «TODO LO QUE DESBLOQUEAS» — una segunda pantalla que SE SUPERPONE a la tarjeta (mismo tamaño, sin
+   agrandarla), con su propio botón de activar. Cada función: el nombre en blanco y la promesa en gris. */
+.wo-more-btn { align-self: center; min-height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; cursor: pointer;
+  font: inherit; font-size: 14px; font-weight: 650; color: #b9cdff; display: inline-flex; align-items: center; gap: 6px; margin-top: -4px; }
+.wo-more-btn::after { content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor; border-top: 2px solid currentColor; transform: rotate(45deg); }
+.wo-more-btn:hover { color: #fff; }
+.wo-more-btn:focus-visible, .wo-back:focus-visible { outline: 2px solid rgba(77,141,255,0.95); outline-offset: 2px; }
+.wo-card { position: relative; }
+.wo-x { z-index: 3; }
+.wo-panel { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; gap: 12px; padding: 18px 22px 16px; overflow-y: auto; overscroll-behavior: contain;
+  border-radius: inherit; background:
+    radial-gradient(90% 40% at 50% 0%, rgba(230,196,128,0.14), transparent 70%),
+    linear-gradient(180deg, #0f1830 0%, #0a1020 50%, #080c18 100%);
+  animation: woPanelIn .26s cubic-bezier(0.22, 1, 0.36, 1); }
+.wo-panel[hidden] { display: none; }
+@keyframes woPanelIn { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+.wo-back { align-self: flex-start; min-height: 36px; padding: 0 10px 0 4px; border: 0; background: transparent; cursor: pointer;
+  font: inherit; font-size: 14px; font-weight: 650; color: #b9cdff; border-radius: 8px; }
+.wo-p-title { margin: 0; font-size: 23px; line-height: 1.2; font-weight: 800; color: #fff; text-wrap: balance; }
+.wo-p-sub { margin: -4px 0 2px; font-size: 14px; color: rgb(230,196,128); font-weight: 600; }
+.wo-p-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.wo-p-list li { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 12px 14px 12px 40px; border-radius: 14px;
+  background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.07); }
+.wo-p-list li::before { content: ''; position: absolute; left: 15px; top: 16px; width: 11px; height: 6px; border-left: 2px solid rgb(230,196,128); border-bottom: 2px solid rgb(230,196,128); transform: rotate(-45deg); }
+.wo-p-list b { font-size: 15px; color: #fff; }
+.wo-p-list span { font-size: 13.5px; line-height: 1.45; color: #aab4c8; }
+.wo-panel .wo-cta { margin-top: 4px; flex: 0 0 auto; }
+@media (prefers-reduced-motion: reduce) { .wo-panel { animation: none; } }
+.wo-more-btn { margin: -6px 0 -4px; }
+
+/* v882 · PULIDO FINAL DE LA OFERTA — ritmo vertical regular (8/14/20), tipografía con pesos y tracking
+   deliberados, una sola acción luminosa y todo lo secundario en un tono más callado. */
+.wo-card { width: min(420px, 100%); gap: 14px; padding: 22px 22px 18px; border-radius: 24px; }
+.wo-hero { gap: 12px; }
+.wo-eyebrow { font-size: 11px; letter-spacing: .16em; padding: 5px 12px; }
+.wo-gift { padding: 8px 22px 10px; border-radius: 18px; }
+.wo-gift b { font-size: 54px; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.wo-gift span { font-size: 13px; letter-spacing: .08em; font-weight: 800; }
+.wo-fact { position: relative; padding: 12px 14px 12px 18px; border-radius: 14px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); }
+.wo-fact::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, #f0d49a, #c99a4a); }
+.wo-fact figcaption { font-size: 10.5px; letter-spacing: .14em; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wo-fact blockquote { font-size: 15.5px; line-height: 1.42; font-weight: 650; letter-spacing: -0.003em; }
+.wo-more-btn { font-size: 13.5px; font-weight: 650; color: #a9c1f5; margin: -4px 0 -2px; }
+.wo-head { gap: 8px; margin-top: 2px; }
+.wo-title { font-size: 28px; line-height: 1.12; font-weight: 800; letter-spacing: -0.02em; }
+.wo-offer { max-width: 32ch; font-size: 15px; line-height: 1.45; font-weight: 500; color: #b8c4dc; }
+.wo-cta { position: relative; overflow: hidden; min-height: 54px; margin-top: 6px; border-radius: 15px; font-size: 16.5px; font-weight: 750; letter-spacing: -0.005em; }
+.wo-cta::after { content: ''; position: absolute; inset: 0 0 50% 0; background: linear-gradient(180deg, rgba(255,255,255,0.16), transparent); pointer-events: none; }
+.wo-reassure { margin: -4px 0 0; font-size: 12.5px; font-weight: 600; color: #7fd3a6; letter-spacing: .005em; }
+.wo-later { min-height: 40px; margin: -4px 0 -2px; font-size: 14px; font-weight: 600; color: #8f9ab0; }
+.wo-later:hover { color: #c8d0e0; }
+.wo-legal { max-width: 40ch; margin: 0 auto; font-size: 11px; line-height: 1.45; color: rgba(143,154,176,0.75); }
+.wo-x { top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.04); color: #8f9ab0; font-size: 14px; }
+.wo-panel { padding: 18px 22px 18px; gap: 14px; }
+.wo-p-title { font-size: 24px; letter-spacing: -0.015em; }
+.wo-p-sub { font-size: 13.5px; }
+.wo-p-list li { padding: 13px 14px 13px 40px; }
+.wo-p-list b { font-size: 15px; letter-spacing: -0.003em; }
+.wo-p-list span { font-size: 13.5px; color: #a3aec4; }
+@media (max-width: 420px) { .wo-card { padding: 20px 18px 16px; } .wo-title { font-size: 26px; } .wo-gift b { font-size: 50px; } }
+/* Tres bloques con aire entre ellos: regalo · prueba (su dato + «ver todo») · oferta (titular + acción). */
+.wo-fact { margin-top: 4px; }
+.wo-head { margin-top: 10px; }
+.wo-cta { margin-top: 12px; }
+
+/* v882 · BOTÓN «ACTIVAR» SUTIL Y PREMIUM — sin azul chillón ni halo: velo dorado sobre oscuro, filo dorado fino
+   y texto champán. Destaca por contraste de material, no por saturación. */
+.wo-cta {
+  color: #f6e7c4; letter-spacing: .005em;
+  background: linear-gradient(180deg, rgba(230,196,128,0.20) 0%, rgba(230,196,128,0.07) 100%), #0d1426;
+  border: 1px solid rgba(230,196,128,0.58);
+  box-shadow: inset 0 1px 0 rgba(255,236,196,0.16), 0 10px 28px -14px rgba(230,196,128,0.45);
+  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease, color .2s ease; }
+.wo-cta::after { background: linear-gradient(180deg, rgba(255,240,210,0.08), transparent); }
+.wo-cta:hover { filter: none; color: #fff4dc; border-color: rgba(240,212,154,0.85);
+  background: linear-gradient(180deg, rgba(230,196,128,0.28) 0%, rgba(230,196,128,0.10) 100%), #0d1426;
+  box-shadow: inset 0 1px 0 rgba(255,236,196,0.22), 0 12px 32px -14px rgba(230,196,128,0.6); }
+.wo-cta:active { transform: translateY(1px); }
+.wo-cta:focus-visible { outline: 2px solid rgba(240,212,154,0.9); outline-offset: 3px; }
+
+/* v882 · JERARQUÍA: EL REGALO PRIMERO — el ojo debe caer en «Tu regalo de bienvenida · 30 días gratis» antes que
+   en la acción. El sello crece y brilla; el botón baja de peso (más bajo, más estrecho, centrado). */
+.wo-hero { position: relative; gap: 14px; padding-top: 6px; }
+.wo-hero::before { content: ''; position: absolute; left: 50%; top: 34px; width: 280px; height: 160px; transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(230,196,128,0.22), rgba(230,196,128,0.06) 60%, transparent); pointer-events: none; z-index: 0; }
+.wo-hero > * { position: relative; z-index: 1; }
+.wo-eyebrow { font-size: 12px; letter-spacing: .18em; padding: 6px 14px; }
+.wo-gift { flex-direction: column; align-items: center; gap: 2px; padding: 14px 34px 14px; border-radius: 22px; }
+.wo-gift b { font-size: 76px; line-height: .95; }
+.wo-gift span { font-size: 14px; letter-spacing: .22em; }
+.wo-cta { align-self: center; width: auto; min-width: 72%; min-height: 46px; padding: 0 26px; border-radius: 999px;
+  font-size: 15px; font-weight: 700; margin-top: 10px; }
+.wo-panel .wo-cta { align-self: stretch; }
+@media (max-width: 420px) { .wo-gift b { font-size: 70px; } .wo-cta { min-width: 80%; } }
+
+/* v882 · SENSACIÓN PREMIUM — filo dorado superior, rótulo grabado entre filetes, destello único sobre el sello
+   al abrir y una entrada más pausada. Todo respeta reduced-motion. */
+.wo-card { border-color: rgba(230,196,128,0.24);
+  background:
+    radial-gradient(80% 38% at 50% 0%, rgba(230,196,128,0.12), transparent 70%),
+    radial-gradient(90% 46% at 50% 0%, rgba(77,141,255,0.16), transparent 72%),
+    linear-gradient(180deg, #0e1529 0%, #090f1d 48%, #070b16 100%);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.5), 0 40px 100px -28px rgba(0,0,0,0.9), 0 0 80px -30px rgba(230,196,128,0.28); }
+.wo-card::before { content: ''; position: absolute; top: 0; left: 18%; right: 18%; height: 1px; z-index: 1;
+  background: linear-gradient(90deg, transparent, rgba(240,212,154,0.9), transparent); }
+.wo-overlay .wo-card { transform: translateY(10px) scale(.985); transition: transform .42s cubic-bezier(0.16, 1, 0.3, 1); }
+.wo-overlay.is-open .wo-card { transform: none; }
+.wo-overlay { transition: opacity .32s ease; }
+/* Rótulo grabado */
+.wo-eyebrow { display: inline-flex; align-items: center; gap: 10px; padding: 0; background: none; border: 0; border-radius: 0;
+  font-size: 11.5px; letter-spacing: .24em; color: rgb(230,196,128); }
+.wo-eyebrow::before, .wo-eyebrow::after { content: ''; width: 26px; height: 1px; background: linear-gradient(90deg, transparent, rgba(230,196,128,0.75)); }
+.wo-eyebrow::after { transform: scaleX(-1); }
+/* Sello con destello único */
+.wo-gift { position: relative; overflow: hidden; border-color: rgba(230,196,128,0.55);
+  background: linear-gradient(180deg, rgba(230,196,128,0.13), rgba(230,196,128,0.03)), rgba(8,12,22,0.6); }
+.wo-gift::after { content: ''; position: absolute; top: -40%; bottom: -40%; left: -60%; width: 40%; transform: rotate(18deg) translateX(-140%);
+  background: linear-gradient(90deg, transparent, rgba(255,244,220,0.28), transparent); pointer-events: none; }
+.wo-overlay.is-open .wo-gift::after { animation: woShine 1.3s cubic-bezier(0.22, 1, 0.36, 1) .45s 1 both; }
+@keyframes woShine { from { transform: rotate(18deg) translateX(-140%); } to { transform: rotate(18deg) translateX(520%); } }
+@media (prefers-reduced-motion: reduce) {
+  .wo-overlay .wo-card { transition: none; transform: none; }
+  .wo-overlay.is-open .wo-gift::after { animation: none; }
+}
+
+/* v882 · PANTALLA DE PLANES EN EL LENGUAJE DE LA OFERTA — mismo material (azul noche + oro), filo dorado,
+   anual recomendado con cinta dorada, mensual discreto pero legible (ya no parece apagado) y los dos botones
+   en la píldora dorada sutil. Selectores con `html body` para ganar al CTA azul global. */
+html body .aurix-premium-modal {
+  background:
+    radial-gradient(70% 30% at 50% 0%, rgba(230,196,128,0.10), transparent 70%),
+    radial-gradient(80% 40% at 50% 0%, rgba(77,141,255,0.14), transparent 72%),
+    linear-gradient(180deg, #0e1529 0%, #090f1d 50%, #070b16 100%);
+  border-color: rgba(230,196,128,0.24); position: relative; }
+html body .aurix-premium-modal::before { content: ''; position: absolute; top: 0; left: 20%; right: 20%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(240,212,154,0.85), transparent); pointer-events: none; }
+html body .aurix-premium-header .aurix-premium-eyebrow { color: rgb(230,196,128); letter-spacing: .22em; }
+.aurix-premium-header.has-gift .pw-gift { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 10px; }
+.aurix-premium-header.has-gift .wo-gift { padding: 8px 24px 9px; }
+.aurix-premium-header.has-gift .wo-gift b { font-size: 46px; }
+.aurix-premium-header.has-gift .wo-gift span { font-size: 11.5px; }
+html body .aurix-premium-plan { position: relative; }
+html body .aurix-premium-plan.is-featured { border-color: rgba(230,196,128,0.55);
+  box-shadow: inset 0 1px 0 rgba(255,236,196,0.10), 0 18px 44px -26px rgba(230,196,128,0.45); }
+.pw-reco { position: absolute; top: -10px; right: 14px; padding: 3px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+  letter-spacing: .12em; text-transform: uppercase; color: #1a1206; background: linear-gradient(180deg, #f3dca6, #d6ae62);
+  box-shadow: 0 6px 16px -8px rgba(230,196,128,0.8); }
+html body .aurix-premium-plan.is-featured .aurix-premium-plan-note:first-of-type { color: rgb(230,196,128); font-weight: 650; }
+html body .aurix-premium-modal .aurix-premium-cta.is-premium,
+html body .aurix-premium-modal .aurix-premium-cta.is-monthly {
+  min-height: 46px; border-radius: 999px; font-weight: 700; letter-spacing: .005em;
+  color: #f6e7c4; border: 1px solid rgba(230,196,128,0.58);
+  background: linear-gradient(180deg, rgba(230,196,128,0.20), rgba(230,196,128,0.07)), #0d1426;
+  box-shadow: inset 0 1px 0 rgba(255,236,196,0.16), 0 10px 26px -14px rgba(230,196,128,0.45); }
+html body .aurix-premium-modal .aurix-premium-cta.is-monthly {
+  color: #e9dcc0; border-color: rgba(230,196,128,0.34);
+  background: linear-gradient(180deg, rgba(230,196,128,0.09), rgba(230,196,128,0.03)), #0d1426; box-shadow: none; }
+html body .aurix-premium-modal .aurix-premium-cta:hover { color: #fff4dc; border-color: rgba(240,212,154,0.85);
+  background: linear-gradient(180deg, rgba(230,196,128,0.28), rgba(230,196,128,0.10)), #0d1426; }
+html body .aurix-premium-modal .aurix-premium-cta:focus-visible { outline: 2px solid rgba(240,212,154,0.9); outline-offset: 3px; }
+html body .aurix-premium-plan.is-featured .aurix-premium-plan-billed + .aurix-premium-plan-note { color: rgb(230,196,128); font-weight: 650; }
+html body .aurix-premium-plan.is-featured .aurix-premium-plan-note:first-of-type { color: inherit; font-weight: inherit; }
+html body .aurix-premium-plan:not(.is-featured) { border-color: rgba(255,255,255,0.10); box-shadow: none; }
+html body .aurix-premium-modal .aurix-premium-sub { color: #b8c4dc; font-weight: 500; }
+html body .aurix-premium-modal .aurix-premium-context { color: #c9d3e6; border-color: rgba(230,196,128,0.22); background: rgba(230,196,128,0.05); }
+
+/* v882 · TARJETAS PREMIUM DEL PANEL EN EL LENGUAJE DE LA OFERTA, MÁS CALLADAS — filo dorado superior, rótulo
+   «Premium» grabado, etiqueta «30 días gratis» sólo con prueba real, y el botón en píldora dorada discreta
+   (ya no el azul a todo el ancho que competía con el patrimonio). El ::after del botón sigue cubriendo la tarjeta. */
+.pgw-card { position: relative; border-color: rgba(230,196,128,0.20); }
+.pgw-card::before { content: ''; position: absolute; top: 0; left: 22%; right: 22%; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(240,212,154,0.7), transparent); }
+.pgw-label { display: flex; align-items: center; gap: 10px; margin-bottom: -4px; }
+.pgw-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 10.5px; font-weight: 800; letter-spacing: .22em;
+  text-transform: uppercase; color: rgb(230,196,128); }
+.pgw-eyebrow::before { content: ''; width: 18px; height: 1px; background: linear-gradient(90deg, transparent, rgba(230,196,128,0.75)); }
+.pgw-trial { font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 3px 9px; border-radius: 999px;
+  color: #f6e7c4; background: rgba(230,196,128,0.10); border: 1px solid rgba(230,196,128,0.40); }
+html body .pgw-card .pgw-cta { align-self: flex-start; width: auto; min-height: 44px; padding: 0 20px; border-radius: 999px;
+  font-size: 14px; font-weight: 700; color: #f6e7c4; border: 1px solid rgba(230,196,128,0.50);
+  background: linear-gradient(180deg, rgba(230,196,128,0.16), rgba(230,196,128,0.05)), #0d1426;
+  box-shadow: inset 0 1px 0 rgba(255,236,196,0.12); }
+html body .pgw-card:hover .pgw-cta, html body .pgw-card .pgw-cta:hover { color: #fff4dc; border-color: rgba(240,212,154,0.8);
+  background: linear-gradient(180deg, rgba(230,196,128,0.24), rgba(230,196,128,0.08)), #0d1426; }
+html body .pgw-card .pgw-cta:focus-visible { outline-color: rgba(240,212,154,0.9); }
+html body .aurix-premium-modal .aurix-premium-value-lead { color: rgb(230,196,128); letter-spacing: .18em; }

@@ -661,7 +661,7 @@ try { if (typeof window !== 'undefined') _aurixInstallDiagnosticsShare(window); 
 // APPJS_V y que el `app.js?v=` que index solicita. Si se queda atrás, `executedVersion`
 // nunca iguala a `expected`, la coherencia es imposible y el aviso "nueva versión
 // disponible" se queda fijo para siempre por muchas recargas que haga el usuario.
-try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '841'; } catch (_) {}
+try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '842'; } catch (_) {}
 
 // ── OWNER ÚNICO DEL AVISO "NUEVA VERSIÓN DISPONIBLE" ────────────────────────────
 // Esta app NO tiene Service Worker: todas las referencias a `navigator.serviceWorker` sólo
@@ -5409,6 +5409,7 @@ const T = {
     settingsPlanDescPremium:'Acceso completo a todas las herramientas premium.',
     settingsPlanDescGranted:'Acceso Premium concedido, sin fecha de fin. No hay suscripción ni pagos que gestionar.',
     settingsPlanDescGrantedUntil: d => `Acceso Premium concedido hasta el ${d}. No hay suscripción ni pagos que gestionar.`,
+    settingsPlanTrial:  (n, d) => `Estás en tu prueba gratuita: ${n === 1 ? 'queda 1 día' : 'quedan ' + n + ' días'}. Si no cancelas, el primer cobro será el ${d}; puedes cancelar antes desde «Gestionar mi plan».`,
     settingsAccessGranted:  'ACCESO PREMIUM',
     settingsResetDoneToast: 'Cartera reiniciada',
     settingsResetFailToast: 'No se pudo completar el reinicio. Reintenta.',
@@ -7678,6 +7679,7 @@ const T = {
     pgw_int_l2:       'Cómo evoluciona tu patrimonio',
     pgw_int_l3:       'Qué merece tu atención',
     pgw_locked_sr:    'bloqueado',
+    pgw_premium:      'Premium',
     pgw_ws_v1:        'Calcula',
     pgw_ws_v2:        'Organiza',
     pgw_ws_v3:        'Planifica',
@@ -8301,27 +8303,62 @@ const T = {
     // Precios: no están aquí. Vienen de `billing_prices`, que es lo que se cobra.
     pw_open:           'Ver Aurix Premium',
     pw_eyebrow:        'AURIX PREMIUM',
-    pw_title:          'Comprende mejor tu patrimonio. Decide con más información.',
-    pw_sub:            'Identifica concentraciones, comprende qué ha cambiado y descubre qué merece tu atención.',
+    pw_title: 'Tu patrimonio, entendido de verdad',
+    pw_sub: 'Aurix analiza tu cartera cada día y te dice qué cambia, qué la mueve y qué te conviene vigilar.',
     pw_annual:         'Anual',
     pw_monthly:        'Mensual',
     pw_per_year:       'al año',
     pw_per_month:      'al mes',
-    pw_annual_note:    (perMonth, pct) => `Equivale a ${perMonth} al mes · ahorras un ${pct}%`,
+    pw_annual_note: (perMonth, pct) => `Solo ${perMonth} al mes · ahorras un ${pct}%`,
     // Lo que se COBRA y cada cuánto, antes de pulsar: el total anual no puede confundirse con un precio mensual.
-    pw_billed_year:    (amount) => `Un único cobro de ${amount} cada año.`,
+    pw_billed_year: (amount) => `Un único pago de ${amount} al año.`,
     pw_context:        (name) => `«${name}» forma parte de Premium.`,
     pw_billed_month:   (amount) => `Un cobro de ${amount} cada mes.`,
     // La etiqueta citada es la del botón REAL («Gestionar mi plan», `pw_manage`).
-    pw_terms:          'Renovación automática según el plan elegido. Cancela cuando quieras desde «Gestionar mi plan».',
+    pw_terms: 'Se renueva automáticamente. Cancela cuando quieras, sin compromiso.',
     pw_trial:          (d) => `Incluye ${d} días de prueba`,
     pw_cta:            'Continuar',
-    pw_cta_year:       'Continuar con anual',
-    pw_cta_month:      'Continuar con mensual',
+    pw_cta_year: 'Activar Premium anual',
+    pw_cta_month: 'Activar Premium mensual',
+    pw_cta_trial:      d => `Empezar ${d} días gratis`,
+    pw_reco:           'Recomendado',
+    wo_eyebrow:        'Tu regalo de bienvenida',
+    wo_title:          () => 'Esto es solo el principio',
+    wo_offer:          d => `Hemos reservado para ti ${d} días de Aurix Premium, sin coste.`,
+    wo_gift_unit:      'días gratis',
+    wo_fact_lead:      'Aurix ya ha detectado',
+    wo_more:           'Ver todo lo que incluye Premium',
+    wo_p_title:        'Todo lo que desbloqueas con Premium',
+    wo_p_sub:          'Aurix completo, trabajando cada día para tu patrimonio.',
+    wo_p_back:         'Volver',
+    wo_pk1:            'Aurix Intelligence completa',  wo_p1: 'Cada vez que entras, Aurix te dice qué ha cambiado en tu patrimonio, qué lo está moviendo y qué merece tu atención. Sin hojas de cálculo.',
+    wo_pk2:            'Diagnóstico de tu cartera',    wo_p2: 'Descubre qué la hace fuerte, dónde es frágil y qué riesgos podrías estar pasando por alto.',
+    wo_pk3:            'Escenarios con tus cifras',    wo_p3: 'Comprueba antes de que ocurra cuánto te afectaría una caída de tus mayores posiciones.',
+    wo_pk4:            'Comparador de rentabilidad',   wo_p4: '¿Lo haces mejor que el mercado? Compara tu cartera con el S&P 500, el Nasdaq 100, el oro o el bitcoin.',
+    wo_pk5:            'Espacio Premium',              wo_p5: 'Planifica como un profesional: presupuesto, objetivos, préstamos, interés compuesto, inmuebles y más, guardados en tu cuenta.',
+    wo_pk6:            'Tus planes en el Panel',       wo_p6: 'Sigue tus objetivos de un vistazo, junto a tu patrimonio, sin abrir nada.',
+    wo_sub:            () => 'Aurix ya ha encontrado algo en tu cartera. Con Premium verás el resto: qué cambia, qué lo mueve y qué te conviene vigilar.',
+    wo_bk1:            'Qué ha cambiado y por qué,',
+    wo_b1:             'cada vez que abres Aurix, sin revisar posición a posición.',
+    wo_bk2:            'Diagnóstico completo de tu cartera:',
+    wo_b2:             'qué la refuerza, qué la debilita y qué vigilar.',
+    wo_bk3:            'Escenarios con tus cifras:',
+    wo_b3:             'cuánto perderías si caen tus mayores posiciones.',
+    wo_b4:             'Planes, presupuesto y aportaciones periódicas, todo en un mismo sitio.',
+    wo_t_today:        'Hoy',
+    wo_t_today_b:      'Acceso completo · 0 €',
+    wo_t_remind:       'Antes del final',
+    wo_t_remind_b:     'Te avisamos por correo',
+    wo_t_end:          d => `Día ${d}`,
+    wo_t_end_b:        p => `Continúa por ${p}, salvo que canceles`,
+    wo_cta:            d => `Activar mis ${d} días gratis`,
+    wo_reassure:       'Cancela cuando quieras, sin compromiso',
+    wo_later:          'Ahora no',
+    wo_legal:          (d, pm, py) => `${d} días gratis. Después, ${py} al año (equivale a ${pm} al mes), renovación automática. Te avisamos antes.`,
     pw_checking:       'Comprobando disponibilidad…',
     pw_load_error:     'No hemos podido cargar los planes. Comprueba tu conexión e inténtalo de nuevo.',
     pw_retry:          'Reintentar',
-    pw_stay_free:      'Seguir con el plan gratuito',
+    pw_stay_free: 'Ahora no',
     pw_opening:        'Abriendo…',
     pw_manage:         'Gestionar mi plan',
     pw_active_title:   'Tu plan Premium está activo',
@@ -8344,17 +8381,17 @@ const T = {
     // PREMIUM CONVERSION V2 — cuatro beneficios, sin ejemplos ni chips. Cada uno está respaldado por
     // capacidades que Free NO tiene: Intelligence completa (Free ve una lectura) y las nueve
     // capacidades de Workspace (todas exigen Premium desde v739: objetivos, escenarios, planes).
-    pw_v_lead:         'Qué consigues con Premium',
-    pw_b1_t:           'Detecta lo que puede pasar desapercibido',
-    pw_b1_b:           'Comprende tus concentraciones y dependencias más allá de cada inversión individual.',
-    pw_b2_t:           'Entiende los cambios importantes',
-    pw_b2_b:           'Descubre cómo evoluciona tu patrimonio y qué movimientos merecen atención.',
-    pw_b3_t:           'Una lectura más profunda',
-    pw_b3_b:           'Inteligencia relaciona tus datos para ayudarte a interpretar mejor tu situación patrimonial.',
-    pw_b4_t:           'Planifica tus próximos pasos',
-    pw_b4_b:           'Calcula objetivos, compara escenarios y organiza tus planes con Espacio.',
-    pw_trust:          'Pago gestionado por Stripe. Aurix no almacena tu tarjeta.',
-    pw_micro:          'Tu plan se activa cuando el pago se confirma, no antes.',
+    pw_v_lead: 'Lo que Premium hace por ti',
+    pw_b1_t: 'Lo que hoy se te escapa',
+    pw_b1_b: 'Descubre concentraciones y dependencias que no se ven mirando cada inversión por separado.',
+    pw_b2_t: 'Qué ha cambiado y por qué',
+    pw_b2_b: 'Cada vez que entras, Aurix te cuenta qué se ha movido en tu patrimonio y qué merece tu atención.',
+    pw_b3_t: 'Escenarios con tus cifras',
+    pw_b3_b: 'Comprueba antes de que ocurra cuánto te afectaría una caída de tus mayores posiciones.',
+    pw_b4_t: 'Planifica como un profesional',
+    pw_b4_b: 'Objetivos, presupuesto, préstamos y comparador de rentabilidad, guardados en tu cuenta.',
+    pw_trust: 'Pago seguro con Stripe. Aurix nunca ve ni guarda tu tarjeta.',
+    pw_micro: 'Tu plan se activa en cuanto se confirma el pago.',
     pw_confirming:     'Confirmando tu pago…',
     pw_active:         '¡Premium activado!',
     pw_pending:        'El pago se está confirmando. Tu plan se activará en unos minutos.',
@@ -9227,6 +9264,7 @@ const T = {
     settingsPlanDescPremium:'Full access to every premium tool.',
     settingsPlanDescGranted:'Premium access granted, with no end date. There is no subscription or payment to manage.',
     settingsPlanDescGrantedUntil: d => `Premium access granted until ${d}. There is no subscription or payment to manage.`,
+    settingsPlanTrial:  (n, d) => `You are on your free trial: ${n === 1 ? '1 day left' : n + ' days left'}. Unless you cancel, your first charge will be on ${d}; you can cancel before then from “Manage my plan”.`,
     settingsAccessGranted:  'PREMIUM ACCESS',
     settingsResetDoneToast: 'Portfolio reset',
     settingsResetFailToast: 'Reset could not complete. Try again.',
@@ -11090,6 +11128,7 @@ const T = {
     pgw_int_l2:       'How your wealth is evolving',
     pgw_int_l3:       'What deserves your attention',
     pgw_locked_sr:    'locked',
+    pgw_premium:      'Premium',
     pgw_ws_v1:        'Calculate',
     pgw_ws_v2:        'Organise',
     pgw_ws_v3:        'Plan',
@@ -11671,25 +11710,60 @@ const T = {
     // WN.P1 refinement — Aurix Premium modal (fully localized)
     pw_open:           'See Aurix Premium',
     pw_eyebrow:        'AURIX PREMIUM',
-    pw_title:          'Understand your wealth better. Make more informed decisions.',
-    pw_sub:            'Identify concentrations, understand what has changed, and discover what deserves your attention.',
+    pw_title: 'Your wealth, truly understood',
+    pw_sub: 'Aurix analyses your portfolio every day and tells you what changes, what drives it and what to watch.',
     pw_annual:         'Annual',
     pw_monthly:        'Monthly',
     pw_per_year:       'per year',
     pw_per_month:      'per month',
-    pw_annual_note:    (perMonth, pct) => `That is ${perMonth} a month · you save ${pct}%`,
-    pw_billed_year:    (amount) => `A single charge of ${amount} every year.`,
+    pw_annual_note: (perMonth, pct) => `Just ${perMonth} a month · you save ${pct}%`,
+    pw_billed_year: (amount) => `One single payment of ${amount} a year.`,
     pw_context:        (name) => `“${name}” is part of Premium.`,
     pw_billed_month:   (amount) => `A charge of ${amount} every month.`,
-    pw_terms:          'Automatically renews according to your chosen plan. Cancel anytime from “Manage my plan”.',
+    pw_terms: 'Renews automatically. Cancel anytime, no commitment.',
     pw_trial:          (d) => `Includes a ${d}-day trial`,
     pw_cta:            'Continue',
-    pw_cta_year:       'Continue with annual',
-    pw_cta_month:      'Continue with monthly',
+    pw_cta_year: 'Activate annual Premium',
+    pw_cta_month: 'Activate monthly Premium',
+    pw_cta_trial:      d => `Start ${d} days free`,
+    pw_reco:           'Recommended',
+    wo_eyebrow:        'Your welcome gift',
+    wo_title:          () => 'This is just the beginning',
+    wo_offer:          d => `We have reserved ${d} days of Aurix Premium for you, at no cost.`,
+    wo_gift_unit:      'free days',
+    wo_fact_lead:      'Aurix has already spotted',
+    wo_more:           'See everything Premium includes',
+    wo_p_title:        'Everything you unlock with Premium',
+    wo_p_sub:          'The full Aurix, working for your wealth every day.',
+    wo_p_back:         'Back',
+    wo_pk1:            'Full Aurix Intelligence',      wo_p1: 'Every time you open Aurix, it tells you what changed in your wealth, what is driving it and what deserves your attention. No spreadsheets.',
+    wo_pk2:            'Portfolio diagnosis',          wo_p2: 'See what makes it strong, where it is fragile and which risks you might be overlooking.',
+    wo_pk3:            'Scenarios with your numbers',  wo_p3: 'Check before it happens how a fall in your largest positions would hit you.',
+    wo_pk4:            'Return comparator',            wo_p4: 'Are you beating the market? Compare your portfolio with the S&P 500, the Nasdaq 100, gold or bitcoin.',
+    wo_pk5:            'Premium Workspace',            wo_p5: 'Plan like a professional: budget, goals, loans, compound interest, property and more, saved to your account.',
+    wo_pk6:            'Your plans on the Dashboard',  wo_p6: 'Follow your goals at a glance, next to your wealth, without opening anything.',
+    wo_sub:            () => 'Aurix has already found something in your portfolio. With Premium you see the rest: what changes, what drives it and what to watch.',
+    wo_bk1:            'What changed and why,',
+    wo_b1:             'every time you open Aurix, without checking position by position.',
+    wo_bk2:            'Full diagnosis of your portfolio:',
+    wo_b2:             'what strengthens it, what weakens it and what to watch.',
+    wo_bk3:            'Scenarios with your numbers:',
+    wo_b3:             'how much you would lose if your largest positions fall.',
+    wo_b4:             'Plans, budget and recurring contributions, all in one place.',
+    wo_t_today:        'Today',
+    wo_t_today_b:      'Full access · €0',
+    wo_t_remind:       'Before it ends',
+    wo_t_remind_b:     'We email you a reminder',
+    wo_t_end:          d => `Day ${d}`,
+    wo_t_end_b:        p => `Continues at ${p} unless you cancel`,
+    wo_cta:            d => `Activate my ${d} free days`,
+    wo_reassure:       'Cancel anytime, no commitment',
+    wo_later:          'Not now',
+    wo_legal:          (d, pm, py) => `${d} days free. Then ${py} a year (${pm} a month equivalent), renewing automatically. We remind you first.`,
     pw_checking:       'Checking availability…',
     pw_load_error:     'We could not load the plans. Check your connection and try again.',
     pw_retry:          'Try again',
-    pw_stay_free:      'Continue with the free plan',
+    pw_stay_free: 'Not now',
     pw_opening:        'Opening…',
     pw_manage:         'Manage my plan',
     pw_active_title:   'Your Premium plan is active',
@@ -11701,17 +11775,17 @@ const T = {
     pw_past_due_note:  "We couldn't take your last payment. Update your payment method or cancel from the portal.",
     pw_canceled_note:  'Your subscription is cancelled. You can review or restart it from the portal.',
     pw_err_already:    'You already have an active subscription. Manage it from your plan.',
-    pw_v_lead:         'What you get with Premium',
-    pw_b1_t:           'Spot what you might otherwise miss',
-    pw_b1_b:           'Understand your concentrations and dependencies beyond each individual investment.',
-    pw_b2_t:           'Understand important changes',
-    pw_b2_b:           'See how your wealth evolves and which movements deserve attention.',
-    pw_b3_t:           'A deeper understanding',
-    pw_b3_b:           'Intelligence connects your data to help you interpret your overall financial position.',
-    pw_b4_t:           'Plan your next steps',
-    pw_b4_b:           'Calculate goals, compare scenarios, and organise your plans with Workspace.',
-    pw_trust:          'Payments handled by Stripe. Aurix never stores your card.',
-    pw_micro:          'Your plan activates when the payment is confirmed, not before.',
+    pw_v_lead: 'What Premium does for you',
+    pw_b1_t: 'What slips past you today',
+    pw_b1_b: 'Uncover concentrations and dependencies you cannot see looking at each investment on its own.',
+    pw_b2_t: 'What changed and why',
+    pw_b2_b: 'Every time you open Aurix, it tells you what moved in your wealth and what deserves your attention.',
+    pw_b3_t: 'Scenarios with your numbers',
+    pw_b3_b: 'Check before it happens how a fall in your largest positions would hit you.',
+    pw_b4_t: 'Plan like a professional',
+    pw_b4_b: 'Goals, budget, loans and a return comparator, saved to your account.',
+    pw_trust: 'Secure payment with Stripe. Aurix never sees or stores your card.',
+    pw_micro: 'Your plan activates as soon as the payment is confirmed.',
     pw_confirming:     'Confirming your payment…',
     pw_active:         'Premium activated!',
     pw_pending:        'Your payment is being confirmed. Your plan will activate in a few minutes.',
@@ -27119,9 +27193,22 @@ _aurixReorderRegister('wsPlansGrid', {
 function _renderDashboardDiscover() {
   const esc = _intccEsc;
   const sr = s => `<span class="pgw-sr">${esc(s)}</span>`;
+  // v882 · MISMO LENGUAJE QUE LA OFERTA DE BIENVENIDA, MÁS CALLADO: rótulo «Premium» grabado y, sólo si
+  // la prueba está encendida y el cliente puede usarla, la etiqueta «30 días gratis». En el Panel manda su
+  // dinero: estas tarjetas acompañan, no gritan.
+  let _trialChip = '';
+  try { const el = (typeof aurixWelcomeOfferEligible === 'function') ? aurixWelcomeOfferEligible() : null; if (el) _trialChip = `<span class="pgw-trial">${esc(el.days + ' ' + t('wo_gift_unit'))}</span>`; } catch (_) {}
+  // Sin respuesta del servidor aún: se pregunta una vez y, si la cuenta puede usar la prueba, se repinta.
+  try {
+    if (!_trialChip && typeof _aurixTrialSrvLoad === 'function' && !_aurixTrialSrv.loading && (!_aurixTrialSrv.loaded || _aurixTrialSrv.uid !== _aurixWoUid())) {
+      const go = () => _aurixTrialSrvLoad().then(r => { if (r && r.eligible) { try { render(); } catch (_) {} } });
+      if (_aurixBillingPrices.loaded) go(); else _aurixBillingPricesLoad().then(go);
+    }
+  } catch (_) {}
   const card = (kind, viz, title, body, cta, nav) => `
     <article class="pgw-card is-${kind}">
       <div class="pgw-viz">${viz}</div>
+      <div class="pgw-label"><span class="pgw-eyebrow">${esc(t('pgw_premium'))}</span>${_trialChip}</div>
       <h3 class="pgw-t" id="pgw-${kind}-t">${esc(title)}</h3>
       <p class="pgw-b" id="pgw-${kind}-b">${esc(body)}</p>
       <button type="button" class="pgw-cta" data-dsc-go="${esc(nav)}" aria-describedby="pgw-${kind}-t pgw-${kind}-b">${esc(cta)}
@@ -91778,6 +91865,17 @@ function _settingsPopulate() {
       const d = (descKey === 'settingsPlanDescGranted') ? _aurixGrantedUntilText() : '';
       if (d) { descEl.removeAttribute('data-i18n'); descEl.textContent = t('settingsPlanDescGrantedUntil')(d); }
     } catch (_) {}
+    // v882 · EN PRUEBA — con la suscripción en `trialing`, el servidor publica como `valid_until` el fin de
+    // la prueba (el más temprano de trial_end y current_period_end). Se dice cuántos días quedan y cuándo
+    // será el primer cobro; sin fecha fiable no se afirma nada.
+    try {
+      const tEnd = (_aurixEnt && _aurixEnt.loaded && _aurixEnt.status === 'trialing' && _aurixEnt.validUntil) ? Date.parse(_aurixEnt.validUntil) : NaN;
+      if (Number.isFinite(tEnd) && tEnd > Date.now()) {
+        const left = Math.max(1, Math.ceil((tEnd - Date.now()) / 864e5));
+        const day = new Date(tEnd).toLocaleDateString(lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'long' });
+        descEl.removeAttribute('data-i18n'); descEl.textContent = t('settingsPlanTrial')(left, day);
+      }
+    } catch (_) {}
   }
 
   // M.04 — la tarjeta de oferta era un cartel de "Próximamente" de cuando no había
@@ -92883,9 +92981,23 @@ let _aurixUpgradeIntents = [];
 // hechos distintos, dos registros. Mismo estilo —local, acotado, namespaced por
 // usuario y sin PII—, ningún proveedor nuevo.
 const _AURIX_FUNNEL_KEY = 'aurix_funnel_v1';
+// v882 · EMBUDO EN EL SERVIDOR — los pasos del recorrido de compra se envían también a `funnel_events`
+// (db/funnel_events_1.sql: cada usuario sólo inserta los suyos, nadie lee desde el cliente). Sólo una lista
+// cerrada de pasos; sin sesión o sin tabla (aún no aplicada) se calla para el resto de la sesión.
+const _AURIX_FUNNEL_REMOTE = /^(onboarding_completed|first_intel_(available|shown|cta|entered|dismiss_[a-z]+)|welcome_offer_[a-z_]+)$/;
+let _aurixFunnelRemoteOff = false;
+function _aurixFunnelRemote(step) {
+  if (_aurixFunnelRemoteOff || !_AURIX_FUNNEL_REMOTE.test(step)) return;
+  try {
+    if (typeof supabaseClient === 'undefined' || !supabaseClient || typeof currentUser === 'undefined' || !currentUser || !currentUser.id) return;
+    supabaseClient.from('funnel_events').insert({ step: step.slice(0, 40) })
+      .then(r => { if (r && r.error) _aurixFunnelRemoteOff = true; }, () => { _aurixFunnelRemoteOff = true; });
+  } catch (_) { _aurixFunnelRemoteOff = true; }
+}
 function _aurixRecordFunnelStep(step) {
   const entry = { step: String(step || '').trim().slice(0, 32), ts: Date.now() };
   if (!entry.step) return;
+  _aurixFunnelRemote(entry.step);
   try {
     const K = _AURIX_FUNNEL_KEY + (_aurixActiveUserId ? ('_' + _aurixActiveUserId) : '');
     const raw = localStorage.getItem(K);
@@ -93217,6 +93329,7 @@ try {
     const chosen = _chosenPlan === row.billing_interval;
     return `
       <div class="aurix-premium-plan aurix-premium-standard${featured ? ' is-featured' : ''}${chosen ? ' is-chosen' : ''}"${chosen ? ' data-plan-chosen="1"' : ''}>
+        ${featured && isYear ? `<span class="pw-reco">${esc(t('pw_reco'))}</span>` : ''}
         <h3 class="aurix-premium-plan-title">${esc(isYear ? t('pw_annual') : t('pw_monthly'))}</h3>
         <div class="aurix-premium-price">
           <span class="aurix-premium-price-amount">${esc(_aurixBillingMoney(row.amount_cents, row.currency))}</span>
@@ -93225,8 +93338,6 @@ try {
         <p class="aurix-premium-plan-billed">${esc((isYear ? t('pw_billed_year') : t('pw_billed_month'))(_aurixBillingMoney(row.amount_cents, row.currency)))}</p>
         ${saving ? `<p class="aurix-premium-plan-note">${esc(t('pw_annual_note')(
             _aurixBillingMoney(saving.perMonth, saving.currency), saving.pct))}</p>` : ''}
-        ${Number(row.trial_days) > 0
-          ? `<p class="aurix-premium-plan-note">${esc(t('pw_trial')(Math.floor(Number(row.trial_days))))}</p>` : ''}
         <button type="button" class="aurix-premium-cta${featured ? ' is-premium' : ' is-monthly'}"
                 data-premium-buy="${esc(row.billing_interval)}">${esc(isYear ? t('pw_cta_year') : t('pw_cta_month'))}</button>
       </div>`;
@@ -93298,6 +93409,8 @@ try {
       <div class="aurix-premium-modal" role="dialog" aria-modal="true" aria-labelledby="aurixPremiumTitle">
         <button type="button" class="aurix-premium-close" aria-label="${esc(t('ap_close'))}">✕</button>
         <header class="aurix-premium-header">
+          ${/* v882 · decisión del founder: la pantalla de planes NO anuncia la prueba (el regalo vive en la
+                oferta de bienvenida, que podrá caducar). La pasarela de Stripe sí lo indica, como es debido. */''}
           <span class="aurix-premium-eyebrow">${esc(t('pw_eyebrow'))}</span>
           <h2 id="aurixPremiumTitle" class="aurix-premium-tagline">${esc(t('pw_title'))}</h2>
           <p class="aurix-premium-sub">${esc(t('pw_sub'))}</p>
@@ -96112,3 +96225,166 @@ function _aurixRecRenderBanner() {
   el.hidden = false;
   el.innerHTML = `<span class="rec-banner-ic" aria-hidden="true">↻</span><span class="rec-banner-t">${escHtml(t('rec_banner')(n))}</span><span class="rec-banner-go">${escHtml(t('rec_review'))} ›</span>`;
 }
+
+// ════════════════════════════════════════════════════════════════════════════
+// v882 · OFERTA DE BIENVENIDA — 30 días de Premium gratis para un cliente NUEVO de Aurix
+// ════════════════════════════════════════════════════════════════════════════
+// Decisión del founder: la prueba se vende como lo que es —una oferta exclusiva para el nuevo cliente— en
+// el momento idóneo: cuando acaba de LEER su primer análisis propio (la vista previa de Intelligence con
+// hechos reales), nunca a ciegas en el registro. Reglas, todas verificables:
+//   · sólo si la prueba está ENCENDIDA de verdad en el catálogo (`trial_days` > 0): con 0 no existe;
+//   · sólo para quien nunca fue cliente (el checkout lo garantiza en el servidor: una prueba por cuenta);
+//   · se muestra UNA vez por cuenta: tras ~8 s leyendo su análisis o al pulsar «Ver el análisis completo»;
+//   · no inventa urgencia ni prueba social. Lo legal (sin cargo, aviso, renovación, cancelar) va visible.
+const _WO_KEY = 'aurix_welcome_offer_v1';
+const _WO_READ_MS = 8000;
+function _aurixTrialFor(row) {
+  const d = Math.floor(Number(row && row.trial_days));
+  if (!(d > 0)) return 0;
+  try { if (typeof _aurixBillingIsCustomer === 'function' && _aurixBillingIsCustomer()) return 0; } catch (_) {}
+  return d;
+}
+function _aurixWoUid() { try { return (typeof _aurixActiveUserId !== 'undefined' && _aurixActiveUserId) || (currentUser && currentUser.id) || ''; } catch (_) { return ''; } }
+function _aurixWoSeen() {
+  const uid = _aurixWoUid(); if (!uid) return true;
+  try { return localStorage.getItem(_WO_KEY + '_' + uid) === '1'; } catch (_) { return false; }
+}
+function _aurixWoMarkSeen() {
+  const uid = _aurixWoUid(); if (!uid) return;
+  try { localStorage.setItem(_WO_KEY + '_' + uid, '1'); } catch (_) {}
+}
+// REVISIÓN FINANCIERA (alto) — lo que la app PROMETE sale del servidor, con la misma regla que aplica el
+// checkout (`/api/billing/trial`): una prueba por cuenta y los mismos días en las dos modalidades. Sin
+// respuesta, o con error, no se promete nada (fail closed hacia no prometer).
+let _aurixTrialSrv = { loaded: false, loading: false, eligible: false, days: 0, uid: '' };
+async function _aurixTrialSrvLoad() {
+  const uid = _aurixWoUid();
+  if (_aurixTrialSrv.loading || (_aurixTrialSrv.loaded && _aurixTrialSrv.uid === uid)) return _aurixTrialSrv;
+  _aurixTrialSrv.loading = true;
+  let out = { loaded: true, loading: false, eligible: false, days: 0, uid };
+  try {
+    const token = (typeof _aurixBillingAccessToken === 'function') ? await _aurixBillingAccessToken() : null;
+    if (token) {
+      const r = await fetch(_aurixBillingApi('trial'), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: '{}' });
+      const j = await r.json().catch(() => null);
+      if (r.ok && j && j.ok === true && j.eligible === true && Number(j.trial_days) > 0) out = { loaded: true, loading: false, eligible: true, days: Math.floor(Number(j.trial_days)), uid };
+    }
+  } catch (_) {}
+  _aurixTrialSrv = out;
+  return out;
+}
+function aurixWelcomeOfferEligible() {
+  try {
+    if (!_aurixBillingPrices || !_aurixBillingPrices.loaded) return null;
+    const yr = _aurixBillingPriceFor('year');
+    if (!yr || !_aurixTrialSrv.loaded || _aurixTrialSrv.uid !== _aurixWoUid() || !_aurixTrialSrv.eligible) return null;
+    const days = _aurixTrialSrv.days;
+    if (!days) return null;
+    if (typeof _aurixEntLoaded === 'function' && !_aurixEntLoaded()) return null;   // sin saber su plan, nada
+    if (typeof hasFeature === 'function' && hasFeature('premium.settings')) return null;
+    if (typeof _aurixAccessGranted === 'function' && _aurixAccessGranted()) return null;
+    return { days, year: yr };
+  } catch (_) { return null; }
+}
+function _aurixWoClose(reason) {
+  const ov = document.getElementById('welcomeOfferOverlay'); if (!ov) return;
+  ov.classList.remove('is-open'); ov.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('aurix-wo-lock');
+  setTimeout(() => { if (!ov.classList.contains('is-open')) ov.hidden = true; }, 220);
+  try { _aurixRecordFunnelStep('welcome_offer_' + reason); } catch (_) {}
+}
+function aurixShowWelcomeOffer(source) {
+  const el = aurixWelcomeOfferEligible();
+  if (!el || _aurixWoSeen()) return false;
+  _aurixWoMarkSeen();
+  const d = el.days;
+  // Anclaje: el equivalente MENSUAL del anual, con el anual real entre paréntesis (los dos son ciertos).
+  const pY = _aurixBillingMoney(el.year.amount_cents, el.year.currency);
+  const pM = _aurixBillingMoney(Math.round(Number(el.year.amount_cents) / 12), el.year.currency);
+  let ov = document.getElementById('welcomeOfferOverlay');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'welcomeOfferOverlay'; ov.className = 'wo-overlay'; ov.hidden = true; ov.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(ov);
+    ov.addEventListener('click', e => {
+      if (e.target === ov) { _aurixWoClose('backdrop'); return; }
+      const b = e.target.closest && e.target.closest('[data-wo]'); if (!b) return;
+      if (b.dataset.wo === 'more' || b.dataset.wo === 'less') {
+        // La lista SE SUPERPONE a la tarjeta (no la agranda) y tiene su propio botón de activar.
+        const card = ov.querySelector('.wo-card'), panel = ov.querySelector('.wo-panel'), more = b.dataset.wo === 'more';
+        if (panel) { panel.hidden = !more; panel.scrollTop = 0; }
+        if (card) card.classList.toggle('is-more', more);
+        const trig = ov.querySelector('.wo-more-btn'); if (trig) trig.setAttribute('aria-expanded', more ? 'true' : 'false');
+        try { (more ? ov.querySelector('.wo-back') : trig).focus({ preventScroll: true }); } catch (_) {}
+        if (more) { try { _aurixRecordFunnelStep('welcome_offer_more'); } catch (_) {} }
+        return;
+      }
+      if (b.dataset.wo === 'later' || b.dataset.wo === 'close') { _aurixWoClose(b.dataset.wo); return; }
+      _aurixWoClose('cta');
+      try { openUpgradeIntent({ featureKey: 'intelligence.full', source: 'welcome-offer' }); } catch (_) {}
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && ov.classList.contains('is-open')) _aurixWoClose('escape'); });
+  }
+  // Personalización: la frase real que el usuario acaba de leer sobre SU cartera (la vista previa de
+  // Intelligence ya la publicó con su puerta de integridad). Sin frase, el bloque no se pinta.
+  let fact = '';
+  try { const fe = document.querySelector('.intprev-fact:not(.is-locked) .intprev-fact-text'); fact = fe ? String(fe.textContent || '').trim() : ''; } catch (_) {}
+  ov.innerHTML = `
+    <div class="wo-card" role="dialog" aria-modal="true" aria-labelledby="woTitle" tabindex="-1">
+      <button type="button" class="wo-x" data-wo="close" aria-label="${escHtml(t('wo_later'))}">✕</button>
+      <div class="wo-hero">
+        <span class="wo-eyebrow">${escHtml(t('wo_eyebrow'))}</span>
+        <div class="wo-gift" aria-hidden="true"><b>${d}</b><span>${escHtml(t('wo_gift_unit'))}</span></div>
+      </div>
+      ${/* Prueba → promesa: primero lo que Aurix YA vio en su cartera; «Esto es solo el principio» lo remata. */''}
+      ${fact ? `<figure class="wo-fact"><figcaption>${escHtml(t('wo_fact_lead'))}</figcaption><blockquote>${escHtml(fact)}</blockquote></figure>` : ''}
+      <button type="button" class="wo-more-btn" data-wo="more" aria-controls="woPanel" aria-expanded="false">${escHtml(t('wo_more'))}</button>
+      <div class="wo-head">
+        <h2 class="wo-title" id="woTitle">${escHtml(t('wo_title')(d))}</h2>
+        <p class="wo-offer">${escHtml(t('wo_offer')(d))}</p>
+      </div>
+      <button type="button" class="wo-cta" data-wo="cta">${escHtml(t('wo_cta')(d))}</button>
+      <p class="wo-reassure">${escHtml(t('wo_reassure'))}</p>
+      <button type="button" class="wo-later" data-wo="later">${escHtml(t('wo_later'))}</button>
+      <p class="wo-legal">${escHtml(t('wo_legal')(d, pM, pY))}</p>
+      <section class="wo-panel" id="woPanel" aria-labelledby="woPanelTitle" hidden>
+        <button type="button" class="wo-back" data-wo="less">‹ ${escHtml(t('wo_p_back'))}</button>
+        <h3 class="wo-p-title" id="woPanelTitle">${escHtml(t('wo_p_title'))}</h3>
+        <p class="wo-p-sub">${escHtml(t('wo_p_sub'))}</p>
+        <ul class="wo-p-list">${[1, 2, 3, 4, 5, 6].map(i => `<li><b>${escHtml(t('wo_pk' + i))}</b><span>${escHtml(t('wo_p' + i))}</span></li>`).join('')}</ul>
+        <button type="button" class="wo-cta" data-wo="cta">${escHtml(t('wo_cta')(d))}</button>
+        <p class="wo-reassure">${escHtml(t('wo_reassure'))}</p>
+      </section>
+    </div>`;
+  ov.hidden = false; ov.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('aurix-wo-lock');
+  requestAnimationFrame(() => { ov.classList.add('is-open'); try { ov.querySelector('.wo-card').focus({ preventScroll: true }); } catch (_) {} });
+  try { _aurixRecordFunnelStep('welcome_offer_shown_' + String(source || '').slice(0, 10)); } catch (_) {}
+  return true;
+}
+// Momento idóneo 1 — leyendo su primer análisis: ~8 s visibles con hechos reales en la vista previa.
+(function _aurixWoWatch() {
+  let readMs = 0, last = 0, loading = false;
+  setInterval(() => {
+    const now = Date.now(), dt = last ? Math.min(now - last, 1000) : 0; last = now;
+    try {
+      if (_aurixWoSeen()) return;
+      if (document.hidden || typeof currentTab === 'undefined' || currentTab !== 'intelligence') { readMs = 0; return; }
+      if (document.body.classList.contains('modal-open') || document.querySelector('.aurix-premium-overlay.is-open')) return;
+      const cta = document.querySelector('[data-premium-source="intelligence-preview"]');
+      if (!cta || !cta.getClientRects().length) { readMs = 0; return; }
+      if (!_aurixBillingPrices.loaded && !loading) { loading = true; _aurixBillingPricesLoad().finally(() => { loading = false; }); return; }
+      if ((!_aurixTrialSrv.loaded || _aurixTrialSrv.uid !== _aurixWoUid()) && !_aurixTrialSrv.loading) { _aurixTrialSrvLoad(); return; }
+      readMs += dt;
+      if (readMs >= _WO_READ_MS) aurixShowWelcomeOffer('read');
+    } catch (_) {}
+  }, 500);
+})();
+// Momento idóneo 2 — pide «Ver el análisis completo»: la primera vez ve la oferta de bienvenida en lugar
+// de la pantalla de planes (que sigue a un toque, desde la propia oferta).
+document.addEventListener('click', e => {
+  const b = e.target && e.target.closest && e.target.closest('[data-premium-source="intelligence-preview"]');
+  if (!b || _aurixWoSeen() || !aurixWelcomeOfferEligible()) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  aurixShowWelcomeOffer('cta');
+}, true);
