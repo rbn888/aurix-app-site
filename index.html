@@ -102,8 +102,8 @@
     //     app.js) is detectable: if tickCount freezes, the event loop is blocked.
     //   • a second visible stamp line confirms the timer was actually registered.
     (function() {
-      var BUILD = 'v880-privado';
-      var APPJS_V = '840';
+      var BUILD = 'v879-panel';
+      var APPJS_V = '839';
       var HTML_TS = '2026-07-09T00:00:00Z';
       var T0 = (new Date()).getTime();
       window.AURIX_BUILD = BUILD;
@@ -480,7 +480,7 @@
        reshaping (FOUT) when the real font swaps in. -->
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;900&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=840">
+  <link rel="stylesheet" href="styles.css?v=839">
 </head>
 <body style="background:#040507">
 
@@ -636,13 +636,7 @@
         <div class="hero-left">
           <!-- AURIX-DASH-V1: elevated interior zone (label → value → meta) -->
           <div class="summary-hero-zone">
-          <div class="summary-label card-title"><span data-i18n="totalValue">Patrimonio</span>
-          <!-- v880 · MODO PRIVADO — oculta las cantidades en toda la app (no las rentabilidades). -->
-          <button type="button" class="aurix-priv-toggle" data-aurix-priv-toggle aria-pressed="false" aria-label="Ocultar cantidades" title="Ocultar cantidades">
-            <svg class="aurix-priv-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
-            <svg class="aurix-priv-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.6A9.9 9.9 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3.2 3.9M6.6 6.6C4 8.3 2.5 12 2.5 12s3.5 6.5 9.5 6.5c1.6 0 3-.4 4.3-1"/><path d="M9.9 9.9a2.8 2.8 0 0 0 4.2 4.2"/></svg>
-          </button>
-          </div>
+          <div class="summary-label card-title" data-i18n="totalValue">Patrimonio</div>
           <div class="summary-total skeleton" id="totalValue" aria-hidden="true">$0.00</div>
           <div class="summary-perf" id="summaryPerf" style="display:none"></div>
           <div class="summary-meta-row">
@@ -1811,7 +1805,7 @@
   <script defer src="services/portfolio-net-worth.js?v=4"></script>
   <script defer src="services/portfolio-reconstruction-adapter.js?v=1"></script>
   <script>try{if(window.__AURIX_BOOT){window.__AURIX_BOOT.appJsRequested=true;window.__AURIX_BOOT.mark('app_js_requested');}}catch(_){}</script>
-  <script src="app.js?v=840"
+  <script src="app.js?v=839"
     onload="try{if(window.__AURIX_BOOT){window.__AURIX_BOOT.appJsLoaded=true;window.__AURIX_BOOT.mark('app_js_loaded');}}catch(_){}"
     onerror="try{if(window.__AURIX_BOOT){window.__AURIX_BOOT.appJsLoadError=true;window.__AURIX_BOOT.mark('app_js_load_error');window.__AURIX_BOOT.errors.push('app.js failed to load (network/404/parse)');}}catch(_){}"></script>
   <!-- AURIX-WEALTH-ENGINE-1: pure derived-financials façade (window.wealthEngine).
