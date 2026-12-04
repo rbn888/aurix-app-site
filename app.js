@@ -661,7 +661,7 @@ try { if (typeof window !== 'undefined') _aurixInstallDiagnosticsShare(window); 
 // APPJS_V y que el `app.js?v=` que index solicita. Si se queda atrás, `executedVersion`
 // nunca iguala a `expected`, la coherencia es imposible y el aviso "nueva versión
 // disponible" se queda fijo para siempre por muchas recargas que haga el usuario.
-try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '843'; } catch (_) {}
+try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '842'; } catch (_) {}
 
 // ── OWNER ÚNICO DEL AVISO "NUEVA VERSIÓN DISPONIBLE" ────────────────────────────
 // Esta app NO tiene Service Worker: todas las referencias a `navigator.serviceWorker` sólo
@@ -5023,22 +5023,6 @@ const T = {
     // Summary
     totalValue:      'Patrimonio',
     privHide:        'Ocultar cantidades',
-    rpt_week:        'Tu informe semanal',
-    rpt_month:       'Tu informe mensual',
-    rpt_ready_w:     'Tu informe semanal está listo',
-    rpt_ready_m:     'Tu informe mensual está listo',
-    rpt_open:        'Ver',
-    rpt_period:      (a, b) => `Del ${a} al ${b}`,
-    rpt_ret_w:       'Rentabilidad de la semana',
-    rpt_ret_m:       'Rentabilidad del mes',
-    rpt_ret_none:    'Aún no certificada para este periodo',
-    rpt_ret_note:    'Sin contar el dinero que añades o retiras.',
-    rpt_value:       (a, b) => `Tu patrimonio invertible pasó de ${a} a ${b}.`,
-    rpt_flow_in:     x => `Capital neto añadido en el periodo: ${x}.`,
-    rpt_flow_out:    x => `Capital neto retirado en el periodo: ${x}.`,
-    rpt_changes:     'Lo que más ha cambiado',
-    rpt_no_changes:  'Sin cambios relevantes en tu cartera en este periodo.',
-    rpt_cta:         'Ver mi análisis completo',
     privShow:        'Mostrar cantidades',
     rec_menu:        'Aportación periódica',
     rec_title:       'Aportación periódica',
@@ -8918,22 +8902,6 @@ const T = {
     // Summary
     totalValue:      'Portfolio value',   // no «Net worth»: la cifra excluye inmuebles (patrimonio invertible)
     privHide:        'Hide amounts',
-    rpt_week:        'Your weekly report',
-    rpt_month:       'Your monthly report',
-    rpt_ready_w:     'Your weekly report is ready',
-    rpt_ready_m:     'Your monthly report is ready',
-    rpt_open:        'View',
-    rpt_period:      (a, b) => `From ${a} to ${b}`,
-    rpt_ret_w:       'Return this week',
-    rpt_ret_m:       'Return this month',
-    rpt_ret_none:    'Not yet certified for this period',
-    rpt_ret_note:    'Excluding money you add or withdraw.',
-    rpt_value:       (a, b) => `Your investable wealth went from ${a} to ${b}.`,
-    rpt_flow_in:     x => `Net capital added in the period: ${x}.`,
-    rpt_flow_out:    x => `Net capital withdrawn in the period: ${x}.`,
-    rpt_changes:     'What changed most',
-    rpt_no_changes:  'No relevant changes in your portfolio in this period.',
-    rpt_cta:         'See my full analysis',
     privShow:        'Show amounts',
     rec_menu:        'Recurring contribution',
     rec_title:       'Recurring contribution',
@@ -39511,7 +39479,7 @@ function _aurixInvestablePerformance(range) {
   const r = range || (typeof activeRange !== 'undefined' ? activeRange : '30d');
   const out = {
     range: r, valid: false, returnPct: null, startAt: null, endAt: null,
-    startValue: null, endValue: null, observations: 0, flowCount: 0, netFlow: null,
+    startValue: null, endValue: null, observations: 0, flowCount: 0,
     externalFlowCount: 0, tradeFlowCount: 0, confidence: null, basis: 'investable-twr', fallbackReason: null,
     spanMs: null, nominalMs: null, coversNominal: null,
     // ── P1 · «TODO EL PERIODO REGISTRADO» PODÍA SER MEDIO PERIODO ──────────
@@ -39621,10 +39589,6 @@ function _aurixInvestablePerformance(range) {
       flows.push({ ts: f.ts, amount: amt });
     }
     out.flowCount = flows.length;
-    // v883 · INFORME — el capital neto que entró (+) o salió (−) en la ventana: la suma de los MISMOS flujos que
-    // este TWR neutraliza, con la misma conversión única. Aditivo: ninguna cifra existente cambia. Es capital
-    // añadido/retirado (incluye altas de activos), no «ganancia»; sólo se publica con `valid`.
-    out.netFlow = +flows.reduce((acc, f) => acc + f.amount, 0).toFixed(2);
     // Diagnostics only — the WN.8 axis does NOT gate neutralisation here.
     out.externalFlowCount = inWindow.filter(f => f.kind === 'deposit' || f.kind === 'withdrawal').length;
     out.tradeFlowCount    = inWindow.filter(f => (typeof _aurixFlowIsInternal === 'function') && _aurixFlowIsInternal(f.kind)).length;
@@ -80288,11 +80252,6 @@ function render(animate = false) {
   _categoryViewMounted = (activeCategory !== null);
   try { _aurixPrivSyncUI(); } catch (_) {}   // v880 · el ojo dice su estado en el idioma activo
   try { _aurixRecRenderBanner(); } catch (_) {}   // v881 · aportaciones periódicas por confirmar
-  try { _aurixReportRenderBanner(); } catch (_) {}   // v883 · informe semanal / mensual (Premium)
-  // v883 · PREMIUM, CON DISCRECIÓN — quien ya es Premium ve el mismo oro de la oferta en tres sitios (filo de su
-  // patrimonio, su distintivo y el borde de su análisis). Sólo con el plan CONFIRMADO por el servidor: mientras
-  // se resuelve, nada (sin destellos de un estado que aún no se sabe).
-  try { document.documentElement.classList.toggle('aurix-is-premium', !!(typeof _aurixEntLoaded === 'function' && _aurixEntLoaded() && hasAurixPremiumAccess())); } catch (_) {}
   assets.forEach(asset => {
     migrateLegacyAssetToTransactions(asset);
     sanitizeTransactionPrices(asset);
@@ -96429,149 +96388,3 @@ document.addEventListener('click', e => {
   e.preventDefault(); e.stopImmediatePropagation();
   aurixShowWelcomeOffer('cta');
 }, true);
-
-// ════════════════════════════════════════════════════════════════════════════
-// v883 · INFORME DE LOS LUNES Y DEL DÍA 27 (Premium) — sólo con cifras certificadas
-// ════════════════════════════════════════════════════════════════════════════
-// Diseño aprobado por la revisión financiera previa:
-//   · ventana MÓVIL 7d / 30d del owner (`_aurixInvestablePerformance`), rotulada con sus fechas REALES
-//     (startAt..endAt): una ventana de calendario sería una segunda matemática;
-//   · la rentabilidad sólo con `valid && coversNominal === true` y datos frescos (la misma guarda que «Hoy»);
-//     si no, «aún no certificada», nunca 0;
-//   · «pasó de A a B» y el capital añadido/retirado (`netFlow`, los mismos flujos que el TWR neutraliza) sólo
-//     con la rentabilidad certificada; jamás B − A − capital como «ganancia»;
-//   · «lo que más ha cambiado» = las mismas filas que «Qué ha cambiado» (`_intv4FindingRows`) de ESA ventana;
-//   · un solo objeto por periodo: el aviso y la hoja leen lo mismo.
-// Cuándo: el semanal desde el lunes hasta que se abre; el mensual desde el día 27 hasta que se abre (gana el
-// mensual si los dos están pendientes). «Visto» se guarda por periodo y por cuenta en este dispositivo.
-const _RPT_SEEN_KEY = 'aurix_report_seen_v1';
-let _aurixReportHasMemo = null;
-function _aurixReportYmd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-function _aurixReportPeriods(now) {
-  const d = new Date(Number.isFinite(now) ? now : Date.now());
-  const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
-  let y = d.getFullYear(), m = d.getMonth();
-  if (d.getDate() < 27) { m--; if (m < 0) { m = 11; y--; } }
-  // El mensual se ofrece la semana siguiente al día 27; el resto del mes manda el semanal.
-  const since27 = Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(y, m, 27)) / 864e5);
-  return {
-    week:  { id: 'w' + _aurixReportYmd(mon), kind: 'week', range: '7d' },
-    month: { id: 'm' + y + '-' + String(m + 1).padStart(2, '0'), kind: 'month', range: '30d', open: since27 >= 0 && since27 < 7 },
-  };
-}
-function _aurixReportSeenMap() {
-  try { const uid = (typeof _aurixWoUid === 'function') ? _aurixWoUid() : ''; if (!uid) return null;
-    return { uid, map: JSON.parse(localStorage.getItem(_RPT_SEEN_KEY + '_' + uid) || '{}') || {} }; } catch (_) { return null; }
-}
-function _aurixReportMarkSeen(id) {
-  const s = _aurixReportSeenMap(); if (!s) return;
-  s.map[id] = Date.now();
-  try { localStorage.setItem(_RPT_SEEN_KEY + '_' + s.uid, JSON.stringify(s.map)); } catch (_) {}
-}
-function aurixBuildReport(kind) {
-  const range = kind === 'month' ? '30d' : '7d';
-  const out = { kind, range, certified: false, waiting: false, returnPct: null, startAt: null, endAt: null,
-                startValue: null, endValue: null, netFlow: null, changes: [] };
-  let perf = null;
-  try { perf = _aurixInvestablePerformance(range); } catch (_) { perf = null; }
-  let core = null;
-  try {
-    let ack = {}, pausedAt = null;
-    try { const c = _aurixIntelContext({}); ack = (c && c.ack) || {}; pausedAt = (c && Number.isFinite(c.pausedAt)) ? c.pausedAt : null; } catch (_) {}
-    core = _aurixIntelligenceCore({ acknowledged: ack, pausedAt,
-      presentationHistory: _intv4ReadShown().filter(e => !(e && typeof e.semanticKey === 'string' && e.semanticKey.indexOf('x:') === 0)) });
-  } catch (_) { core = null; }
-  const now = Date.now();
-  let stale = true;
-  try { stale = _aurixTodayDataStale(core, now); } catch (_) { stale = true; }
-  if (perf) {
-    out.startAt = perf.startAt; out.endAt = perf.endAt;
-    const fresh = Number.isFinite(perf.endAt) && !stale && now - perf.endAt <= 6 * 3600e3 && perf.endAt <= now + 6e5;
-    out.certified = !!(perf.valid === true && Number.isFinite(perf.returnPct) && perf.coversNominal === true && fresh);
-    out.waiting = !!(!perf.valid && /^awaiting/.test(String(perf.fallbackReason || '')));
-    if (out.certified) {
-      out.returnPct = perf.returnPct; out.startValue = perf.startValue; out.endValue = perf.endValue;
-      out.netFlow = Number.isFinite(perf.netFlow) ? perf.netFlow : null;
-    }
-  }
-  try {
-    // REVISIÓN FINANCIERA — (1) del conjunto COMPLETO (`all`: también lo que el usuario ya dio por visto en
-    // Intelligence, que sigue siendo un cambio de ESTE periodo) y (2) sin la familia de rentabilidad: ésa la
-    // publica la cabecera con su propia guarda de frescura, y aquí podría contradecirla o repetirla.
-    out.changes = (core ? _intv4FindingRows(core, { all: true }) : [])
-      .filter(x => x && x.f && x.f.family !== _AURIX_FACT_FAMILY.PERFORMANCE
-        && x.f.window && String(x.f.window.range || '').toLowerCase() === range)
-      // «Lo que MÁS ha cambiado»: por materialidad, la mayor primero (el conjunto completo no garantiza orden).
-      .sort((a, b) => (Number(b.f.materiality) || 0) - (Number(a.f.materiality) || 0))
-      .slice(0, 3).map(x => x.txt);
-  } catch (_) { out.changes = []; }
-  return out;
-}
-// Qué informe toca ahora (o ninguno): sólo Premium confirmado, con la cartera cargada y sin ver.
-function _aurixReportDue() {
-  try {
-    if (!(typeof _aurixEntLoaded === 'function' && _aurixEntLoaded() && hasAurixPremiumAccess())) return null;
-    if (typeof _bootLoadComplete !== 'undefined' && !_bootLoadComplete) return null;
-    if (!(Array.isArray(assets) && assets.length)) return null;
-    const s = _aurixReportSeenMap(); if (!s) return null;
-    const p = _aurixReportPeriods();
-    const pick = [p.month.open ? p.month : null, p.week].find(x => x && !s.map[x.id]);
-    if (!pick) return null;
-    // Un informe sin nada que decir no interrumpe: sólo con rentabilidad certificada o algún cambio relevante.
-    // La comprobación (que construye el Core) se guarda 10 min por periodo: el render corre en cada tick.
-    const now = Date.now();
-    if (!_aurixReportHasMemo || _aurixReportHasMemo.id !== pick.id || now - _aurixReportHasMemo.at > 600000) {
-      const r = aurixBuildReport(pick.kind);
-      _aurixReportHasMemo = { id: pick.id, at: now, has: !!(r.certified || r.changes.length) };
-    }
-    return _aurixReportHasMemo.has ? pick : null;
-  } catch (_) { return null; }
-}
-function _aurixReportRenderBanner() {
-  const top = document.querySelector('.dashboard-top'); if (!top || !top.parentNode) return;
-  let el = document.getElementById('rptBanner');
-  const due = (typeof activeCategory !== 'undefined' && activeCategory) ? null : _aurixReportDue();
-  if (!due) { if (el) el.hidden = true; return; }
-  if (!el) {
-    el = document.createElement('button');
-    el.type = 'button'; el.id = 'rptBanner'; el.className = 'rpt-banner';
-    el.addEventListener('click', () => { const d = _aurixReportDue(); if (d) aurixOpenReport(d); });
-    const after = document.getElementById('recBanner') || top;
-    after.parentNode.insertBefore(el, after.nextSibling);
-  }
-  el.hidden = false;
-  el.innerHTML = `<span class="rpt-banner-mark" aria-hidden="true"></span><span class="rpt-banner-t">${escHtml(t(due.kind === 'month' ? 'rpt_ready_m' : 'rpt_ready_w'))}</span><span class="rpt-banner-go">${escHtml(t('rpt_open'))} ›</span>`;
-}
-function _aurixReportDate(ts) {
-  try { return new Date(ts).toLocaleDateString(lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short' }); } catch (_) { return ''; }
-}
-function aurixOpenReport(period) {
-  const r = aurixBuildReport(period.kind);
-  const w = r.kind === 'week';
-  const fmt = v => { try { return formatBase(v); } catch (_) { return String(v); } };
-  const retHtml = r.certified
-    ? `<b class="rpt-ret ${r.returnPct > 0 ? 'is-up' : r.returnPct < 0 ? 'is-down' : ''}">${escHtml(_intv21Pct(r.returnPct, 2, true))}</b><span class="rpt-note">${escHtml(t('rpt_ret_note'))}</span>`
-    : `<b class="rpt-ret is-none">${escHtml(t('rpt_ret_none'))}</b>`;
-  const flow = (r.certified && Number.isFinite(r.netFlow) && Math.abs(r.netFlow) >= 0.5)
-    ? `<p class="rpt-line">${escHtml((r.netFlow > 0 ? t('rpt_flow_in') : t('rpt_flow_out'))(fmt(Math.abs(r.netFlow))))}</p>` : '';
-  const html = `
-    <div class="manage-head"><div class="manage-id"><span class="rpt-eyebrow">${escHtml(t(w ? 'rpt_week' : 'rpt_month'))}</span>
-      ${(Number.isFinite(r.startAt) && Number.isFinite(r.endAt)) ? `<span class="manage-ticker">${escHtml(t('rpt_period')(_aurixReportDate(r.startAt), _aurixReportDate(r.endAt)))}</span>` : ''}</div>
-      <button class="manage-x" type="button" data-rpt-close aria-label="${escHtml(t('rec_cancel'))}">&times;</button></div>
-    <section class="rpt-block"><span class="rpt-k">${escHtml(t(w ? 'rpt_ret_w' : 'rpt_ret_m'))}</span>${retHtml}</section>
-    ${r.certified ? `<section class="rpt-block"><p class="rpt-line">${escHtml(t('rpt_value')(fmt(r.startValue), fmt(r.endValue)))}</p>${flow}</section>` : ''}
-    ${/* Sin hallazgos de esta ventana no se afirma «no hubo cambios»: simplemente no hay sección. */''}
-    ${r.changes.length ? `<section class="rpt-block"><span class="rpt-k">${escHtml(t('rpt_changes'))}</span>
-      <ul class="rpt-list">${r.changes.map(c => `<li>${escHtml(c)}</li>`).join('')}</ul></section>` : ''}
-    <button type="button" class="rec-btn rpt-cta" data-rpt-go>${escHtml(t('rpt_cta'))}</button>`;
-  const ov = _aurixRecSheet('reportOverlay', html);
-  ov.querySelector('.rec-sheet').classList.add('rpt-sheet');
-  ov.querySelector('[data-rpt-close]').addEventListener('click', () => _aurixRecClose('reportOverlay'));
-  ov.querySelector('[data-rpt-go]').addEventListener('click', () => { _aurixRecClose('reportOverlay'); try { switchTab('intelligence'); } catch (_) {} });
-  // Abierto CON contenido ⇒ visto. Si al abrir la fuente aún se sincroniza (o no queda nada que decir), el
-  // periodo no se quema: el aviso podrá volver cuando haya informe de verdad.
-  if (!r.waiting && (r.certified || r.changes.length)) _aurixReportMarkSeen(period.id);
-  _aurixReportHasMemo = null;
-  try { _aurixRecordFunnelStep('report_open_' + r.kind); } catch (_) {}
-  try { _aurixReportRenderBanner(); } catch (_) {}
-}
