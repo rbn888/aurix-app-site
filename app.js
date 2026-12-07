@@ -661,7 +661,7 @@ try { if (typeof window !== 'undefined') _aurixInstallDiagnosticsShare(window); 
 // APPJS_V y que el `app.js?v=` que index solicita. Si se queda atrás, `executedVersion`
 // nunca iguala a `expected`, la coherencia es imposible y el aviso "nueva versión
 // disponible" se queda fijo para siempre por muchas recargas que haga el usuario.
-try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '851'; } catch (_) {}
+try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '850'; } catch (_) {}
 
 // ── OWNER ÚNICO DEL AVISO "NUEVA VERSIÓN DISPONIBLE" ────────────────────────────
 // Esta app NO tiene Service Worker: todas las referencias a `navigator.serviceWorker` sólo
@@ -5392,7 +5392,6 @@ const T = {
     qtyGold:         u => `Cantidad (${u})`,
     estimatedVal:    'Valor estimado:',
     addToPortfolio:  'Añadir a cartera',
-    fabAdd:          'Añadir',
     mkt_owned_add:   'En cartera · Registrar compra',
     mkt_owned_chip:  'En tu patrimonio',
     mkt_owned_suggest:      'De tu patrimonio',
@@ -9291,7 +9290,6 @@ const T = {
     qtyGold:         u => `Quantity (${u})`,
     estimatedVal:    'Estimated value:',
     addToPortfolio:  'Add to portfolio',
-    fabAdd:          'Add',
     mkt_owned_add:   'In portfolio · Record a buy',
     mkt_owned_chip:  'In your wealth',
     mkt_owned_suggest:      'From your wealth',
@@ -25365,7 +25363,7 @@ function _wsSpaceMenu(ref, anchor) {
     try {
       if (ref.indexOf('workspace:') === 0) {
         const d = _ws4Projects().find(x => x && x.id === ref.slice(10));
-        return _wsDocDashable(d) ? { kind: 'workspace', id: d.id, on: _wsPlanOnDash(d) } : null;
+        return (d && _WSPL_TYPES[d.type]) ? { kind: 'workspace', id: d.id, on: _wsPlanOnDash(d) } : null;
       }
       if (ref.indexOf('goal:') === 0) {
         const g = _wsgGoals().find(x => x && x.id === ref.slice(5));
@@ -26478,18 +26476,9 @@ const _WSPL_TYPES = Object.freeze({
 // escritores, `_wsToolCommit` y `_wsbCommit`, y duplicar). Un documento de plantilla ANTERIOR, sin
 // ninguna de las dos marcas, se publicaba por omisión y conserva esa publicación heredada para no
 // vaciar Dashboards existentes; quitarlo deja la marca y ya no vuelve solo.
-// v891 · HERRAMIENTAS ≠ PLANES (founder 07-12, re-decide «cierre Workspace §2»): un cálculo guardado de una
-// HERRAMIENTA (interés compuesto, préstamo, escenarios: `optIn`) ya NO se publica en el Panel como «plan» —
-// «Interés compuesto 3» ensuciaba el Resumen—. Una herramienta se FIJA como acceso directo («Herramientas
-// fijadas») y sus cálculos viven en «Mis documentos» dentro de ella. Nada se borra: la marca `dashPinned`
-// antigua se ignora y el documento sigue en su almacén. En «Tus planes» sólo PLANTILLAS con datos vivos.
-function _wsDocDashable(d) {
-  const spec = d && _WSPL_TYPES[d.type];
-  return !!(spec && !spec.optIn);
-}
 function _wsPlanOnDash(p) {
   const spec = p && _WSPL_TYPES[p.type];
-  if (!spec || spec.optIn) return false;
+  if (!spec) return false;
   if (p.dashPinned === true) return true;
   if (p.dashHidden === true || spec.optIn) return false;
   return true;   // documento de plantilla heredado, sin marcas
@@ -26934,7 +26923,7 @@ function _wsSavedMenuOpen(anchor, ref, opts) {
     if (kind === 'goal') pinned = (_wsgGoals().find(x => x && x.id === id) || {}).dashPinned === true;
     else {
       const d = _ws4Projects().find(x => x && x.id === id) || null;
-      dashable = _wsDocDashable(d);
+      dashable = !!(d && _WSPL_TYPES[d.type]);
       pinned = _wsPlanOnDash(d);
     }
   } catch (_) {}
@@ -27587,7 +27576,7 @@ function _wsCapDocs(cat) {
   const type = _WS_CAT_DOCTYPE[cat]; if (!type) return [];
   let c = []; try { c = _wsSaveCandidates(type, null); } catch (_) { c = []; }
   let raw = []; try { raw = _ws4Projects(); } catch (_) { raw = []; }
-  return c.map(d => { const p = raw.find(x => x && x.id === d.id) || null; return Object.assign({}, d, { kind: 'workspace', onDash: !!p && _wsPlanOnDash(p), dashable: _wsDocDashable(p) }); });
+  return c.map(d => { const p = raw.find(x => x && x.id === d.id) || null; return Object.assign({}, d, { kind: 'workspace', onDash: !!p && _wsPlanOnDash(p), dashable: !!(p && _WSPL_TYPES[p.type]) }); });
 }
 // Abrir UN documento de una capacidad (o uno nuevo con `id === _WS_NEW_DOC`), por su owner.
 function _wsCapOpenDoc(cat, id, origin) {
@@ -31501,7 +31490,7 @@ function _wsToolSaveBarHtml() {
   const _capRef = _wsCanonRef('tool', _wsToolActive);
   let _openDoc = null;
   try { _openDoc = _wsToolEditId ? (_ws4Projects().find(x => x && x.id === _wsToolEditId) || null) : null; } catch (_) { _openDoc = null; }
-  const _dashItem = _wsDocDashable(_openDoc)
+  const _dashItem = (_openDoc && _WSPL_TYPES[_openDoc.type])
     ? `<button type="button" class="wsg-menu-item" data-wsdoc-dash="${esc(_openDoc.id)}">${esc(t(_wsPlanOnDash(_openDoc) ? 'wsmse_dash_remove' : 'wscap_dash_add'))}</button>`
     : ((_capRef && _wsIsToolCapRef(_capRef)) ? `<button type="button" class="wsg-menu-item" data-wscap-dash="${esc(_capRef)}">${esc(t(_wsIsDashTool(_capRef) ? 'wscap_pin_remove' : 'wscap_pin_add'))}</button>` : '');
   const lifecycle = (_openItem || _lifeItems || _dashItem) ? `
@@ -69476,7 +69465,7 @@ function renderMarketItem(item, idx) {
     // El precio ya está en la moneda elegida: la moneda de COTIZACIÓN sólo se dice si es otra, y
     // diciendo lo que es («Cotiza en USD»), no como si fuera la del precio mostrado. Un índice no cotiza en moneda.
     (item.currency && !_aurixMktIsIndex(item.type) && String(item.currency).toUpperCase() !== String(baseCurrency).toUpperCase())
-      ? `<span class="mkt-id-quote">${escHtml(t('mkt_quoted_in')(String(item.currency).toUpperCase()))}</span>` : '',
+      ? `<span>${escHtml(t('mkt_quoted_in')(String(item.currency).toUpperCase()))}</span>` : '',
   ].filter(Boolean).join('<i class="mkt-id-sep" aria-hidden="true">·</i>');
   return `
     <div class="market-row" data-symbol="${normSym}" data-quote-key="${escHtml(_sparkKey)}"${item.canonicalKey ? ` data-canon="${escHtml(String(item.canonicalKey))}"` : ''} role="button" tabindex="0" aria-label="${escHtml(item.symbol)}">
@@ -69563,7 +69552,7 @@ function fmtMktPrice(p, ccy, sign) {
 
 // ── Bottom nav ─────────────────────────────────────────────
 const TAB_KEYS = { home: 'tabHome', insights: 'tabInsights', market: 'tabMarket', profile: 'tabProfile' };
-const NAV_ORDER = ['home', 'market', 'intelligence', 'workspace'];   // v891 · «Buscar» fuera de la barra (founder 07-12): buscar vive en Mercado y en Añadir activo
+const NAV_ORDER = ['home', 'market', 'search', 'intelligence', 'workspace'];
 
 function enforceNavOrder() {
   const container = document.getElementById('bottomNav');
