@@ -661,7 +661,7 @@ try { if (typeof window !== 'undefined') _aurixInstallDiagnosticsShare(window); 
 // APPJS_V y que el `app.js?v=` que index solicita. Si se queda atrás, `executedVersion`
 // nunca iguala a `expected`, la coherencia es imposible y el aviso "nueva versión
 // disponible" se queda fijo para siempre por muchas recargas que haga el usuario.
-try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '849'; } catch (_) {}
+try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '848'; } catch (_) {}
 
 // ── OWNER ÚNICO DEL AVISO "NUEVA VERSIÓN DISPONIBLE" ────────────────────────────
 // Esta app NO tiene Service Worker: todas las referencias a `navigator.serviceWorker` sólo
@@ -5169,7 +5169,7 @@ const T = {
     chartRet24Label: 'Rentabilidad 24 h',
     chartDataSince: d => `Datos desde el ${d}`,
     chartValueChange: 'Variación del valor',
-    catVsCost: 'desde tu compra',   // v889 · «vs coste» sonaba técnico; dice lo mismo: frente a lo que pagaste
+    catVsCost: 'vs coste',
     chartValueSinceNote: d => `Variación del valor desde el ${d}, primera fecha con valoración comparable. La curva conserva toda tu historia.`,
     dshRet24: (p) => `Rentabilidad 24 h: ${p}`,
     dshRet24Money: (p, m) => `Rentabilidad 24 h: ${p} · ${m}`,
@@ -5495,9 +5495,6 @@ const T = {
     darAvgLabel:    'Precio medio de compra',
     darWeightLabel: 'Peso en categoría',
     darPnlLabel:    'Ganancia/Pérdida',
-    darValueLabel:  'Valor',
-    darWeightShort: 'Peso',
-    darChangeLabel: '24 h',
     // AURIX-ASSET-DETAIL-1
     'ad.back': 'Volver', 'ad.manage': 'Gestionar', 'ad.buy': 'Comprar', 'ad.sell': 'Vender',
     'ad.viewTx': 'Ver transacciones', 'ad.delete': 'Eliminar activo',
@@ -9074,7 +9071,7 @@ const T = {
     chartRet24Label: '24 h return',
     chartDataSince: d => `Data since ${d}`,
     chartValueChange: 'Value change',
-    catVsCost: 'since purchase',
+    catVsCost: 'vs cost',
     chartValueSinceNote: d => `Value change since ${d}, the first date with a comparable valuation. The chart keeps your full history.`,
     dshRet24: (p) => `24 h return: ${p}`,
     dshRet24Money: (p, m) => `24 h return: ${p} · ${m}`,
@@ -9375,9 +9372,6 @@ const T = {
     darAvgLabel:    'Average buy price',
     darWeightLabel: 'Weight in category',
     darPnlLabel:    'Gain/Loss',
-    darValueLabel:  'Value',
-    darWeightShort: 'Weight',
-    darChangeLabel: '24h',
     // AURIX-ASSET-DETAIL-1
     'ad.back': 'Back', 'ad.manage': 'Manage', 'ad.buy': 'Buy', 'ad.sell': 'Sell',
     'ad.viewTx': 'View transactions', 'ad.delete': 'Delete asset',
@@ -80736,7 +80730,7 @@ function render(animate = false) {
       const darChangeCls  = typeof change24 === 'number'
         ? (change24 > 0.005 ? 'up' : change24 < -0.005 ? 'down' : 'flat') : '';
       const darChangeHtml = (!isCash && darChangeCls)
-        ? `<span class="dar-change ${darChangeCls}" data-lab="${escHtml(t('darChangeLabel'))}">${change24 >= 0 ? '+' : '−'}${((typeof _aurixPctDigits === 'function') ? _aurixPctDigits(Math.abs(change24), 2) : (Math.abs(change24)).toFixed(2))}%</span>`
+        ? `<span class="dar-change ${darChangeCls}">${change24 >= 0 ? '+' : '−'}${((typeof _aurixPctDigits === 'function') ? _aurixPctDigits(Math.abs(change24), 2) : (Math.abs(change24)).toFixed(2))}%</span>`
         : '';
 
       const qtyStr = (() => {
@@ -80773,10 +80767,10 @@ function render(animate = false) {
           ${txInfo}
         </div>
         <div class="dar-right">
-          <div class="dar-value ${isCash ? '' : flashClass}" data-lab="${escHtml(t('darValueLabel'))}"${(!isCash && prevValueBase != null) ? ` data-from="${prevValueBase.toFixed(6)}" data-to="${valueBase.toFixed(6)}"` : ''}>${primaryValueText}</div>
+          <div class="dar-value ${isCash ? '' : flashClass}"${(!isCash && prevValueBase != null) ? ` data-from="${prevValueBase.toFixed(6)}" data-to="${valueBase.toFixed(6)}"` : ''}>${primaryValueText}</div>
           ${cashIsCrossCurrency ? `<span class="dar-fx">≈ ${formatBase(valueBase)}</span>` : ''}
-          ${pnlData ? `<span class="dar-pnl ${pnlData.abs >= 0 ? 'up' : 'down'}" data-lab="${escHtml(t('darPnlLabel'))}"><span class="dar-metric-label">${t('darPnlLabel')}: </span>${pnlData.abs >= 0 ? '+' : '−'}${formatBase(Math.abs(pnlData.abs))} (${pnlData.abs >= 0 ? '+' : '−'}${((typeof _aurixPctDigits === 'function') ? _aurixPctDigits(Math.abs(pnlData.pct), 1) : (Math.abs(pnlData.pct)).toFixed(1))}%)</span>` : ''}
-          ${categoryValue > 0 ? `<span class="dar-cat-pct" data-lab="${escHtml(t('darWeightShort'))}"><span class="dar-metric-label">${t('darWeightLabel')}: </span>${((typeof _aurixPctDigits === 'function') ? _aurixPctDigits((valueBase / categoryValue) * 100, 1) : ((valueBase / categoryValue) * 100).toFixed(1))}%</span>` : ''}
+          ${pnlData ? `<span class="dar-pnl ${pnlData.abs >= 0 ? 'up' : 'down'}"><span class="dar-metric-label">${t('darPnlLabel')}: </span>${pnlData.abs >= 0 ? '+' : '−'}${formatBase(Math.abs(pnlData.abs))} (${pnlData.abs >= 0 ? '+' : '−'}${((typeof _aurixPctDigits === 'function') ? _aurixPctDigits(Math.abs(pnlData.pct), 1) : (Math.abs(pnlData.pct)).toFixed(1))}%)</span>` : ''}
+          ${categoryValue > 0 ? `<span class="dar-cat-pct"><span class="dar-metric-label">${t('darWeightLabel')}: </span>${((typeof _aurixPctDigits === 'function') ? _aurixPctDigits((valueBase / categoryValue) * 100, 1) : ((valueBase / categoryValue) * 100).toFixed(1))}%</span>` : ''}
           ${darChangeHtml}
           <div class="dar-actions">${darActionsHtml}</div>
         </div>`;
@@ -80834,24 +80828,13 @@ function escHtml(str) {
 //   4. provider/symbol CDN (crypto: spothq by symbol; stock/etf: FMP by symbol)
 //   5. null → the caller renders the premium initial/badge fallback.
 // Back-compat: also accepts the legacy (symbolString, type) call form.
-// v889 · Los ETF de Vanguard sirven como logo su PALABRA («Vanguard», roja, en un lienzo cuadrado): a 22–32 px
-// se queda en una raya roja (revisión del founder). Para ellos, el monograma de Aurix (el respaldo de siempre)
-// se lee mejor que cualquier imagen. Por nombre (Vanguard…) o por sus tickers más comunes.
-const _AURIX_WORDMARK_ETF = new Set(['VTI','VOO','VT','VXUS','VEA','VWO','BND','BNDX','VIG','VYM','VGT','VNQ','VUG','VTV','VB','VO','VV','VTWO','VHT','VDE','VFH','VCR','VDC','VIS','VAW','VPU','VOX','VSS','VGK','VPL','VBR','VBK','VOE','VOT','VMBS','VCIT','VCSH','VGIT','VGSH','VGLT','VTIP','VWOB','VYMI','VXF','ESGV','VSGX','MGK','MGV','MGC']);
-function _aurixWordmarkEtf(a) {
-  const t = String((a && a.type) || '').toLowerCase();
-  if (t !== 'etf' && t !== 'fund') return false;
-  return /vanguard/i.test(String(a.name || '')) || _AURIX_WORDMARK_ETF.has(String(a.ticker || a.symbol || '').toUpperCase().trim());
-}
 function getAssetLogo(assetOrSymbol, maybeType) {
   if (assetOrSymbol && typeof assetOrSymbol === 'object') {
     const a = assetOrSymbol;
-    if (_aurixWordmarkEtf(a)) return null;
     if (typeof a.image === 'string' && /^https:\/\//.test(a.image)) return a.image;   // 1
     if (typeof a.logo  === 'string' && /^https:\/\//.test(a.logo))  return a.logo;    // 2
     return _resolveLogoBySymbol(a.ticker || a.symbol || '', a.type || '');            // 3+4
   }
-  if (_aurixWordmarkEtf({ ticker: assetOrSymbol, type: maybeType })) return null;
   return _resolveLogoBySymbol(assetOrSymbol || '', maybeType);                        // legacy (symbol,type)
 }
 function _resolveLogoBySymbol(symbol, type) {
