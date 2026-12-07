@@ -33971,3 +33971,113 @@ html.aurix-is-premium .aurix-intv21 > .intcc-hero, html.aurix-is-premium .aurix-
 .add-more-details[open] > .add-more-summary::before { transform: rotate(45deg); }
 .add-more-details > .form-group, .add-more-details > .wl-loc-field { margin-top: 6px; }
 @media (prefers-reduced-motion: reduce) { .add-more-summary::before { transition: none; } }
+
+/* ══ v889 · LA RENTABILIDAD DE CADA CATEGORÍA, CON PRESENCIA ═══════════════════════════════════════
+   Revisión del founder (07-12): «−7,97 % vs coste» medía 13,5 px junto a una cifra de 23 px y se perdía.
+   Es lo que el usuario viene a mirar: pasa a ser la segunda cifra de la tarjeta, con el rótulo DEBAJO en
+   pequeño (cifra arriba, contexto abajo, como en las plataformas institucionales). Mismo dato, mismo color,
+   mismo formateador; sólo jerarquía. Móvil: un paso de tamaño, sin tocar su composición. */
+@media (min-width: 769px) {
+  .cat-card .cat-card-return {
+    display: inline-flex; flex-direction: column; align-items: flex-end; gap: 2px;
+    font-size: 20px; font-weight: 750; letter-spacing: -0.01em; line-height: 1.05; opacity: 1;
+  }
+  .cat-card .cat-card-return .cat-card-return-lab {
+    margin-left: 0; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+    color: rgba(220,230,250,0.58);
+  }
+}
+@media (max-width: 768px) {
+  .cat-card .cat-card-return-m { font-size: 15px; font-weight: 750; letter-spacing: -0.005em; white-space: nowrap; }
+  /* El rótulo en su propia línea: «desde tu compra» no cabe junto a la cifra en una tarjeta de media pantalla. */
+  .cat-card .cat-card-return-m .cat-card-return-lab {
+    display: block; margin: 2px 0 0; font-size: 11.5px; font-weight: 500; letter-spacing: 0; color: rgba(220,230,250,0.6);
+  }
+}
+
+/* ══ v889 · ROTULOS Y MENU LEGIBLES SOBRE EL FONDO OSCURO ═════════════════════════════════════════════
+   Revisión del founder (07-12): «PATRIMONIO», «EVOLUCIÓN DEL PATRIMONIO» y el menú Panel / Mercado /
+   Inteligencia / Espacio se leían grises y costaba leerlos. Siguen siendo SECUNDARIOS frente a la cifra
+   (no blancos puros), pero con contraste suficiente (≈ AA sobre #0b1220). El activo del menú sigue blanco
+   con su subrayado; sólo suben los inactivos. */
+.summary-label.card-title, .summary-label .card-title,
+.chart-title.card-title { color: rgba(226, 234, 250, 0.86); }
+@media (min-width: 769px) {
+  .header-tab { color: rgba(226, 234, 250, 0.84); font-weight: 550; }
+  .header-tab:hover { color: #fff; }
+  .header-tab.active { color: #fff; font-weight: 650; }
+}
+
+/* ══ v889 · FILA DE ACTIVO DENTRO DE UNA CATEGORÍA — MÉTRICAS EN COLUMNAS, CON RÓTULO ══════════════════
+   Revisión del founder (07-12): valor, ganancia, peso y 24 h se apilaban pegados al borde derecho junto a
+   «Gestionar», sin rótulo (41,8 % y −1,50 % no decían qué eran). En escritorio pasan a ser columnas con su
+   rótulo encima, alineadas entre filas (ancho fijo, cifras tabulares) y con «Gestionar» centrado a su
+   derecha — la lectura de una plataforma financiera. Mismos datos y colores. El móvil no cambia. */
+@media (min-width: 769px) {
+  .detail-asset-row { align-items: center; padding-top: 16px; padding-bottom: 16px; }
+  .detail-asset-row .dar-right {
+    flex-direction: row; align-items: center; justify-content: flex-end; gap: 0;
+  }
+  .detail-asset-row .dar-right > [data-lab] {
+    display: flex; flex-direction: column; align-items: flex-end; justify-content: center;
+    flex: 0 0 auto; width: 118px; padding: 0 0 0 18px; text-align: right; white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .detail-asset-row .dar-right > [data-lab]::before {
+    content: attr(data-lab); display: block; margin-bottom: 6px;
+    font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase;
+    color: rgba(220, 230, 250, 0.55); line-height: 1;
+  }
+  .detail-asset-row .dar-right .dar-metric-label { display: none; }
+  .detail-asset-row .dar-right > .dar-value { font-size: 17px; line-height: 1.1; }
+  .detail-asset-row .dar-right > .dar-pnl   { font-size: 14px; font-weight: 700; width: 178px; line-height: 1.1; }
+  .detail-asset-row .dar-right > .dar-cat-pct { font-size: 14px; font-weight: 600; color: rgba(232, 238, 250, 0.88); width: 90px; line-height: 1.1; }
+  /* 24 h: la cifra sin pastilla, en su color, como el resto de columnas. */
+  .detail-asset-row .dar-right > .dar-change { background: none; padding: 0 0 0 18px; border-radius: 0; font-size: 14px; width: 90px; line-height: 1.1; }
+  .detail-asset-row .dar-right > .dar-change.flat { color: rgba(220, 230, 250, 0.6); }
+  .detail-asset-row .dar-fx { align-self: center; padding-left: 12px; }
+  .detail-asset-row .dar-actions { margin: 0 0 0 26px; align-self: center; }
+}
+/* Escritorio estrecho (tablet horizontal): la columna de 24 h cede su sitio antes que nada se monte. */
+@media (min-width: 769px) and (max-width: 1100px) {
+  .detail-asset-row .dar-right > .dar-change { display: none; }
+  .detail-asset-row .dar-right > [data-lab] { width: 104px; padding-left: 14px; }
+  .detail-asset-row .dar-right > .dar-pnl { width: 156px; }
+  .detail-asset-row .dar-right > .dar-cat-pct { width: 78px; }
+}
+
+/* ══ v889 · UN SOLO LENGUAJE DE ICONO: EL DISCO DEL PANEL ══════════════════════════════════════════════
+   Revisión del founder (07-12): en el Panel cada logo es un disco limpio; dentro de una categoría el mismo logo
+   iba dentro de una BALDOSA cuadrada con borde azul y en Mercado en un cuadrado de radio 9 con aro y margen
+   interior — «menos premium» (Bitcoin incluido). Ahora los tres hablan igual: disco, el logo llenándolo, el
+   pozo y el hilo del token compartido (--asset-well / --asset-well-ring). Sin logo, el monograma en el mismo disco. */
+.dar-badge { border-radius: 50%; }
+.dar-badge.badge--has-logo,
+.dar-badge.stock.badge--has-logo,
+.dar-badge.etf.badge--has-logo {
+  background: none !important; border: 0 !important; box-shadow: none !important;
+}
+.dar-badge .asset-badge-logo,
+.dar-badge.stock .asset-badge-logo,
+.dar-badge.etf .asset-badge-logo {
+  width: 36px; height: 36px; border-radius: 50%; object-fit: contain;
+}
+@media (max-width: 768px) {
+  .dar-badge .asset-badge-logo,
+  .dar-badge.stock .asset-badge-logo,
+  .dar-badge.etf .asset-badge-logo { width: 32px; height: 32px; }
+}
+#marketList .asset-icon { border-radius: 50%; box-shadow: none; }
+#marketList .asset-icon img,
+#marketList .asset-icon > img { padding: 0; border-radius: 50%; }
+
+/* ══ v889 · UNA CIFRA DE DINERO NUNCA SE PARTE ════════════════════════════════════════════════════════
+   Founder (07-12): «la € no puede bajar abajo en solitario». El formateador ya une cifra y símbolo con un
+   espacio no separable, pero la garantía vive aquí, para CUALQUIER origen del texto: ningún importe ni %
+   de estas superficies salta de línea. En móviles muy estrechos la cifra de la tarjeta se ajusta al ancho
+   en vez de partirse. */
+.cat-card-value, .summary-total, .dar-value, .asset-value-amount,
+.cat-card-return, .cat-card-return-m, .dar-pnl, .dar-cat-pct, .dar-change { white-space: nowrap; }
+@media (max-width: 400px) {
+  .cat-card .cat-card-value { font-size: min(19px, 4.9vw); }
+}
