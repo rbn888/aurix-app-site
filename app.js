@@ -661,7 +661,7 @@ try { if (typeof window !== 'undefined') _aurixInstallDiagnosticsShare(window); 
 // APPJS_V y que el `app.js?v=` que index solicita. Si se queda atrás, `executedVersion`
 // nunca iguala a `expected`, la coherencia es imposible y el aviso "nueva versión
 // disponible" se queda fijo para siempre por muchas recargas que haga el usuario.
-try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '845'; } catch (_) {}
+try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '846'; } catch (_) {}
 
 // ── OWNER ÚNICO DEL AVISO "NUEVA VERSIÓN DISPONIBLE" ────────────────────────────
 // Esta app NO tiene Service Worker: todas las referencias a `navigator.serviceWorker` sólo
@@ -5393,6 +5393,9 @@ const T = {
     estimatedVal:    'Valor estimado:',
     addToPortfolio:  'Añadir a cartera',
     mkt_owned_add:   'En cartera · Registrar compra',
+    mkt_owned_chip:  'En tu patrimonio',
+    mkt_owned_suggest:      'De tu patrimonio',
+    mkt_owned_suggest_lead: 'Aún no sigues ningún activo. Estos ya los tienes: toca la estrella para seguirlos.',
     mkt_quote_na:    'Cotización no disponible',
     mkt_quoted_in:   c => `Cotiza en ${c}`,
     ccyNotSupported: 'Esta moneda todavía no es compatible con la valoración total',
@@ -8535,9 +8538,11 @@ const T = {
     settingsPrefs:            'Preferencias',
     settingsLang:             'Idioma',
     settingsCurrency:         'Moneda base',
-    settingsContrast:         'Bordes',
-    settingsContrastStd:      'Estándar',
-    settingsContrastMore:     'Reforzados',
+    // v886 · el rótulo antiguo («Bordes») no se entendía (revisión 04-12). Es el contraste alto del
+    // sistema (prefers-contrast), y así se llama.
+    settingsContrast:         'Contraste',
+    settingsContrastStd:      'Normal',
+    settingsContrastMore:     'Alto',
     // SETTINGS-INVESTOR-PROFILE-1 — investor profile section copy.
     // Tone: tuning, not banking. No "risk tolerance assessment" wording.
     settingsProfileTitle:        'Perfil inversor',
@@ -9268,6 +9273,9 @@ const T = {
     estimatedVal:    'Estimated value:',
     addToPortfolio:  'Add to portfolio',
     mkt_owned_add:   'In portfolio · Record a buy',
+    mkt_owned_chip:  'In your wealth',
+    mkt_owned_suggest:      'From your wealth',
+    mkt_owned_suggest_lead: 'You are not following any asset yet. You already own these: tap the star to follow them.',
     mkt_quote_na:    'Quote not available',
     mkt_quoted_in:   c => `Quoted in ${c}`,
     ccyNotSupported: 'This currency is not yet supported in the total valuation',
@@ -11939,9 +11947,9 @@ const T = {
     settingsPrefs:            'Preferences',
     settingsLang:             'Language',
     settingsCurrency:         'Base currency',
-    settingsContrast:         'Borders',
-    settingsContrastStd:      'Standard',
-    settingsContrastMore:     'Enhanced',
+    settingsContrast:         'Contrast',
+    settingsContrastStd:      'Normal',
+    settingsContrastMore:     'High',
     settingsProfileTitle:        'Investor profile',
     settingsPrefsTitle:          'Preferences',
     settingsProfileSub:          'Adjust how Aurix interprets your portfolio signals.',
@@ -16949,8 +16957,13 @@ function assetPnLBase(asset) {
   const value = assetNativeValue(asset);
   const cost  = asset.costBasis || 0;
   if (!cost || cost <= 0) return { abs: 0, pct: 0 };
-  const abs = value - cost;
-  const pct = (abs / cost) * 100;
+  const pct = ((value - cost) / cost) * 100;
+  // v886 · EL IMPORTE, EN LA MONEDA BASE. Valor y coste viven en la moneda del activo; `abs` se
+  // pintaba con `formatBase` SIN convertir, así que un activo en US$ con base € enseñaba los dólares
+  // con «€» (oro +39,17 «€» cuando eran +36,2 €; BTC −158,63 en vez de −146,68). Se convierte una
+  // vez, con el MISMO tipo que el valor de la fila. Sin tipo (moneda no cubierta) no hay cifra.
+  const abs = toBase(value - cost, (asset.assetCurrency || 'USD').toUpperCase());
+  if (!Number.isFinite(abs) || !Number.isFinite(pct)) return null;
   return { abs, pct };
 }
 
@@ -17046,13 +17059,24 @@ function _aurixPositionFromAsset(asset) {
     costBasis: Number.isFinite(cost) ? cost : null,
   };
 }
+// v886 · LA MISMA POSICIÓN, EN LA MONEDA BASE, para las vistas que SUMAN posiciones (cabecera de
+// categoría, tarjeta del Panel, auditoría): sumar US$ con € y pintarlo con `formatBase` daba una cifra
+// que no era ninguna de las dos. Mismo tipo que el valor de la fila; el factor es lineal, así que el %
+// de cada posición no cambia. Sin tipo → sin precio (no disponible). Inteligencia sigue leyendo la
+// versión NATIVA de arriba (convierte ella misma, una vez).
+function _aurixPositionInBase(asset) {
+  const pos = _aurixPositionFromAsset(asset);
+  const fx = toBase(1, String((asset && asset.assetCurrency) || 'USD').toUpperCase());
+  const inBase = v => (v != null && Number.isFinite(v) && Number.isFinite(fx)) ? v * fx : null;
+  return Object.assign(pos, { currentPrice: inBase(pos.currentPrice), averagePurchasePrice: inBase(pos.averagePurchasePrice), costBasis: inBase(pos.costBasis) });
+}
 // READ-ONLY diagnostic: window.aurixCategoryPerformanceAudit(category) — proves the aggregate reconciles
 // with the sum of the individual rows. Never mutates state; never reads portfolioHistory/categoryHistory.
 function _aurixCategoryPerformanceAudit(category) {
   const key = String((category != null ? category : (typeof activeCategory !== 'undefined' ? activeCategory : '')) || '').toLowerCase();
   const src = (typeof activeAssets === 'function') ? activeAssets() : (typeof assets !== 'undefined' && Array.isArray(assets) ? assets : []);
   const catAssets = src.filter(a => _aurixDisplayCategory(a.type) === key);
-  const positions = catAssets.map(_aurixPositionFromAsset);
+  const positions = catAssets.map(_aurixPositionInBase);
   const perfs = positions.map((pos, i) => Object.assign({ name: catAssets[i] && (catAssets[i].name || catAssets[i].ticker || catAssets[i].symbol) || null }, computePositionPerformance(pos)));
   const agg = computeCategoryPerformance(positions);
   const rowPnLSum = perfs.filter(p => p.state === 'ready').reduce((s, p) => s + p.absolutePnL, 0);
@@ -17177,15 +17201,31 @@ function syncCostBasisFromTransactions(asset) {
   // lot with the SAME canonical conversion used by assetNativeValue — no second formula, no
   // change to transactions[] or the live price. Non-gold path is byte-identical (qty × price).
   const isGold = asset.ticker === 'XAU' && asset.karat;
-  let totalCost = 0;
-  for (const tx of asset.transactions) {
+  // v886 · COSTE MEDIO, en orden cronológico. Antes una venta restaba su importe A PRECIO DE VENTA:
+  // comprar 10 a 100 y vender 5 a 200 dejaba coste 0 (no 500) y la fila sin beneficio; vender con
+  // pérdida la contaba dos veces (en `realizedPnL`, que la venta ya acumula a coste medio, y otra vez
+  // aquí). Ahora una venta retira `cantidad × coste medio vigente`: el mismo modelo con el que la ruta
+  // de venta calcula el realizado, así que realizado + no realizado = valor − lo pagado.
+  const txs = asset.transactions.map((tx, i) => ({ tx, i }))
+    .sort((a, b) => ((Number(a.tx.ts) || 0) - (Number(b.tx.ts) || 0)) || (a.i - b.i));
+  // Una venta que queda ANTES de la compra que la respalda (reloj desfasado entre dispositivos, o una
+  // venta antigua sin `ts`) no se pierde: lo que no cubre queda PENDIENTE y sale de las compras
+  // siguientes, igual que la cantidad (que suma sin ordenar). Si no, el coste se quedaba entero con la
+  // mitad de unidades: una pérdida fabricada (revisión financiera).
+  let totalCost = 0, heldQty = 0, pendingSell = 0;
+  const _sellOut = q => { const out = Math.min(q, heldQty); if (heldQty > 0) totalCost -= totalCost * (out / heldQty); heldQty -= out; return q - out; };
+  for (const { tx } of txs) {
     const qty   = Number(tx.qty)   || 0;
     const price = Number(tx.price) || 0;
-    const lot = isGold
-      ? _goldGrams(qty, asset.goldUnit || 'g') * _goldPurity(asset.karat) * (price / OZ_TO_G)
-      : qty * price;
-    if (tx.type === 'buy')  totalCost += lot;
-    if (tx.type === 'sell') totalCost -= lot;
+    if (tx.type === 'buy') {
+      totalCost += isGold
+        ? _goldGrams(qty, asset.goldUnit || 'g') * _goldPurity(asset.karat) * (price / OZ_TO_G)
+        : qty * price;
+      heldQty += qty;
+      if (pendingSell > 0) pendingSell = _sellOut(pendingSell);
+    } else if (tx.type === 'sell') {
+      pendingSell += _sellOut(qty);
+    }
   }
   asset.costBasis = Math.max(0, totalCost);
 }
@@ -59881,7 +59921,7 @@ function _aurixCategoryPerfUpdateHeader(panel, type) {
   const src = (typeof activeAssets === 'function') ? activeAssets() : (typeof assets !== 'undefined' && Array.isArray(assets) ? assets : []);
   const positions = src
     .filter(a => _aurixDisplayCategory(a.type) === key)
-    .map(_aurixPositionFromAsset);
+    .map(_aurixPositionInBase);
   const agg = computeCategoryPerformance(positions);
   // Missing data must never surface a fake number.
   if (!agg || agg.absolutePnL == null || agg.returnPct == null || agg.state === 'empty' || agg.state === 'missing_cost_basis' || agg.state === 'missing_price') {
@@ -60556,7 +60596,7 @@ function _aurixMktRenderHead(vm, opts) {
       return (mm && m && typeof m === 'object' && m[mm[1]]) ? m[mm[1]] : null;
     } catch (_) { return null; }
   })();
-  _aurixMktHeadField(document.getElementById('mktPrvName'),   id.name,   _mktLocName || id.name.value);
+  _aurixMktHeadField(document.getElementById('mktPrvName'),   id.name,   _mktLocName || _aurixCuratedNameFor(id.ticker && id.ticker.value, id.name.value) || id.name.value);
   _aurixMktHeadField(document.getElementById('mktPrvSymbol'), id.ticker, id.ticker.value);
 
   // Tipo: etiqueta traducida del propio tipo canónico del view model.
@@ -63723,7 +63763,7 @@ function _aurixCatReturnDisplay(type) {
   let agg = null;
   try {
     const src = (typeof activeAssets === 'function') ? activeAssets() : [];
-    const positions = src.filter(a => _aurixDisplayCategory(a.type) === key).map(_aurixPositionFromAsset);
+    const positions = src.filter(a => _aurixDisplayCategory(a.type) === key).map(_aurixPositionInBase);
     agg = computeCategoryPerformance(positions);
   } catch (_) { return null; }
   if (!agg || agg.returnPct == null || (agg.state !== 'ready' && agg.state !== 'partial')) return null;
@@ -66280,6 +66320,22 @@ function renderMyAssetsBlock(data) {
       if (Date.now() - (extra._wlTs || 0) > _AURIX_WL_REFRESH_MS) _aurixWlRefresh(k, extra);
     });
   }
+  // v886 · LO QUE TIENES Y NO SIGUES, sugerido aquí mismo (informe 05-12: Seguimiento mostraba sólo
+  // Bitcoin y ni el oro ni Apple del usuario). Sólo una sugerencia: nada se añade solo, la estrella de
+  // cada fila es la que lo sigue. Mismo universo cargado y mismo juez de «lo tienes» que la marca de la fila.
+  const _ownSeen = new Set();
+  const ownedSuggest = (data.length ? data : []).filter(item => {
+    const k = normalizeSymbol(item.symbol || item.provider_id);
+    if (!k || watchedSet.has(k) || _ownSeen.has(k)) return false;
+    if (!_aurixMktOwnsItem(item)) return false;
+    _ownSeen.add(k); return true;
+  }).slice(0, 8);
+  const ownedHtml = ownedSuggest.length
+    ? `<div class="market-section-header mkt-owned-suggest-head">${t('mkt_owned_suggest')}</div>${filtered.length ? '' : _aurixMktTableHeaderHtml()}${ownedSuggest.map(renderMarketItem).join('')}`
+    : '';
+  if (!filtered.length && ownedHtml) {
+    return `<div class="empty-watchlist-helper mkt-owned-suggest-lead">${t('mkt_owned_suggest_lead')}</div>${ownedHtml}`;
+  }
   if (!filtered.length) {
     return `
       <div class="empty-watchlist">
@@ -66306,7 +66362,7 @@ function renderMyAssetsBlock(data) {
         return a.symbol.localeCompare(b.symbol);
       });
   const tableHeader = _aurixMktTableHeaderHtml();
-  return `<div class="market-section-header">${t('tab_watchlist')}</div>${tableHeader}${sorted.map(renderMarketItem).join('')}`;
+  return `<div class="market-section-header">${t('tab_watchlist')}</div>${tableHeader}${sorted.map(renderMarketItem).join('')}${ownedHtml}`;
 }
 
 function renderAllAssets(data) {
@@ -67645,6 +67701,18 @@ function _aurixMktOwnedAsset(item) {
     const list = (typeof activeAssets === 'function') ? activeAssets() : [];
     return list.find(a => _aurixSameAssetIdentity(a, sel, { lenientCcy: true })) || null;
   } catch (_) { return null; }
+}
+// v886 · ¿Tienes este activo? Para la marca «En tu patrimonio» de Mercado. El oro y la plata físicos se
+// guardan como XAU/XAG (con quilates y unidad) y la fila de Materias es XAUUSD: se reconocen por el METAL,
+// cualquier quilate. El resto, por el juez de identidad de siempre. Sólo lectura: no decide fusiones.
+function _aurixMktOwnsItem(item) {
+  try {
+    if (_aurixMktAddableType(item) === 'metal') {
+      const m = /^(XAU|XAG)(USD)?$/.exec(normalizeSymbol(item.ticker || item.symbol || ''));
+      if (m) return ((typeof activeAssets === 'function') ? activeAssets() : []).some(a => a && String(a.ticker || '').toUpperCase() === m[1]);
+    }
+    return !!_aurixMktOwnedAsset(item);
+  } catch (_) { return false; }
 }
 function _aurixMktToSelection(item) {
   const type = _aurixMktAddableType(item);
@@ -69320,6 +69388,10 @@ function renderMarketItem(item, idx) {
   const watched = !_wlForeign && isInWatchlist(normSym);
   const idMeta = [
     `<span class="mkt-id-ticker">${escHtml(item.symbol)}</span>`,
+    // v886 · lo que YA tienes se dice en la propia fila (Materias no marcaba tu oro). Mismo juez de
+    // identidad que el botón «Ver posición» de la ficha; justo tras el ticker para que el recorte
+    // móvil no lo esconda. Un token derivado no es el activo principal: no hereda la marca.
+    (!_idDerived && _aurixMktOwnsItem(item)) ? `<span class="mkt-id-owned">${escHtml(t('mkt_owned_chip'))}</span>` : '',
     _idDerived ? `<span class="mkt-id-deriv">${escHtml(t('search_token_label'))}</span>` : '',
     _idChain
       ? `<span>${escHtml(_idChain)}</span>`
@@ -80613,7 +80685,13 @@ function render(animate = false) {
       if (!buys.length) return '';
       const avg         = avgBuyPrice(asset);
       const totalBought = buys.reduce((s, tx) => s + tx.qty, 0);
-      const avgFmt      = avg != null ? formatCurrency(avg, assetCurr) : '—';
+      // v886 · en la moneda base (mismo tipo que valor y beneficio) y el original pequeño al lado:
+      // «3.650,10 US$» junto a un valor en € obligaba a convertir de cabeza. El oro, por onza.
+      const _avgCur     = String(assetCurr || 'USD').toUpperCase(), _avgUnit = isGold ? '/oz' : '';
+      const _avgBase    = (avg != null) ? toBase(avg, _avgCur) : NaN;
+      const avgFmt      = avg == null ? '—'
+        : (_avgCur === String(baseCurrency).toUpperCase() || !Number.isFinite(_avgBase)) ? formatCurrency(avg, assetCurr) + _avgUnit
+        : formatBase(_avgBase) + _avgUnit + ` <span class="orig-price">${formatCurrency(avg, assetCurr)}${_avgUnit}</span>`;
       // AURIX-MOBILE-CATEGORY-POLISH-1 (#7): explicit label instead of the
       // cryptic "∅" — a new user understands "Precio medio de compra".
       return `<div class="dar-tx-info"><span class="dar-metric-label">${t('darAvgLabel')}: </span>${avgFmt}</div>`;
@@ -81037,9 +81115,20 @@ function _aurixStripLegalSuffix(name) {
   return s || String(name || '').trim();
 }
 // Build the institutional commercial name from the STORED asset (no external lookup).
+// v886 · un nombre que es SÓLO el ticker («AAPL») no es un nombre: se usa el curado de Mercado
+// (`_MKT_DISPLAY_NAMES`, «Apple Inc.») si existe. Revisión 04-12: el detalle de Apple se titulaba «AAPL».
+function _aurixCuratedNameFor(ticker, name) {
+  try {
+    const tk = String(ticker || '').trim();
+    if (!tk || (name && String(name).trim().toUpperCase() !== tk.toUpperCase())) return null;
+    return (typeof _MKT_DISPLAY_NAMES !== 'undefined' && _MKT_DISPLAY_NAMES[normalizeSymbol(tk)]) || null;
+  } catch (_) { return null; }
+}
 function _aurixInstitutionalDisplayName(a) {
-  const name = String((a && a.name) || '').trim();
+  const name = String((a && a.name) || '').trim() || String(_aurixCuratedNameFor(a && a.ticker, '') || '');
   if (!name) return (a && a.ticker) || '';
+  const cur = _aurixCuratedNameFor(a && a.ticker, name);
+  if (cur) return (a && a.type === 'stock') ? _aurixStripLegalSuffix(cur) : cur;
   // Equities only: remove legal corporate suffixes. Everything else (fund/etf/index/crypto/
   // other) keeps its full descriptor so class/Acc/Dist/currency/UCITS are never lost.
   if (a && a.type === 'stock') return _aurixStripLegalSuffix(name);
@@ -81245,21 +81334,21 @@ const _AURIX_ETF_DB = [
   // ── Nasdaq 100 ──
   { ticker:'QQQ',    marketSymbol:'QQQ',    name:'Invesco QQQ Trust',                          manager:'Invesco',   exchange:'NASDAQ',   currency:'USD', isin:'US46090E1038', aliases:['nasdaq','nasdaq 100','nasdaq100','qqq'] },
   { ticker:'QQQM',   marketSymbol:'QQQM',   name:'Invesco NASDAQ 100 ETF',                     manager:'Invesco',   exchange:'NASDAQ',   currency:'USD', isin:'US46138G6492', aliases:['nasdaq','nasdaq 100','nasdaq100','qqqm'] },
-  { ticker:'EQQQ.L', marketSymbol:'EQQQ.L', name:'Invesco EQQQ NASDAQ-100 UCITS ETF',          manager:'Invesco',   exchange:'LSE',      currency:'USD', isin:'IE0032077012', aliases:['nasdaq','nasdaq 100','nasdaq100','eqqq'] },
+  { ticker:'EQQQ.L', marketSymbol:'EQQQ.L', name:'Invesco EQQQ NASDAQ-100 UCITS ETF',          manager:'Invesco',   exchange:'LSE',      currency:'GBP', isin:'IE0032077012', aliases:['nasdaq','nasdaq 100','nasdaq100','eqqq'] },
   { ticker:'CNDX.L', marketSymbol:'CNDX.L', name:'iShares NASDAQ 100 UCITS ETF (Acc)',         manager:'iShares',   exchange:'LSE',      currency:'USD', isin:'IE00B53SZB19', aliases:['nasdaq','nasdaq 100','nasdaq100','cndx'] },
   // ── MSCI World ──
-  { ticker:'IWDA.AS',marketSymbol:'IWDA.AS',name:'iShares Core MSCI World UCITS ETF (Acc)',    manager:'iShares',   exchange:'EURONEXT', currency:'USD', isin:'IE00B4L5Y983', aliases:['msci world','world','iwda'] },
-  { ticker:'SWDA.L', marketSymbol:'SWDA.L', name:'iShares Core MSCI World UCITS ETF (LSE)',    manager:'iShares',   exchange:'LSE',      currency:'USD', isin:'IE00B4L5Y983', aliases:['msci world','world','swda'] },
+  { ticker:'IWDA.AS',marketSymbol:'IWDA.AS',name:'iShares Core MSCI World UCITS ETF (Acc)',    manager:'iShares',   exchange:'EURONEXT', currency:'EUR', isin:'IE00B4L5Y983', aliases:['msci world','world','iwda'] },
+  { ticker:'SWDA.L', marketSymbol:'SWDA.L', name:'iShares Core MSCI World UCITS ETF (LSE)',    manager:'iShares',   exchange:'LSE',      currency:'GBP', isin:'IE00B4L5Y983', aliases:['msci world','world','swda'] },
   { ticker:'EUNL.DE',marketSymbol:'EUNL.DE',name:'iShares Core MSCI World UCITS ETF (Xetra)',  manager:'iShares',   exchange:'XETRA',    currency:'EUR', isin:'IE00B4L5Y983', aliases:['msci world','world','eunl'] },
   { ticker:'URTH',   marketSymbol:'URTH',   name:'iShares MSCI World ETF',                     manager:'iShares',   exchange:'NYSEARCA', currency:'USD', isin:'US46434V4234', aliases:['msci world','world','urth'] },
   // ── All World ──
   { ticker:'VWCE.DE',marketSymbol:'VWCE.DE',name:'Vanguard FTSE All-World UCITS ETF (Acc)',    manager:'Vanguard',  exchange:'XETRA',    currency:'EUR', isin:'IE00BK5BQT80', aliases:['all world','all-world','ftse all world','vwce'] },
-  { ticker:'VWRL.L', marketSymbol:'VWRL.L', name:'Vanguard FTSE All-World UCITS ETF (Dist)',   manager:'Vanguard',  exchange:'LSE',      currency:'USD', isin:'IE00B3RBWM25', aliases:['all world','all-world','ftse all world','vwrl'] },
+  { ticker:'VWRL.L', marketSymbol:'VWRL.L', name:'Vanguard FTSE All-World UCITS ETF (Dist)',   manager:'Vanguard',  exchange:'LSE',      currency:'GBP', isin:'IE00B3RBWM25', aliases:['all world','all-world','ftse all world','vwrl'] },
   { ticker:'ACWI',   marketSymbol:'ACWI',   name:'iShares MSCI ACWI ETF',                      manager:'iShares',   exchange:'NASDAQ',   currency:'USD', isin:'US4642882579', aliases:['all world','acwi','msci acwi'] },
   // ── Oro (§3: oro spot/físico ya existente aparte) ──
   { ticker:'GLD',     marketSymbol:'GLD',     name:'SPDR Gold Shares',                         manager:'SPDR',      exchange:'NYSEARCA', currency:'USD', isin:'US78463V1070', aliases:['gold','oro','gold etf','gld'] },
   { ticker:'IAU',     marketSymbol:'IAU',     name:'iShares Gold Trust',                       manager:'iShares',   exchange:'NYSEARCA', currency:'USD', isin:'US4642851053', aliases:['gold','oro','gold etf','iau'] },
-  { ticker:'SGLN.L',  marketSymbol:'SGLN.L',  name:'iShares Physical Gold ETC',                manager:'iShares',   exchange:'LSE',      currency:'USD', isin:'IE00B4ND3602', aliases:['gold','oro','gold etf','sgln'] },
+  { ticker:'SGLN.L',  marketSymbol:'SGLN.L',  name:'iShares Physical Gold ETC',                manager:'iShares',   exchange:'LSE',      currency:'GBP', isin:'IE00B4ND3602', aliases:['gold','oro','gold etf','sgln'] },
   { ticker:'PHAU.L',  marketSymbol:'PHAU.L',  name:'WisdomTree Physical Gold',                 manager:'WisdomTree',exchange:'LSE',      currency:'USD', isin:'JE00B1VS3770', aliases:['gold','oro','gold etf','phau'] },
   { ticker:'4GLD.DE', marketSymbol:'4GLD.DE', name:'Xetra-Gold ETC',                           manager:'Deka',      exchange:'XETRA',    currency:'EUR', isin:'DE000A0S9GB0', aliases:['gold','oro','gold etf','4gld','xetra gold'] },
 ];
@@ -84235,8 +84324,10 @@ reduceForm.addEventListener('submit', e => {
   // can later consume the transactions[] array without schema changes.
   const avgCostPerUnit = (asset.costBasis && asset.qty > 0) ? asset.costBasis / asset.qty : 0;
   const currentPrice   = Number(asset.price);
+  // v886 · el importe de lo vendido con la fórmula única: en el oro, `(precio por onza − coste por
+  // gramo) × gramos` fabricaba miles de beneficio. Fuera del oro es idéntico a (precio − medio) × qty.
   const realized       = (Number.isFinite(currentPrice) && currentPrice > 0)
-    ? (currentPrice - avgCostPerUnit) * amount
+    ? _aurixTxNativeAmount(asset, { qty: amount, price: currentPrice }) - avgCostPerUnit * amount
     : 0;
   if (!Array.isArray(asset.transactions)) asset.transactions = [];
   const _sellTs    = Date.now();
@@ -88860,10 +88951,13 @@ function _aurixRenderMenuIdentity() {
 
   if (exit) {
     // v876 · P1-04 — «Cerrar sesión» pide confirmación (antes salía a un toque).
-    exit.addEventListener('click', () => {
+    // v886 · con la confirmación ESTÁNDAR (título + «Cancelar» / «Cerrar sesión»), no con la hoja de
+    // opciones de Workspace: aquélla parecía otro menú y se leía como un doble clic sin sentido (04-12).
+    exit.addEventListener('click', async () => {
       closeMenu();
-      if (typeof _wsChoiceModal !== 'function') { signOut(); return; }
-      _wsChoiceModal({ title: t('menuLogoutConfirm'), options: [{ label: t('menuLogout'), danger: true, run: () => signOut() }] });
+      if (typeof _aurixConfirm !== 'function') { signOut(); return; }
+      const ok = await _aurixConfirm({ title: t('menuLogout'), message: t('menuLogoutConfirm'), confirmLabel: t('menuLogout'), cancelLabel: t('wsmodal_cancel'), danger: true });
+      if (ok) signOut();
     });
   }
 })();
@@ -94298,7 +94392,9 @@ try {
         // la de nadie. Es una preferencia de PRESENTACIÓN; los datos se guardan en su moneda nativa.
         try {
           let savedBase = null; try { savedBase = localStorage.getItem(BASE_KEY); } catch (_) {}
-          if (lang === 'es' && baseCurrency === 'USD' && savedBase == null) _applyCurrencyChange('EUR');
+          // v886 · también en inglés (revisión 04-12): Aurix cobra en euros, y una cuenta nueva con el
+          // navegador en inglés arrancaba en USD. Se puede cambiar en Preferencias como siempre.
+          if (baseCurrency === 'USD' && savedBase == null) _applyCurrencyChange('EUR');
         } catch (_) {}
         _openOnboardingOverlay();
       }
