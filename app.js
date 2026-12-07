@@ -661,7 +661,7 @@ try { if (typeof window !== 'undefined') _aurixInstallDiagnosticsShare(window); 
 // APPJS_V y que el `app.js?v=` que index solicita. Si se queda atrás, `executedVersion`
 // nunca iguala a `expected`, la coherencia es imposible y el aviso "nueva versión
 // disponible" se queda fijo para siempre por muchas recargas que haga el usuario.
-try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '848'; } catch (_) {}
+try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '847'; } catch (_) {}
 
 // ── OWNER ÚNICO DEL AVISO "NUEVA VERSIÓN DISPONIBLE" ────────────────────────────
 // Esta app NO tiene Service Worker: todas las referencias a `navigator.serviceWorker` sólo
@@ -80212,9 +80212,7 @@ function _initIntelligenceCommandCenter() {
       if (typeof supabaseClient !== 'undefined' && supabaseClient && supabaseClient.auth
           && typeof supabaseClient.auth.onAuthStateChange === 'function') {
         supabaseClient.auth.onAuthStateChange((ev) => {
-          // v888 · USER_UPDATED NO es un cambio de cuenta: lo emite guardar el nombre en Ajustes (misma persona),
-          // y borraba la conversación en curso. Un cambio real de cuenta ya lo detecta `_aurixChatOwnerGuard()`.
-          if (ev === 'SIGNED_OUT' || ev === 'SIGNED_IN') _aurixChatReset(ev);
+          if (ev === 'SIGNED_OUT' || ev === 'SIGNED_IN' || ev === 'USER_UPDATED') _aurixChatReset(ev);
         });
       }
     } catch (_) {}
@@ -86667,7 +86665,6 @@ function _aurixPreloadBootIcons() {
     // P0-RELIABILITY-GATE — set identity + purge any foreign cache as EARLY as auth resolves, so
     // even a load() before initPortfolioData can't surface another user's portfolio.
     try { _aurixActiveUserId = currentUser && currentUser.id; _aurixEnforceCacheOwner(_aurixActiveUserId); } catch (_) {}
-    try { setTimeout(_aurixAdoptLocalDisplayName, 4000); } catch (_) {}   // v888 · nombre local → cuenta (una vez)
     // MONETIZATION V1 · M.02 B3 — resolver los entitlements en cuanto hay identidad.
     // Fire-and-forget A PROPÓSITO: el boot no debe esperar por comercio, y hasta que
     // termine, hasFeature() es false (fail-closed). Al resolverse, si la sección
@@ -92337,43 +92334,6 @@ function _settingsSaveProfile(patch) {
 // ('aurix_display_name', the same key _aurixMenuDisplayName reads), then repaints
 // the menu identity so the new name shows everywhere immediately. Inline in the
 // row: no Save button — Enter saves, blur-if-changed saves. No auth/backend write.
-// v888 · …y también en la CUENTA (user_metadata.display_name), para que el nombre viaje a todos sus
-// dispositivos y el fundador lo vea en la vista de registros (antes vivía sólo en este navegador y en
-// Supabase salía vacío). Sin bloquear: si la red falla, el nombre local ya está y se reintenta al volver.
-// Vaciarlo lo quita también de la cuenta. Sólo la cuenta propia; nunca otro dato.
-function _aurixSyncDisplayNameToAccount(v) {
-  try {
-    if (typeof supabaseClient === 'undefined' || !supabaseClient || !supabaseClient.auth || typeof supabaseClient.auth.updateUser !== 'function') return;
-    if (typeof currentUser === 'undefined' || !currentUser) return;
-    const val = v ? String(v).trim().slice(0, 40) : null;
-    const cur = (currentUser.user_metadata && currentUser.user_metadata.display_name) || null;
-    if ((cur || null) === (val || null)) return;
-    const me = currentUser.id;
-    if (typeof _aurixActiveUserId !== 'undefined' && _aurixActiveUserId && me !== _aurixActiveUserId) return;
-    // Al instante en esta sesión (el menú y Ajustes leen primero la cuenta): sin esto, vaciar el nombre
-    // seguiría mostrando el antiguo hasta que respondiera el servidor.
-    try { currentUser.user_metadata = Object.assign({}, currentUser.user_metadata || {}, { display_name: val }); } catch (_) {}
-    // La sesión (el token) se comparte entre pestañas: si en otra se entró con OTRA cuenta, escribir aquí
-    // pondría el nombre de esta persona en la cuenta de la otra. Se comprueba justo antes (revisión).
-    Promise.resolve(typeof supabaseClient.auth.getSession === 'function' ? supabaseClient.auth.getSession() : null).then(res => {
-      const sess = res && res.data && res.data.session;
-      if (!sess || !sess.user || sess.user.id !== me) return null;
-      return supabaseClient.auth.updateUser({ data: { display_name: val } });
-    }).then(r => {
-      try { if (r && r.data && r.data.user && r.data.user.id === me && currentUser && currentUser.id === me) currentUser = r.data.user; } catch (_) {}
-    }).catch(() => {});
-  } catch (_) {}
-}
-// Una sola vez por sesión: quien escribió su nombre ANTES de v888 lo tiene sólo en este navegador
-// (clave de usuario, se purga al cambiar de cuenta): si la cuenta aún no tiene nombre, se sube.
-function _aurixAdoptLocalDisplayName() {
-  try {
-    const md = (currentUser && currentUser.user_metadata) || {};
-    if (md.display_name || md.full_name || md.name) return;
-    const loc = localStorage.getItem('aurix_display_name');
-    if (loc && loc.trim()) _aurixSyncDisplayNameToAccount(loc);
-  } catch (_) {}
-}
 function _settingsSaveDisplayName(opts) {
   const input = document.getElementById('settingsNameInput');
   if (!input) return;
@@ -92382,7 +92342,6 @@ function _settingsSaveDisplayName(opts) {
     if (v) localStorage.setItem('aurix_display_name', v);
     else   localStorage.removeItem('aurix_display_name');
   } catch (_) {}
-  _aurixSyncDisplayNameToAccount(v);
   // Reflect the resolved value (empty input falls back to email-before-@).
   input.value = (typeof _aurixMenuDisplayName === 'function') ? _aurixMenuDisplayName() : v;
   input.dataset.baseline = input.value;
