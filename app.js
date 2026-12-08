@@ -661,7 +661,7 @@ try { if (typeof window !== 'undefined') _aurixInstallDiagnosticsShare(window); 
 // APPJS_V y que el `app.js?v=` que index solicita. Si se queda atrás, `executedVersion`
 // nunca iguala a `expected`, la coherencia es imposible y el aviso "nueva versión
 // disponible" se queda fijo para siempre por muchas recargas que haga el usuario.
-try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '857'; } catch (_) {}
+try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '856'; } catch (_) {}
 
 // ── OWNER ÚNICO DEL AVISO "NUEVA VERSIÓN DISPONIBLE" ────────────────────────────
 // Esta app NO tiene Service Worker: todas las referencias a `navigator.serviceWorker` sólo
@@ -7775,20 +7775,6 @@ const T = {
     wsre_tl_date:       'Fecha',
     wsre_tl_empty:      'Sin eventos todavía',
     wsre_empty:         'Añade tu primer inmueble y verás aquí su rentabilidad.',
-    wsre_link_title:    'En tu Panel',
-    wsre_link_sub:      'Inmuebles de tu Panel que aún no están aquí. Al conectarlos, el valor y el alquiler son los mismos en los dos sitios.',
-    wsre_link_new:      'Añadir como nuevo',
-    wsre_link_same:     'Es «{n}»',
-    wsre_link_how:      'Cómo conectarlo',
-    wsre_link_btn:      'Conectar',
-    wsre_link_ccy:      'En otra moneda: cambia la moneda del documento para conectarlo.',
-    wsre_link_done:     'Conectado con tu Panel',
-    wsre_in_panel:      'En tu Panel',
-    wsre_to_panel:      'Añadir al Panel',
-    wsre_panel_done:    'Añadido a tu Panel',
-    wsre_unlinked:      'Quitado de aquí. En tu Panel sigue igual.',
-    wsre_edit_linked:   'Está en tu Panel: el valor y el alquiler se cambian también allí.',
-    wsre_panel_wait:    'Tu cuenta aún se está cargando. Inténtalo en unos segundos.',
     // M.03 A — la plantilla gratuita SÍ guarda trabajo, y sus claves no viajan en el
     // sync. Se declara donde se trabaja, en vez de prometer una permanencia que la
     // arquitectura todavía no da (Workspace Sync sigue pendiente).
@@ -11295,20 +11281,6 @@ const T = {
     wsre_tl_date:       'Date',
     wsre_tl_empty:      'No events yet',
     wsre_empty:         'Add your first property to see its return here.',
-    wsre_link_title:    'In your Dashboard',
-    wsre_link_sub:      'Properties in your Dashboard that are not here yet. Once connected, value and rent are the same in both places.',
-    wsre_link_new:      'Add as new',
-    wsre_link_same:     'It is “{n}”',
-    wsre_link_how:      'How to connect it',
-    wsre_link_btn:      'Connect',
-    wsre_link_ccy:      'In another currency: change the document currency to connect it.',
-    wsre_link_done:     'Connected to your Dashboard',
-    wsre_in_panel:      'In your Dashboard',
-    wsre_to_panel:      'Add to Dashboard',
-    wsre_panel_done:    'Added to your Dashboard',
-    wsre_unlinked:      'Removed from here. It stays the same in your Dashboard.',
-    wsre_edit_linked:   'It is in your Dashboard: value and rent also change there.',
-    wsre_panel_wait:    'Your account is still loading. Try again in a few seconds.',
     wsre_local_note:    'Your inventory is stored on this device.',
     // WS.5C — delete confirm modal
     wsmodal_del_title: 'Delete item',
@@ -24185,7 +24157,6 @@ function _wsToolIsSample() {
 let _wsJrnDraft    = null;   // WS.8 — in-progress add/edit trade form
 let _wsJrnEditId   = null;   // WS.8 — trade id being edited (null = adding new)
 let _wsReDraft     = null;   // WS.12 — in-progress add/edit property form
-let _wsReEditSnap  = null;   // v897 — lo que el usuario vio al abrir la edición de un inmueble vinculado
 let _wsReEditId    = null;   // WS.12 — property id being edited (null = adding new)
 let _wsReDetailId  = null;   // WS.12 — property detail open (null = portfolio main)
 let _wsRecvDraft   = null;   // WS.13 — in-progress add/edit receivable form
@@ -33194,141 +33165,6 @@ function _wsRePhoto(input) {
 }
 function _wsReRerender() { const c = document.getElementById('aurixWorkspace'); if (c) { c.innerHTML = _renderRealEstateTool(); _wshReveal(c); } }
 function _wsReProps() { if (!_wsToolInputs || !Array.isArray(_wsToolInputs.properties)) _wsToolInputs = _wsReDefaults(); return _wsToolInputs.properties; }
-// v897 · INMUEBLES CONECTADOS. La tarjeta «Inmuebles» del Panel y esta herramienta
-// contaban dos historias: el mismo piso podía valer una cosa en cada sitio. Ahora
-// la FUENTE ÚNICA del valor, el alquiler y el nombre es el activo `real_estate` de
-// `assets[]`; el inmueble de la herramienta guarda sólo `assetId` y sus extras
-// (hipoteca, gastos, compra, foto, notas). Reglas, todas explícitas:
-// · nada se empareja por nombre: el usuario trae, vincula o añade cada inmueble;
-// · sólo se conecta en la MISMA moneda (el Panel admite € y US$): sin conversión;
-// · se escribe por el owner del Panel (`save` + `onPortfolioChange`), sin flujos de
-//   capital ni ledger, y `costBasis = valor` como hace el alta del Panel;
-// · sin valor declarado no nace ningún activo y un valor vacío no pisa el del Panel;
-// · quitarlo de aquí sólo lo DESVINCULA: en el Panel sigue intacto.
-const _WSRE_PANEL_CCY = ['EUR', 'USD'];
-function _wsRePanelAssets() {
-  return (typeof activeAssets === 'function' ? activeAssets() : []).filter(a => a && a.type === 'real_estate');
-}
-function _wsReAssetCcy(a) { return String((a && a.assetCurrency) || 'USD').toUpperCase(); }
-function _wsReAssetValue(a) { const v = Number(a && a.qty) * (Number(a && a.price) || 1); return Number.isFinite(v) && v > 0 ? v : 0; }
-function _wsReLinked(p) {
-  if (!p || !p.assetId) return null;
-  const a = _wsRePanelAssets().find(x => String(x.id) === String(p.assetId));
-  return (a && _wsReAssetCcy(a) === _wsDocCcy()) ? a : null;
-}
-// Antes de que la cuenta termine de cargar, `assets` puede estar vacío o atrasado:
-// no se escribe en el Panel (el reconcile lo pisaría y el vínculo quedaría colgando).
-function _wsRePanelWritable() {
-  if (typeof _aurixPersistenceReady === 'function' && !_aurixPersistenceReady()) {
-    try { _aurixShowToast(t('wsre_panel_wait'), { variant: 'info' }); } catch (_) {}
-    return false;
-  }
-  return true;
-}
-// El vínculo se guarda en el MISMO acto que la escritura en el Panel: si el documento
-// abierto ya estaba guardado, se guarda; si no, ya vive en el borrador local.
-function _wsRePersistLink() {
-  if (typeof _wsToolEditId !== 'undefined' && _wsToolEditId) { try { _wsToolCommit(null, false); } catch (_) {} }
-}
-function _wsRePanelCommit() {
-  try { save(); } catch (_) {}
-  try { if (typeof render === 'function') render(false); } catch (_) {}
-  try { if (typeof onPortfolioChange === 'function') onPortfolioChange(false); } catch (_) {}
-}
-// Panel → herramienta: al pintar, lo vinculado toma valor, alquiler y nombre del Panel.
-function _wsRePullFromPanel() {
-  const list = _wsReProps(); let changed = false;
-  list.forEach(p => {
-    const a = _wsReLinked(p); if (!a) return;
-    const v = _wsReAssetValue(a), r = Number(a.rent) || 0, n = String(a.name || '').trim();
-    if (v > 0 && Number(p.value) !== v) { p.value = v; changed = true; }
-    if (Number(p.rent) !== r) { p.rent = r; changed = true; }
-    if (n && p.name !== n) { p.name = n; changed = true; }
-  });
-  if (changed) _wsToolStateSet('realestate', _wsToolInputs);
-}
-// Herramienta → Panel: sólo lo vinculado, sólo con valor y sólo lo que el usuario
-// CAMBIÓ respecto a lo que vio al abrir la edición (`snap`). Si nada cambió, no se
-// escribe ni se guarda: un valor llegado del Panel mientras editaba no se pisa.
-function _wsRePushToPanel(prop, snap) {
-  const a = _wsReLinked(prop); if (!a) return false;
-  const v = Number(prop.value), r = Number(prop.rent) || 0, n = String(prop.name || '').trim();
-  const s0 = snap || {};
-  const chName = !!n && n !== s0.name && n !== a.name;
-  const chValue = v > 0 && v !== Number(s0.value) && v !== _wsReAssetValue(a);
-  const chRent = r !== (Number(s0.rent) || 0) && r !== (Number(a.rent) || 0);
-  if (!chName && !chValue && !chRent) return false;
-  if (!_wsRePanelWritable()) return false;
-  if (chName) { a.name = n; a.ticker = n.replace(/[^a-zA-Z]/g, '').slice(0, 4).toUpperCase() || 'INMU'; }
-  if (chValue) { a.qty = v; a.costBasis = v; }
-  if (chRent) a.rent = r;
-  _wsRePanelCommit();
-  return true;
-}
-// Alta en el Panel desde un inmueble que sólo vivía aquí. Misma forma que el alta del Panel.
-function _wsReCreateInPanel(prop) {
-  const c = _wsDocCcy(); const v = Number(prop && prop.value);
-  if (!prop || _wsReLinked(prop) || !c || _WSRE_PANEL_CCY.indexOf(c) < 0 || !(v > 0)) return null;
-  if (typeof assets === 'undefined' || !Array.isArray(assets)) return null;
-  if (!_wsRePanelWritable()) return null;
-  const id = Date.now().toString(36) + Math.random().toString(36).slice(2);
-  assets.push({
-    id, name: prop.name,
-    ticker: String(prop.name || '').replace(/[^a-zA-Z]/g, '').slice(0, 4).toUpperCase() || 'INMU',
-    type: 'real_estate', qty: v, price: 1, coinId: null, marketSymbol: null,
-    assetCurrency: c, change24h: null, prevPrice: null,
-    rent: Number(prop.rent) || 0, costBasis: v,
-  });
-  prop.assetId = id;
-  _wsRePanelCommit();
-  return id;
-}
-// Inmuebles del Panel que aún no están aquí.
-function _wsRePanelUnlinked() {
-  const linked = new Set(_wsReProps().filter(p => _wsReLinked(p)).map(p => String(p.assetId)));
-  return _wsRePanelAssets().filter(a => !linked.has(String(a.id)));
-}
-// Traer (asset → inmueble nuevo) o vincular con uno existente (el Panel manda).
-function _wsReLinkAsset(assetId, propId) {
-  const a = _wsRePanelAssets().find(x => String(x.id) === String(assetId));
-  if (!a || _wsReAssetCcy(a) !== _wsDocCcy()) return false;
-  if (!_wsRePanelWritable()) return false;
-  const list = _wsReProps();
-  if (list.some(p => _wsReLinked(p) && String(p.assetId) === String(a.id))) return false;
-  let p = propId ? list.find(x => x && x.id === propId && !_wsReLinked(x)) : null;
-  if (!p) {
-    p = Object.assign(_wsReNewDraft(), { id: 'pr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), buy: 0, expenses: 0, mortgage: 0, payment: 0 });
-    list.push(p);
-  }
-  p.assetId = String(a.id);
-  p.name = String(a.name || '').trim() || p.name || t('wsre_n');
-  p.value = _wsReAssetValue(a); p.rent = Number(a.rent) || 0;
-  _wsToolInputs.properties = list; _wsToolDirty = true; _wsToolStateSet('realestate', _wsToolInputs);
-  return true;
-}
-function _wsRePanelStripHtml() {
-  const esc = _intccEsc;
-  const c = _wsDocCcy();
-  const pending = _wsRePanelUnlinked();
-  if (!pending.length) return '';
-  const free = _wsReProps().filter(p => p && !_wsReLinked(p));
-  const rows = pending.map(a => {
-    const same = _wsReAssetCcy(a) === c;
-    const opts = [`<option value="">${esc(t('wsre_link_new'))}</option>`]
-      .concat(free.map(p => `<option value="${esc(p.id)}">${esc(t('wsre_link_same').replace('{n}', p.name || ''))}</option>`)).join('');
-    return `<li class="wsre-link-row" data-wsre-link-row="${esc(String(a.id))}">
-        <span class="wsre-link-id"><b>${esc(a.name || '')}</b><i>${esc(_wsMoneyIn(_wsReAssetValue(a), _wsReAssetCcy(a)))}</i></span>
-        ${same
-          ? `<span class="wsre-link-acts">${free.length ? `<select class="ws4-num wsjrn-select" data-wsre-link-to aria-label="${esc(t('wsre_link_how'))}">${opts}</select>` : ''}<button type="button" class="wsh-cta is-primary" data-wsre-act="link" data-wsre-id="${esc(String(a.id))}">${esc(t('wsre_link_btn'))}</button></span>`
-          : `<span class="wsre-link-note">${esc(t('wsre_link_ccy'))}</span>`}
-      </li>`;
-  }).join('');
-  return `<section class="wsh-card wsre-link-card">
-      <header class="wsh-head"><h3 class="wsh-title">${esc(t('wsre_link_title'))}</h3></header>
-      <p class="wsre-link-sub">${esc(t('wsre_link_sub'))}</p>
-      <ul class="wsre-link-list">${rows}</ul>
-    </section>`;
-}
 function _wsReAdd() {
   const d = _wsReDraft || _wsReNewDraft();
   const name = (d.name || '').trim();
@@ -33342,61 +33178,36 @@ function _wsReAdd() {
     timeline: Array.isArray(d.timeline) ? d.timeline : [],
   });
   const list = _wsReProps();
-  let prevLinked = null;
-  if (_wsReEditId) { const i = list.findIndex(x => x && x.id === _wsReEditId); if (i >= 0) { prop.timeline = list[i].timeline || []; if (list[i].assetId) prop.assetId = list[i].assetId; prevLinked = _wsReLinked(list[i]); } if (i >= 0) list[i] = prop; else list.push(prop); }
+  if (_wsReEditId) { const i = list.findIndex(x => x && x.id === _wsReEditId); if (i >= 0) prop.timeline = list[i].timeline || []; if (i >= 0) list[i] = prop; else list.push(prop); }
   else list.push(prop);
-  // v897 · lo vinculado se escribe en el Panel; un valor vacío no pisa el suyo.
-  if (prevLinked) {
-    if (!(Number(prop.value) > 0)) prop.value = _wsReAssetValue(prevLinked);
-    _wsRePushToPanel(prop, _wsReEditSnap);
-    // Lo que el usuario no cambió lo sigue dictando el Panel.
-    prop.value = _wsReAssetValue(prevLinked); prop.rent = Number(prevLinked.rent) || 0; prop.name = String(prevLinked.name || '').trim() || prop.name;
-  }
-  _wsReEditSnap = null;
   _wsToolInputs.properties = list; _wsToolDirty = true; _wsToolStateSet('realestate', _wsToolInputs);
-  if (prevLinked) _wsRePersistLink();
   const wasEdit = !!_wsReEditId;
   _wsReDraft = _wsReNewDraft(); _wsReEditId = null;
   _wsReRerender();
   if (wasEdit) _wsFocusInView('.wsre-card[data-wsre-id="' + prop.id + '"]', null);
 }
 function _wsReAct(act, id) {
-  if (act === 'link') {
-    const row = document.querySelector('[data-wsre-link-row="' + (window.CSS && CSS.escape ? CSS.escape(String(id)) : String(id)) + '"]');
-    const sel = row && row.querySelector('[data-wsre-link-to]');
-    if (_wsReLinkAsset(id, sel ? sel.value : '')) { _wsRePersistLink(); _wsReRerender(); try { _aurixShowToast(t('wsre_link_done'), { variant: 'success' }); } catch (_) {} }
-    return;
-  }
   const list = _wsReProps();
   const p = list.find(x => x && x.id === id); if (!p) return;
   if (act === 'detail') { _wsReDetailId = id; _wsReRerender(); return; }
   if (act === 'edit') {
     _wsReEditId = id; _wsReDetailId = null;
-    const cn = v => (Number(v) ? _wsCanonicalNumStr(v) : '');
-    _wsReDraft = Object.assign(_wsReNewDraft(), p, { buy: cn(p.buy), value: cn(p.value), rent: cn(p.rent), expenses: cn(p.expenses), mortgage: cn(p.mortgage), payment: cn(p.payment) });
-    _wsReEditSnap = { name: String(p.name || '').trim(), value: Number(p.value) || 0, rent: Number(p.rent) || 0 };
+    _wsReDraft = Object.assign(_wsReNewDraft(), p, { buy: String(p.buy || ''), value: String(p.value || ''), rent: String(p.rent || ''), expenses: String(p.expenses || ''), mortgage: String(p.mortgage || ''), payment: String(p.payment || '') });
     _wsReRerender();
     _wsFocusInView('.wsre-form-card', '[data-wsre-input="name"]');
     return;
   }
-  if (act === 'panel') {
-    if (_wsReCreateInPanel(p)) { _wsToolDirty = true; _wsToolStateSet('realestate', _wsToolInputs); _wsRePersistLink(); _wsReRerender(); try { _aurixShowToast(t('wsre_panel_done'), { variant: 'success' }); } catch (_) {} }
-    return;
-  }
-  if (act === 'dup') { list.push(Object.assign({}, p, { assetId: null, id: 'pr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), timeline: (p.timeline || []).slice() })); _wsToolDirty = true; _wsToolStateSet('realestate', _wsToolInputs); _wsReRerender(); return; }
+  if (act === 'dup') { list.push(Object.assign({}, p, { id: 'pr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), timeline: (p.timeline || []).slice() })); _wsToolDirty = true; _wsToolStateSet('realestate', _wsToolInputs); _wsReRerender(); return; }
   if (act === 'del') {
     _wsConfirm(() => {
-      // v897 · si estaba vinculado sólo se desvincula: en el Panel sigue intacto.
-      const wasLinked = !!_wsReLinked(p);
       const i = list.findIndex(x => x && x.id === id); if (i >= 0) list.splice(i, 1);
-      if (wasLinked) { try { _aurixShowToast(t('wsre_unlinked'), { variant: 'info' }); } catch (_) {} }
       if (_wsReDetailId === id) _wsReDetailId = null;
       if (_wsReEditId === id) { _wsReEditId = null; _wsReDraft = _wsReNewDraft(); }
       _wsToolDirty = true; _wsToolStateSet('realestate', _wsToolInputs); _wsReRerender();
     });
   }
 }
-function _wsReCancel() { const id = _wsReEditId; _wsReEditId = null; _wsReEditSnap = null; _wsReDraft = _wsReNewDraft(); _wsReRerender(); if (id) _wsFocusInView('.wsre-card[data-wsre-id="' + id + '"]', null); }
+function _wsReCancel() { const id = _wsReEditId; _wsReEditId = null; _wsReDraft = _wsReNewDraft(); _wsReRerender(); if (id) _wsFocusInView('.wsre-card[data-wsre-id="' + id + '"]', null); }
 function _wsReBack() { _wsReDetailId = null; _wsReRerender(); }
 function _wsReTimelineAdd() {
   if (_wsReDetailId == null) return;
@@ -33507,7 +33318,6 @@ function _wsRePropCard(p) {
           <span class="wsre-prow"><i>${esc(t('wsre_kpi_yield'))}</i><b>${esc(_wsJrnPct(p.netYield))}</b></span>
           <span class="wsre-prow"><i>${esc(t('wsre_kpi_mortgage'))}</i><b>${esc(_wsMoney(p.mortgage))}</b></span>
         </div>
-        ${_wsReCardLinkHtml(p)}
         <div class="wsre-card-acts">
           <button type="button" class="wsre-mini" data-wsre-act="edit" data-wsre-id="${esc(p.id)}" title="${esc(t('wsjrn_edit'))}" aria-label="${esc(t('wsjrn_edit'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L18 10l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></button>
           <button type="button" class="wsre-mini" data-wsre-act="dup" data-wsre-id="${esc(p.id)}" title="${esc(t('wsg_act_dup'))}" aria-label="${esc(t('wsg_act_dup'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></button>
@@ -33515,17 +33325,6 @@ function _wsRePropCard(p) {
         </div>
       </div>
     </div>`;
-}
-function _wsReCardLinkHtml(p) {
-  const esc = _intccEsc;
-  const src = _wsReProps().find(x => x && x.id === p.id) || p;
-  if (_wsReLinked(src)) return `<span class="wsre-linked-chip">${esc(t('wsre_in_panel'))}</span>`;
-  const c = _wsDocCcy();
-  // Con inmuebles del Panel sin conectar en esta moneda, lo primero es CONECTAR:
-  // ofrecer también «Añadir» invita a duplicar el mismo piso.
-  if (Number(src.value) > 0 && c && _WSRE_PANEL_CCY.indexOf(c) >= 0 && !_wsRePanelUnlinked().some(a => _wsReAssetCcy(a) === c))
-    return `<button type="button" class="wsre-topanel" data-wsre-act="panel" data-wsre-id="${esc(p.id)}">${esc(t('wsre_to_panel'))}</button>`;
-  return '';
 }
 function _wsReFormHtml() {
   const esc = _intccEsc;
@@ -33552,7 +33351,6 @@ function _wsReFormHtml() {
       <div class="wsre-form-section">
         <span class="wsre-form-sec-t">${esc(t('wsre_sec_purchase'))}</span>
         <div class="wsre-form-grid">${num('buy', t('wsre_f_buy'), '€')}${num('value', t('wsre_f_value'), '€')}${txt('buyDate', t('wsre_f_date'))}</div>
-        ${editing && _wsReLinked(_wsReProps().find(x => x && x.id === _wsReEditId)) ? `<p class="wsre-link-sub">${esc(t('wsre_edit_linked'))}</p>` : ''}
       </div>
       <div class="wsre-form-section">
         <span class="wsre-form-sec-t">${esc(t('wsre_sec_income'))}</span>
@@ -33623,7 +33421,6 @@ function _wsReDetailHtml(p) {
 }
 function _renderRealEstateTool() {
   const esc = _intccEsc;
-  _wsRePullFromPanel();
   const props = _wsReProps();
   if (!_wsReDraft) _wsReDraft = _wsReNewDraft();
   // Detail sub-view.
@@ -33648,7 +33445,6 @@ function _renderRealEstateTool() {
       ${/* Sin inmuebles, el resumen serían seis ceros y una rejilla de capas
             vacía. No se pinta: lo primero es la acción de añadir el primero. */''}
       ${r.count ? `<section class="wsh-card wsre-summary-card">${_wsReSummaryHtml(r)}</section>` : ''}
-      ${_wsRePanelStripHtml()}
       <section class="wsh-card">
         <header class="wsh-head wsh-head-act"><h3 class="wsh-title">${esc(t('wsre_grid_title'))}</h3>${_wsNewBtnHtml(t('wsre_add'), '.wsre-form-card', '[data-wsre-input="name"]')}</header>
         ${gridOrEmpty}
