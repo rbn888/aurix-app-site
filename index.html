@@ -102,8 +102,8 @@
     //     app.js) is detectable: if tickCount freezes, the event loop is blocked.
     //   • a second visible stamp line confirms the timer was actually registered.
     (function() {
-      var BUILD = 'v906-medicion24h';
-      var APPJS_V = '866';
+      var BUILD = 'v907-idioma';
+      var APPJS_V = '867';
       var HTML_TS = '2026-07-09T00:00:00Z';
       var T0 = (new Date()).getTime();
       window.AURIX_BUILD = BUILD;
@@ -480,7 +480,7 @@
        reshaping (FOUT) when the real font swaps in. -->
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;900&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=866">
+  <link rel="stylesheet" href="styles.css?v=867">
 </head>
 <body style="background:#040507">
 
@@ -690,7 +690,7 @@
             </div>
           </section>
             <button type="button" class="micro-composition-donut" id="microCompositionDonut"
-                    aria-label="Ver composición de cartera" title="Ver composición de cartera">
+                    aria-label="Ver composición de cartera" title="Ver composición de cartera" data-i18n-aria="compositionOpen" data-i18n-title="compositionOpen">
               <svg class="mcd-ring" viewBox="0 0 50 50" width="50" height="50" aria-hidden="true">
                 <circle class="mcd-track" cx="25" cy="25" r="19" pathLength="100"></circle>
                 <g class="mcd-segs"></g>
@@ -1707,11 +1707,11 @@
             <strong id="txOpValue">—</strong>
           </div>
           <div class="reduce-preview-row">
-            <span id="txAfterQtyLabel">Cantidad resultante</span>
+            <span id="txAfterQtyLabel" data-i18n="txQtyAfter">Cantidad resultante</span>
             <strong id="txAfterQty">—</strong>
           </div>
           <div class="reduce-preview-row" id="txAfterValRow">
-            <span id="txAfterValLabel">Valor de la posición</span>
+            <span id="txAfterValLabel" data-i18n="txValueAfter">Valor de la posición</span>
             <strong id="txAfterVal">—</strong>
           </div>
         </div>
@@ -1818,7 +1818,7 @@
   <script defer src="services/portfolio-net-worth.js?v=4"></script>
   <script defer src="services/portfolio-reconstruction-adapter.js?v=1"></script>
   <script>try{if(window.__AURIX_BOOT){window.__AURIX_BOOT.appJsRequested=true;window.__AURIX_BOOT.mark('app_js_requested');}}catch(_){}</script>
-  <script src="app.js?v=866"
+  <script src="app.js?v=867"
     onload="try{if(window.__AURIX_BOOT){window.__AURIX_BOOT.appJsLoaded=true;window.__AURIX_BOOT.mark('app_js_loaded');}}catch(_){}"
     onerror="try{if(window.__AURIX_BOOT){window.__AURIX_BOOT.appJsLoadError=true;window.__AURIX_BOOT.mark('app_js_load_error');window.__AURIX_BOOT.errors.push('app.js failed to load (network/404/parse)');}}catch(_){}"></script>
   <!-- AURIX-WEALTH-ENGINE-1: pure derived-financials façade (window.wealthEngine).
@@ -1856,7 +1856,7 @@
      coupling. Keeps Add Asset modal as a separate surface. -->
 <div id="globalSearchOverlay" class="gs-overlay" hidden>
   <div class="gs-shell" role="dialog" aria-modal="true" aria-labelledby="globalSearchHeroTitle">
-    <button class="gs-close" id="globalSearchClose" type="button" aria-label="Cerrar">✕</button>
+    <button class="gs-close" id="globalSearchClose" type="button" aria-label="Cerrar" data-i18n-aria="ariaCloseModal">✕</button>
     <section class="gs-hero">
       <h2 class="gs-hero-title" id="globalSearchHeroTitle" data-i18n="globalSearchHeroTitle">Buscar activos</h2>
       <p class="gs-hero-sub" data-i18n="globalSearchHeroSub">Encuentra acciones, cripto, ETFs, fondos, índices y materias primas</p>
@@ -2604,7 +2604,7 @@
       <div class="modal-title-block">
         <h3 id="compositionTitle" data-i18n="compositionTitle">Composición de cartera</h3>
       </div>
-      <button class="modal-close" id="compositionClose" aria-label="Cerrar">✕</button>
+      <button class="modal-close" id="compositionClose" aria-label="Cerrar" data-i18n-aria="ariaCloseModal">✕</button>
     </div>
     <div class="modal-body aurix-composition-body">
       <div class="aurix-composition-chart" id="compositionChart" aria-hidden="true"></div>

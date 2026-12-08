@@ -661,7 +661,7 @@ try { if (typeof window !== 'undefined') _aurixInstallDiagnosticsShare(window); 
 // APPJS_V y que el `app.js?v=` que index solicita. Si se queda atrás, `executedVersion`
 // nunca iguala a `expected`, la coherencia es imposible y el aviso "nueva versión
 // disponible" se queda fijo para siempre por muchas recargas que haga el usuario.
-try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '866'; } catch (_) {}
+try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '867'; } catch (_) {}
 
 // ── OWNER ÚNICO DEL AVISO "NUEVA VERSIÓN DISPONIBLE" ────────────────────────────
 // Esta app NO tiene Service Worker: todas las referencias a `navigator.serviceWorker` sólo
@@ -8890,6 +8890,7 @@ const T = {
     signalInsightsCta:           'Ver análisis',
     signalHealthCta:             'Ver análisis',
     compositionTitle:            'Composición de cartera',
+    compositionOpen:             'Ver composición de cartera',
     compositionClose:            'Cerrar',
     compositionCenterSub:        'Cartera',
     // AURIX-WORKSPACE-TEASER-POLISH-1: natural one-word-ish health states for
@@ -12327,6 +12328,7 @@ const T = {
     signalInsightsCta:           'View analysis',
     signalHealthCta:             'View analysis',
     compositionTitle:            'Portfolio composition',
+    compositionOpen:             'View portfolio composition',
     compositionClose:            'Close',
     compositionCenterSub:        'Portfolio',
     teaserHealthState:           l => `Health: ${l}`,
