@@ -661,7 +661,7 @@ try { if (typeof window !== 'undefined') _aurixInstallDiagnosticsShare(window); 
 // APPJS_V y que el `app.js?v=` que index solicita. Si se queda atrás, `executedVersion`
 // nunca iguala a `expected`, la coherencia es imposible y el aviso "nueva versión
 // disponible" se queda fijo para siempre por muchas recargas que haga el usuario.
-try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '862'; } catch (_) {}
+try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '861'; } catch (_) {}
 
 // ── OWNER ÚNICO DEL AVISO "NUEVA VERSIÓN DISPONIBLE" ────────────────────────────
 // Esta app NO tiene Service Worker: todas las referencias a `navigator.serviceWorker` sólo
@@ -5946,8 +5946,8 @@ const T = {
     intel_liq_cta_add:   'Añadir liquidez en Aurix',
     intel_liq_cta_later: 'Ahora no',
     intel_liq_done:      'Liquidez registrada. Inteligencia ya mide tu patrimonio con ella.',
-    intel_opt_deliberate:  'Sí, es mi estrategia',
-    intel_opt_not_deliberate: 'No, quiero revisarlo',
+    intel_opt_deliberate:  'Sí, es una decisión propia',
+    intel_opt_not_deliberate: 'No, no lo había decidido',
     intel_opt_complete:    'Sí, está todo',
     intel_opt_partial:     'No, falta una parte',
     intel_opt_none_known:  'No lo tengo previsto',
@@ -6063,7 +6063,7 @@ const T = {
     // que esperar lo resuelva: Crecimiento no espera datos, espera una referencia
     // que el producto ha decidido no tener.
     intv16_axis_not_measured: 'Aurix todavía no puede medirla',
-    intv18_health_measures: 'La puntuación, de 0 a 100, mide cómo se reparte el peso entre tus posiciones: cuanto más alta, mejor repartido.',
+    intv18_health_measures: 'El porcentaje mide cómo se reparte el peso entre tus posiciones.',
     // SALUD · lectura y etiquetas: salen del ESTADO de Salud y de la concentración
     // que ya calcula su modelo. Sin activos, sin cifras, sin tecnicismos.
     intv19_h_read_few:     'Gran parte del peso depende de pocas posiciones.',
@@ -6076,7 +6076,7 @@ const T = {
     intv19_h_tag_div:      'Diversificación limitada',
     intv19_h_tag_improve:  'Reparto mejorable',
     intv19_h_tag_balanced: 'Reparto equilibrado',
-    intv18_health_cause: (name, pct) => `Hoy la limita ${name}, que pesa el ${pct} de tu cartera financiera.`,
+    intv18_health_cause: (name, pct) => `Hoy lo estrecha ${name}, con el ${pct} de tu cartera financiera.`,
     intv18_health_cause_declared: (name, pct) => `Lo estrecha ${name}, con el ${pct}, y nos indicaste que esa concentración es una decisión tuya.`,
     // `intv7_axis_unavailable` QUEDA RETIRADA de la superficie por el §6: el radar
     // ya no puede rotular un eje «sin datos» porque un eje sin datos no se dibuja.
@@ -9812,8 +9812,8 @@ const T = {
     intel_liq_cta_later: 'Not now',
     intel_liq_done:      'Cash recorded. Intelligence now measures your wealth including it.',
     intel_q_goal_why:      'It orders what Aurix shows you first.',
-    intel_opt_deliberate:  'Yes, it is my strategy',
-    intel_opt_not_deliberate: 'No, I want to review it',
+    intel_opt_deliberate:  'Yes, a decision of mine',
+    intel_opt_not_deliberate: 'No, I had not decided it',
     intel_opt_complete:    'Yes, all of it',
     intel_opt_partial:     'No, part is missing',
     intel_opt_none_known:  'Not planned',
@@ -9904,7 +9904,7 @@ const T = {
     intcc_dim_stab:   'Stability',
     intcc_dim_growth: 'Growth',        // INT.07 — the founder's five conceptual dimensions
     intv16_axis_not_measured: 'Aurix cannot measure it yet',
-    intv18_health_measures: 'The score, from 0 to 100, measures how weight is spread across your positions: the higher, the better spread.',
+    intv18_health_measures: 'The percentage measures how weight is spread across your positions.',
     intv19_h_read_few:     'Much of the weight depends on a few positions.',
     intv19_h_read_uneven:  'The split still leans on a few main positions.',
     intv19_h_read_spread:  'Weight is spread with no dominant dependency.',
@@ -9915,7 +9915,7 @@ const T = {
     intv19_h_tag_div:      'Limited diversification',
     intv19_h_tag_improve:  'Split could improve',
     intv19_h_tag_balanced: 'Balanced split',
-    intv18_health_cause: (name, pct) => `Today it is held back by ${name}, at ${pct} of your financial portfolio.`,
+    intv18_health_cause: (name, pct) => `Today it is narrowed by ${name}, at ${pct} of your financial portfolio.`,
     intv18_health_cause_declared: (name, pct) => `It is narrowed by ${name}, at ${pct}, and you told us that concentration is your own decision.`,
     intv7_axis_unavailable: 'no data',
     intv7_axis_span_days: (n) => `${n}d measured`,
@@ -75782,7 +75782,7 @@ function _intccHealthDialHtml(score, esc, mode) {
   return `
         <div class="intcc-score-ring${mode === 'arrive' ? ' is-arrive' : ''}">
           ${_intccScoreRingHtml(score)}
-          <div class="intcc-score-num"><span class="intcc-score-val">${score.score != null ? score.score : '—'}</span><span class="intcc-score-suffix">${score.score != null ? '/100' : ''}</span></div>
+          <div class="intcc-score-num"><span class="intcc-score-val">${score.score != null ? score.score : '—'}</span><span class="intcc-score-suffix">${score.score != null ? '%' : ''}</span></div>
         </div>
         <span class="intcc-health-badge is-tone-${esc(score.tone)}${mode === 'arrive' ? ' is-arrive' : ''}">${esc(score.label)}</span>`;
 }
