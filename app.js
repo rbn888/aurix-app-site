@@ -661,7 +661,7 @@ try { if (typeof window !== 'undefined') _aurixInstallDiagnosticsShare(window); 
 // APPJS_V y que el `app.js?v=` que index solicita. Si se queda atrás, `executedVersion`
 // nunca iguala a `expected`, la coherencia es imposible y el aviso "nueva versión
 // disponible" se queda fijo para siempre por muchas recargas que haga el usuario.
-try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '858'; } catch (_) {}
+try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '859'; } catch (_) {}
 
 // ── OWNER ÚNICO DEL AVISO "NUEVA VERSIÓN DISPONIBLE" ────────────────────────────
 // Esta app NO tiene Service Worker: todas las referencias a `navigator.serviceWorker` sólo
@@ -5096,6 +5096,7 @@ const T = {
     chartCalculating:    'Calculando…',
     chartCalculatingAria:'Calculando rendimiento',
     chartPartialHistory: 'Recopilando datos',   // v884 · antes «Historial parcial» (sonaba a fallo)
+    chartUpdating: 'Actualizando tu evolución',
     chartAvailableHistory:'Rentabilidad no calculable',   // v843 — antes «Historial disponible» (no explicaba la limitación)
     chartInsufficientHistory: 'Historial insuficiente',
     chartReturnUnavailable:   'Rentabilidad no calculable',   // v843 — mismo significado ⇒ mismo texto
@@ -5169,6 +5170,7 @@ const T = {
     chartRet24Label: 'Rentabilidad 24 h',
     chartDataSince: d => `Datos desde el ${d}`,
     chartValueChange: 'Variación del valor',
+    chartRangeReturn: 'Rentabilidad',
     catVsCost: 'desde tu compra',   // v889 · «vs coste» sonaba técnico; dice lo mismo: frente a lo que pagaste
     chartValueSinceNote: d => `Variación del valor desde el ${d}, primera fecha con valoración comparable. La curva conserva toda tu historia.`,
     dshRet24: (p) => `Rentabilidad 24 h: ${p}`,
@@ -5555,7 +5557,9 @@ const T = {
     manualPriceLabel: 'Precio por unidad',
     manualPriceOptional: ' (opcional)',
     // PURCHASE-PRICE-V1 — optional real purchase price (market/DB assets)
-    addMoreSummary:      'Precio de compra y custodio (opcional)',
+    addMoreSummary:      'Precio, fecha de compra y custodio (opcional)',
+    purchaseDateLabel:   'Fecha de compra',
+    purchaseDateHint:    'Se guarda en tus operaciones. No cambia tus cifras.',
     purchasePriceLabel: 'Precio de compra',
     purchasePriceOptional: ' (opcional)',
     purchasePriceHint: 'Precio medio pagado por unidad.',
@@ -6800,6 +6804,8 @@ const T = {
     // motor, no el patrimonio, y los días salían de la serie de nivel aunque no
     // hubiera ninguna dimensión comparada.
     intv17_first_ref:  'Aurix está creando tu primera referencia histórica.',
+    // v899 · con curva ya dibujada, decir «creando tu primera referencia» la contradecía.
+    intv17_first_ref_viz: 'Tu evolución ya se está registrando. Con unos días más, Aurix podrá comparar periodos.',
     // Cambio NETO entre dos fechas, no quietud del intervalo (REMATE §2 sigue en pie).
     intv17_head_both:  (a, b, thr) => `Entre el ${a} y el ${b}, el reparto de tu cartera y el peso de tu liquidez apenas cambiaron` + (thr ? ` (menos de ${thr} puntos).` : '.'),
     intv17_head_liq:   (a, b, thr) => `Entre el ${a} y el ${b}, el peso de tu liquidez apenas cambió` + (thr ? ` (menos de ${thr} puntos).` : '.'),
@@ -9046,6 +9052,7 @@ const T = {
     chartCalculating:    'Calculating…',
     chartCalculatingAria:'Calculating performance',
     chartPartialHistory: 'Gathering data',      // v884 · was «Partial history»
+    chartUpdating: 'Updating your evolution',
     chartAvailableHistory:'Return not calculable',
     chartInsufficientHistory: 'Insufficient history',
     chartReturnUnavailable:   'Return not calculable',
@@ -9113,6 +9120,7 @@ const T = {
     chartRet24Label: '24 h return',
     chartDataSince: d => `Data since ${d}`,
     chartValueChange: 'Value change',
+    chartRangeReturn: 'Return',
     catVsCost: 'since purchase',
     chartValueSinceNote: d => `Value change since ${d}, the first date with a comparable valuation. The chart keeps your full history.`,
     dshRet24: (p) => `24 h return: ${p}`,
@@ -9474,7 +9482,9 @@ const T = {
     manualPriceLabel: 'Price per unit',
     manualPriceOptional: ' (optional)',
     // PURCHASE-PRICE-V1 — optional real purchase price (market/DB assets)
-    addMoreSummary:      'Purchase price and custodian (optional)',
+    addMoreSummary:      'Purchase price, date and custodian (optional)',
+    purchaseDateLabel:   'Purchase date',
+    purchaseDateHint:    'Saved in your transactions. It does not change your figures.',
     purchasePriceLabel: 'Purchase price',
     purchasePriceOptional: ' (optional)',
     purchasePriceHint: 'Average price paid per unit.',
@@ -10405,6 +10415,7 @@ const T = {
     intv6_memory_accruing: 'Aurix is accumulating your wealth history.',
     // ── YOUR EVOLUTION · a real comparison or nothing ───────────────────────
     intv17_first_ref:  'Aurix is building your first historical reference.',
+    intv17_first_ref_viz: 'Your evolution is already being recorded. In a few more days, Aurix will compare periods.',
     intv17_head_both:  (a, b, thr) => `Between ${a} and ${b}, your portfolio mix and your cash weight barely changed` + (thr ? ` (less than ${thr} points).` : '.'),
     intv17_head_liq:   (a, b, thr) => `Between ${a} and ${b}, your cash weight barely changed` + (thr ? ` (less than ${thr} points).` : '.'),
     intv17_head_mix:   (a, b, thr) => `Between ${a} and ${b}, your asset-class mix barely changed` + (thr ? ` (less than ${thr} points).` : '.'),
@@ -16581,9 +16592,8 @@ function _aurixReturnContextNote(published) {
     if (!Number.isFinite(pct)) return '';
     // PREMIUM v871 · 0 — con «Variación del valor» la cifra ES la de la línea: nada que explicar por
     // flujos, y el «desde» habla de variación, no de rentabilidad.
-    const _vc = (typeof _aurixChartValueChange === 'function') ? _aurixChartValueChange(published) : null;
-    if (Number.isFinite(published.returnSinceTs)) return t(_vc ? 'chartValueSinceNote' : 'chartReturnSinceNote')(_aurixReturnSinceDate(published.returnSinceTs));
-    if (_vc) return '';
+    // v899 · el badge ya es rentabilidad en todos los rangos (no «variación del valor»).
+    if (Number.isFinite(published.returnSinceTs)) return t('chartReturnSinceNote')(_aurixReturnSinceDate(published.returnSinceTs));
     // Sólo si la curva visible y el % miden la MISMA ventana: con otra base (prefijo de servidor, 24H
     // parcial) la diferencia no se debe a los flujos y la frase sería falsa.
     if (published.firstTs !== published.baselineTs || published.lastTs !== published.currentTs) return '';
@@ -45710,6 +45720,21 @@ function _aurixDashboardFirstRenderPending() {
 // Si la espera se alarga, una nota discreta aparece SOLO por CSS (sin timer ni estado): la retención se
 // libera sola cuando las fuentes asientan (ver `_aurixChartPublicationSourcesPending`).
 const _AURIX_CHART_HOLD_SVG = '<svg class="chart-loading-skin__line" viewBox="0 0 100 40" preserveAspectRatio="none"><path class="chart-loading-skin__area" d="M0,24 L100,24 L100,40 L0,40 Z"/><path class="chart-loading-skin__stroke" d="M0,24 L100,24"/></svg>';
+// v899 · NUNCA UNA DIAGONAL. Con muy pocos puntos (una cuenta nueva, o justo tras una venta o una
+// aportación grande) la curva era UNA RECTA entre dos fotos: 45,7K → 13,5K cruzando el gráfico entero.
+// Es cierto, pero no es un gráfico: se lee como un fallo. Por debajo de este mínimo NO se dibuja la
+// línea; se muestra el mismo esqueleto premium con «Actualizando tu evolución», y la curva real lo
+// sustituye en cuanto llegan los puntos (las fotos del servidor son cada 15 min). Sólo presentación:
+// el motor, la serie, el % y el LKG no cambian.
+const _AURIX_CHART_MIN_DRAW_POINTS = 6;
+function _aurixChartTooThin(pts) { return !(Array.isArray(pts) && pts.length >= _AURIX_CHART_MIN_DRAW_POINTS); }
+function _aurixChartRenderUpdating(hostEl) {
+  if (!hostEl) return;
+  try { if (hostEl.querySelector('.chart-loading-skin.wsc-hold.wsc-updating')) return; } catch (_) {}
+  let label = 'Actualizando tu evolución';
+  try { if (typeof _aurixChartStateI18n === 'function') label = _aurixChartStateI18n('chartUpdating', label); } catch (_) {}
+  try { hostEl.innerHTML = '<div class="chart-loading-skin wsc-hold wsc-updating" aria-live="polite">' + _AURIX_CHART_HOLD_SVG + '<div class="wsc-updating-label"><i aria-hidden="true"></i>' + label + '</div></div>'; } catch (_) {}
+}
 function _aurixChartHoldSkeleton(hostEl) {
   if (!hostEl) return;
   try { if (hostEl.querySelector('.chart-loading-skin.wsc-hold')) return; } catch (_) {}
@@ -45844,7 +45869,7 @@ try { if (typeof window !== 'undefined') window._aurixResolveReturnPresentation 
 // coincidencia exacta, escribe el de este. Cualquier otro contenido se queda
 // como está. No lee series, no recalcula y no decide estados.
 const _AURIX_CHART_STATE_KEYS = Object.freeze([
-  'chartPartialHistory', 'chartAvailableHistory', 'chartInsufficientHistory',
+  'chartPartialHistory', 'chartAvailableHistory', 'chartInsufficientHistory', 'chartUpdating',
   'chartReturnUnavailable', 'chartCalculating', 'chartReturnPreparing',
 ]);
 function _aurixRelabelChartStateTexts(root) {
@@ -51425,7 +51450,23 @@ function _aurixBadgeRet24(emg) {
     return (r && Number.isFinite(r.pct)) ? r : null;
   } catch (_) { return null; }
 }
-// Los demás periodos se NOMBRAN: «30D · Variación del valor», para que el título diga de qué habla.
+// v899 · DECISIÓN DEL FOUNDER (08-12): EL % DEL PANEL ES RENTABILIDAD EN TODOS LOS RANGOS.
+// Desde 7D el badge publicaba «Variación del valor» (aportaciones incluidas): quien metía mucho dinero
+// en una cartera a −50 % veía +14 %. Ahora publica la rentabilidad SIN aportaciones del propio motor
+// del gráfico (`emg.returnPct`, `returnState === 'ok'`). UNA sola fuente, a propósito (revisión
+// financiera): es la que colorea la línea, viaja dentro del frame publicado (un LKG restaurado conserva
+// SU cifra), comparte el «desde» de TOTAL y su importe en €. Mezclarla con el TWR de Inteligencia daba
+// línea verde con % rojo y cifras que cambiaban de fórmula al recargar. La LÍNEA sigue siendo patrimonio.
+function _aurixBadgeRangeRet(emg) {
+  try {
+    if (!emg || emg.state !== 'ready') return null;
+    if (String(emg.range || '').toLowerCase() === '24h') return null;
+    if (emg.returnState !== 'ok' || !Number.isFinite(emg.returnPct)) return null;
+    const v = Number(emg.returnValue);
+    return { pct: emg.returnPct, value: Number.isFinite(v) ? v : null, color: emg.returnPct > 0.05 ? 'up' : (emg.returnPct < -0.05 ? 'down' : 'flat') };
+  } catch (_) { return null; }
+}
+// Los demás periodos se NOMBRAN: «30D · Rentabilidad», para que el título diga de qué habla.
 function _aurixBadgeRangeTag(emg) {
   const r = String((emg && emg.range) || '').toLowerCase();
   if (r === '1y') return t('range1y');
@@ -51441,8 +51482,8 @@ function _aurixEmergencyBadgeText(emg) {
       if (curr) return (typeof _dshFmtMoney2 === 'function') ? _dshFmtMoney2(r24.money) : String(r24.money);
       return (typeof _intv21Pct === 'function') ? _intv21Pct(r24.pct, 2, true) : ((r24.pct >= 0 ? '+' : '') + r24.pct.toFixed(2) + '%');
     }
-    const vc = (typeof _aurixChartValueChange === 'function') ? _aurixChartValueChange(emg) : null;
-    const pct = vc ? vc.pct : emg.returnPct, val = vc ? vc.value : emg.returnValue;
+    const rr = (typeof _aurixBadgeRangeRet === 'function') ? _aurixBadgeRangeRet(emg) : null;
+    const pct = rr ? rr.pct : emg.returnPct, val = rr ? rr.value : emg.returnValue;
     const mode = (typeof activePerfMode !== 'undefined' && activePerfMode === 'curr') ? 'curr' : 'pct';
     if (mode === 'curr') return ((typeof _dshFmtMoney2 === 'function') ? _dshFmtMoney2(val) : (typeof _dshFmtMoney0 === 'function') ? _dshFmtMoney0(val) : ((val >= 0 ? '+' : '') + Math.round(val))) + _aurixReturnSinceSuffix(emg);
     const pf = (typeof _dshFmtPct === 'function') ? _dshFmtPct(pct) : null;
@@ -51457,10 +51498,10 @@ function _aurixEmergencyBadgeHtml(emg) {
     if (r24 && typeof t === 'function') {
       const l = t('chartRet24Label');
       if (typeof l === 'string' && l && l !== 'chartRet24Label') lab = '<span class="wsc-metric-lab">' + l + '</span>';
-    } else if ((typeof _aurixChartValueChange === 'function') && _aurixChartValueChange(emg) && typeof t === 'function') {
-      const l = t('chartValueChange');
+    } else if ((typeof _aurixBadgeRangeRet === 'function') && _aurixBadgeRangeRet(emg) && typeof t === 'function') {
+      const l = t('chartRangeReturn');
       const tag = (typeof _aurixBadgeRangeTag === 'function') ? _aurixBadgeRangeTag(emg) : '';
-      if (typeof l === 'string' && l && l !== 'chartValueChange') lab = '<span class="wsc-metric-lab">' + (tag ? tag + ' · ' : '') + l + '</span>';
+      if (typeof l === 'string' && l && l !== 'chartRangeReturn') lab = '<span class="wsc-metric-lab">' + (tag ? tag + ' · ' : '') + l + '</span>';
     }
   } catch (_) { lab = ''; }
   return lab + '<span class="wsc-metric-val">' + _aurixEmergencyBadgeText(emg) + '</span>';
@@ -51468,8 +51509,8 @@ function _aurixEmergencyBadgeHtml(emg) {
 function _aurixEmergencyBadgeTone(emg, fallback) {
   const r24 = (typeof _aurixBadgeRet24 === 'function') ? _aurixBadgeRet24(emg) : null;
   if (r24) return r24.pct > 0 ? 'up' : (r24.pct < 0 ? 'down' : 'flat');   // mismo umbral que la línea del Panel
-  const vc = (typeof _aurixChartValueChange === 'function') ? _aurixChartValueChange(emg) : null;
-  return vc ? vc.color : fallback;
+  const rr = (typeof _aurixBadgeRangeRet === 'function') ? _aurixBadgeRangeRet(emg) : null;
+  return rr ? rr.color : fallback;
 }
 // TOTAL anclado «desde fecha fiable»: el % dice desde cuándo, para no leerse como toda la historia.
 function _aurixReturnSinceDate(ts) {
@@ -56736,6 +56777,12 @@ function _wscPaintEmergency(changeEl, hostEl, opts) {
       return true;
     }
     emg.points = _frc.renderPoints;   // painter draws EXCLUSIVELY the contract's final series (SPEC.19 rule)
+    if (_aurixChartTooThin(_frc.renderPoints)) {   // v899 · nunca una diagonal de dos puntos
+      _aurixLastVisualSig[surface] = null;
+      try { if (typeof _aurixSetChartSkin === 'function') _aurixSetChartSkin(surface, 'loading'); } catch (_) {}
+      _aurixChartRenderUpdating(hostEl);
+      return true;
+    }
     _frcTone = _frc.colorClass;
     // BLOCK-B — this frame passed the final publication contract, so it becomes both "what is on
     // screen now" (read by the badge instead of recomputing) and this range's durable LKG. Saved
@@ -57379,6 +57426,12 @@ function renderAurixMobileLiteChart(range, token) {
           // condition, same existing 'pending' skeleton, same one-shot reveal on the definitive line.
           // SPEC P0-FIRST-DEFINITIVE-PAINT — the v646 hold that used to live here is now the SINGLE
           // publication gate above, which also covers the five other 'pending' fallback sites.
+          if (_aurixChartTooThin(_frcM.renderPoints)) {   // v899 · paridad: nunca una diagonal de dos puntos
+            _aurixLastVisualSig.mobile = null;
+            st.rendered = false; st.placeholderReason = 'thin_series';
+            _aurixChartRenderUpdating(_aurixMobileLiteHost());
+            return;
+          }
           emg.points = _frcM.renderPoints; _frcToneM = _frcM.colorClass;
           _aurixMarkChartPublished(emg);   // BLOCK-B — same publication registry + LKG as desktop
           if (_frcM.badgeEligible) { try { _aurixChartLkgSave(emg, _frcM.renderPoints, r, _frcM.colorClass); } catch (_) {} }
@@ -64891,7 +64944,7 @@ function getAllTransactions() {
 
 function renderTxRow(tx) {
   const total     = tx.qty * tx.price;
-  const date      = new Date(tx.ts).toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-GB');
+  const date      = new Date(_aurixTxShownTs(tx)).toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-GB');
   const typeLabel = tx.type === 'buy' ? t('txBadgeBuy') : t('txBadgeSell');
   return `
     <div class="tx-row">
@@ -73926,7 +73979,7 @@ function _intv4MemoryHtml(core, esc, alreadyPublished, intel, excludeFields, lim
     <section class="intcc-card intcc-timeline intv4-memory is-accruing"
              data-obs="${esc(String(nObs))}" data-compact="1" data-no-comparison="1">
       <h3 class="intcc-card-title">${esc(_intv4T('intv4_memory_title'))}</h3>
-      <p class="intcc-empty-body">${esc(_intv4T('intv17_first_ref'))}</p>
+      <p class="intcc-empty-body">${esc(_intv4T(evoViz ? 'intv17_first_ref_viz' : 'intv17_first_ref'))}</p>
       ${evoViz}
     </section>`;
 }
@@ -82841,6 +82894,7 @@ async function selectAsset(entry) {
   // cash paths never reach this reveal.
   { const _ppg = document.getElementById('purchasePriceGroup'); if (_ppg) _ppg.style.display = ''; _aurixAddMoreSummary(true);
     const _ppu = document.getElementById('purchasePriceUnit'); if (_ppu) _ppu.textContent = ' (' + getCurrencySymbol(baseCurrency) + ')' + ((entry.ticker === 'XAU') ? t('purchasePricePerOz') : ''); }   // v890 · P0-3: la moneda en la que se escribe, siempre visible
+  { const _ppd = document.getElementById('assetPurchaseDate'); if (_ppd) { _ppd.value = ''; _ppd.removeAttribute('aria-invalid'); try { _ppd.max = _aurixRecYmd(new Date()); } catch (_) {} } }   // v899
   // GOLD-UX-2: per-asset CTA copy. Non-gold assets keep the canonical
   // "Añadir a cartera" / "Add to portfolio"; gold enters disabled
   // with "Completa los datos" until the user finishes the flow.
@@ -83552,6 +83606,35 @@ if (typeof window !== 'undefined' && !window.__AURIX_VVH_LISTENER__) {
 
 // v887 · el desplegable de opcionales del alta dice lo que contiene: con precio de compra («Precio de compra y
 // custodio») o sólo el custodio (oro, inmueble, manual). `reset` lo cierra para un alta nueva.
+// v899 · FECHA DE COMPRA (fase 3a, revisión financiera previa: COMPUTABLE CON CONDICIONES). Se guarda
+// SÓLO como `tx.execDate` ('AAAA-MM-DD', local, nunca futura). `tx.ts` sigue siendo el instante en que se
+// registra: de él dependen la neutralización de 24H, los flujos de capital, el replay de coste medio y las
+// fotos del gráfico. Ninguna cifra cambia; la fecha se muestra en las transacciones.
+function _aurixValidExecDate(v) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || ''));
+  if (!m) return null;
+  const y = +m[1], mo = +m[2], d = +m[3], dt = new Date(y, mo - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d || y < 1970) return null;
+  const today = (typeof _aurixRecYmd === 'function') ? _aurixRecYmd(new Date()) : null;
+  if (today && String(v) > today) return null;
+  return String(v);
+}
+// Devuelve { ok, date }: vacío ⇒ ok sin fecha; inválida o futura ⇒ no ok (se marca el campo).
+function _aurixReadExecDate() {
+  const el = (typeof document !== 'undefined') ? document.getElementById('assetPurchaseDate') : null;
+  const raw = el ? String(el.value || '').trim() : '';
+  if (!raw) return { ok: true, date: null };
+  const v = _aurixValidExecDate(raw);
+  if (!v) { try { const d = document.getElementById('addMoreDetails'); if (d) d.open = true; el.setAttribute('aria-invalid', 'true'); el.focus(); } catch (_) {} return { ok: false, date: null }; }
+  try { el.removeAttribute('aria-invalid'); } catch (_) {}
+  return { ok: true, date: v };
+}
+// Fecha que se ENSEÑA de una transacción: la de compra declarada (a mediodía local) o la del registro.
+function _aurixTxShownTs(tx) {
+  const v = tx && _aurixValidExecDate(tx.execDate);
+  if (v) { const p = v.split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 12).getTime(); }
+  return tx ? tx.ts : NaN;
+}
 function _aurixAddMoreSummary(withPrice, reset) {
   try {
     const d = document.getElementById('addMoreDetails'); if (!d) return;
@@ -84500,6 +84583,8 @@ assetForm.addEventListener('submit', e => {
     : qty * _effectivePrice;
 
   let normalFlashId = existing?.id;
+  const _exec = _aurixReadExecDate();
+  if (!_exec.ok) return;   // fecha inválida o futura: se marca el campo y no se guarda nada
   const _buyTs = Date.now();
   if (existing) {
     // AURIX-CLOSED-POSITIONS-1: re-buying a closed position reactivates the
@@ -84511,6 +84596,7 @@ assetForm.addEventListener('submit', e => {
     existing.price  = pendingPrice;
     if (!existing.transactions) existing.transactions = [];
     existing.transactions.push({ type: 'buy', qty, price: _effectivePrice, ts: _buyTs, pv: _AURIX_TX_PRICE_CONTRACT, pvPrice: _effectivePrice, mkt: pendingPrice });
+    if (_exec.date) existing.transactions[existing.transactions.length - 1].execDate = _exec.date;   // v899 · sólo se muestra
     if (_newLoc) existing.location = _newLoc;   // WL.2: conserve unless user set one
     _ledgerTrade(existing, 'buy', qty, _effectivePrice, _buyTs);
   } else {
@@ -84570,6 +84656,7 @@ assetForm.addEventListener('submit', e => {
       } : {}),
       transactions:  [{ type: 'buy', qty, price: _effectivePrice, ts: _buyTs, pv: _AURIX_TX_PRICE_CONTRACT, pvPrice: _effectivePrice, mkt: pendingPrice }],
     });
+    { const _na = assets.find(a => a.id === normalFlashId); if (_exec.date && _na && Array.isArray(_na.transactions) && _na.transactions[0]) _na.transactions[0].execDate = _exec.date; }   // v899 · sólo se muestra
     _ledgerTrade(assets.find(a => a.id === normalFlashId), 'buy', qty, _effectivePrice, _buyTs);
   }
 
@@ -85750,7 +85837,7 @@ function openAssetDetailModal(assetId) {
       txList.innerHTML = `<div class="ad-tx-empty">${t('noTransactions')}</div>`;
     } else {
       txList.innerHTML = txs.map((tx, i) => {
-        const date  = new Date(tx.ts).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: '2-digit' });
+        const date  = new Date(_aurixTxShownTs(tx)).toLocaleDateString(lang === 'en' ? 'en-GB' : 'es-ES', { day: '2-digit', month: '2-digit', year: '2-digit' });
         const label = tx.type === 'buy' ? t('txTypeBuy') : t('txTypeSell');
         const cls   = tx.type === 'buy' ? 'tx-buy' : 'tx-sell';
         return `<div class="ad-tx-row">
@@ -85930,7 +86017,7 @@ function _mngRenderTx() {
   const _txTy = String(a.type || '').toLowerCase();
   const _txEditable = _txTy !== 'cash' && _txTy !== 'real_estate' && !isClosedAsset(a);
   el.innerHTML = txs.slice().reverse().map(tx => {
-    let date = ''; try { date = new Date(tx.ts).toLocaleDateString(lang === 'en' ? 'en-GB' : 'es-ES', { day: '2-digit', month: 'short', year: 'numeric' }); } catch (_) {}
+    let date = ''; try { date = new Date(_aurixTxShownTs(tx)).toLocaleDateString(lang === 'en' ? 'en-GB' : 'es-ES', { day: '2-digit', month: 'short', year: 'numeric' }); } catch (_) {}
     const isBuy  = tx.type === 'buy';
     const label  = isBuy ? t('txTypeBuy') : t('txTypeSell');
     // v885 · el importe con la fórmula única (el oro ya no sale ~31× inflado) y, en el oro, la
