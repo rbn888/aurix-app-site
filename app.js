@@ -661,7 +661,7 @@ try { if (typeof window !== 'undefined') _aurixInstallDiagnosticsShare(window); 
 // APPJS_V y que el `app.js?v=` que index solicita. Si se queda atrás, `executedVersion`
 // nunca iguala a `expected`, la coherencia es imposible y el aviso "nueva versión
 // disponible" se queda fijo para siempre por muchas recargas que haga el usuario.
-try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '876'; } catch (_) {}
+try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '877'; } catch (_) {}
 
 // ── OWNER ÚNICO DEL AVISO "NUEVA VERSIÓN DISPONIBLE" ────────────────────────────
 // Esta app NO tiene Service Worker: todas las referencias a `navigator.serviceWorker` sólo
@@ -8576,6 +8576,7 @@ const T = {
     ap_trust_2:        'Tus activos, tus datos y tu acceso seguirán siendo siempre tuyos.',
     ap_close:          'Cerrar',
     settingsFounderDesc:      'El análisis completo de Inteligencia y las herramientas avanzadas del Espacio.',
+    planCmpPremH: 'Premium añade', planCmpPrem1: 'Inteligencia completa: qué mueve tu patrimonio y «¿Y si…?»', planCmpPrem2: 'Herramientas de Espacio con tus planes guardados', planCmpPrem3: 'Tus planes, a la vista en el Panel', planCmpPrem4: 'Informe semanal y mensual de tu patrimonio',
     settingsFounderCta:       'Conocer Aurix Premium',
     settingsFounderSoon:      'Próximamente',
     // AURIX-MONETIZATION-1 — Founder page
@@ -12069,6 +12070,7 @@ const T = {
     ap_trust_2:        'Your assets, your data and your access remain always yours.',
     ap_close:          'Close',
     settingsFounderDesc:      'The full Intelligence analysis and the advanced Workspace tools.',
+    planCmpPremH: 'Premium adds', planCmpPrem1: 'Full Intelligence: what moves your wealth and “What if…?”', planCmpPrem2: 'Workspace tools with your saved plans', planCmpPrem3: 'Your plans, right on the Dashboard', planCmpPrem4: 'Weekly and monthly report on your wealth',
     settingsFounderCta:       'Discover Aurix Premium',
     settingsFounderSoon:      'Coming soon',
     // AURIX-MONETIZATION-1 — Founder page
@@ -93936,7 +93938,9 @@ function openSettingsPanel(section) {
   ov.classList.add('open');
   document.body.classList.add('modal-open');
   // Foco al cierre de la tarjeta: es el control siempre accesible del modal.
-  try { const c = document.getElementById('settingsClose'); if (c) setTimeout(() => c.focus(), 0); } catch (_) {}
+  // v917 · L1 — el foco inicial va al DIÁLOGO (tabindex -1, sin aro), no a la «✕»: el aro sobre la «✕» al abrir
+  // era un segundo resaltado junto a la opción activa. El teclado sigue entrando desde el diálogo.
+  try { const d = document.querySelector('#settingsOverlay .modal--settings'); if (d) { if (!d.hasAttribute('tabindex')) d.setAttribute('tabindex', '-1'); setTimeout(() => d.focus({ preventScroll: true }), 0); } } catch (_) {}
 }
 function closeSettingsPanel() {
   const ov = document.getElementById('settingsOverlay');
@@ -98018,7 +98022,19 @@ function _aurixRecSyncManageBtn(a, ov) {
   if (sum) sum.textContent = (a && a.recurring) ? _aurixRecSummary(a) : '';
 }
 // ── Hoja reutilizable (mismo acabado que «Gestionar») ──
+// v917 · L3 — Esc cierra las hojas de aportación periódica, como ya hacían Comprar, Vender y Gestionar.
+let _aurixRecEscWired = false;
 function _aurixRecSheet(id, html) {
+  if (!_aurixRecEscWired) {
+    _aurixRecEscWired = true;
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      const open = [...document.querySelectorAll('.rec-overlay.open')];
+      if (!open.length) return;
+      e.stopPropagation();
+      _aurixRecClose(open[open.length - 1].id);
+    });
+  }
   let ov = document.getElementById(id);
   if (!ov) {
     ov = document.createElement('div');
@@ -98058,8 +98074,8 @@ function aurixRecOpenEditor(assetId) {
         <select class="rec-in" name="weekday">${wdOpts}</select></label>
       <label class="rec-f"><span>${escHtml(t('rec_start'))}</span>
         <input class="rec-in" name="start" type="date" value="${escHtml(r ? r.start : _aurixRecYmd(new Date()))}"></label>
-      <p class="rec-err" role="alert"></p>
       <div class="rec-actions">
+        <p class="rec-err" role="alert"></p>
         ${r ? `<button type="button" class="rec-btn rec-btn--ghost" data-rec-remove>${escHtml(t('rec_remove'))}</button>` : ''}
         <button type="submit" class="rec-btn rec-btn--primary">${escHtml(t('rec_save'))}</button>
       </div>
