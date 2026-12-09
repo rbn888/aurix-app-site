@@ -661,7 +661,7 @@ try { if (typeof window !== 'undefined') _aurixInstallDiagnosticsShare(window); 
 // APPJS_V y que el `app.js?v=` que index solicita. Si se queda atrás, `executedVersion`
 // nunca iguala a `expected`, la coherencia es imposible y el aviso "nueva versión
 // disponible" se queda fijo para siempre por muchas recargas que haga el usuario.
-try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '875'; } catch (_) {}
+try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '876'; } catch (_) {}
 
 // ── OWNER ÚNICO DEL AVISO "NUEVA VERSIÓN DISPONIBLE" ────────────────────────────
 // Esta app NO tiene Service Worker: todas las referencias a `navigator.serviceWorker` sólo
@@ -24432,16 +24432,19 @@ function _wsWorkWire() {
 // El retorno, en UN sitio: lo usan «Volver» de la barra y el atrás del navegador.
 // SALIR CON CAMBIOS SIN GUARDAR: Guardar / Salir sin guardar / Cancelar. Sólo con cambios reales
 // (`_wsToolDirty`) y en una cuenta que puede guardar; sin cambios, se sale sin preguntar.
+// v916 · M15 — Y SÓLO SOBRE UN DOCUMENTO YA GUARDADO. Un cálculo nuevo es de usar y tirar: preguntar en cada
+// uno era ruido (el informe lo vio «en cada cálculo desechable»). Si el usuario quiere conservarlo, tiene
+// «Guardar» a la vista; lo que se protege es el trabajo que ya decidió guardar.
 function _wsNavBackGuarded(fromPop) {
   let dirty = false;
-  try { dirty = _wshView === 'tool' && _wsToolDirty === true && _wsCanPersist(); } catch (_) { dirty = false; }
-  // v876 · P1-03 — LA MISMA REGLA EN ESCENARIOS: editado y guardable ⇒ se pregunta al salir.
+  try { dirty = _wshView === 'tool' && _wsToolDirty === true && !!_wsToolEditId && _wsCanPersist(); } catch (_) { dirty = false; }
+  // v876 · P1-03 — LA MISMA REGLA EN ESCENARIOS: editado y guardable ⇒ se pregunta al salir (v916: si ya estaba guardado).
   let scen = false;
-  try { scen = !dirty && _wshView === 'scenario' && _wsbDirty === true && _wsbTouched === true && _wsCanPersist() && !!(_wsbTwoWay() || {}).ok; } catch (_) { scen = false; }
+  try { scen = !dirty && _wshView === 'scenario' && !!_wsbEditId && _wsbDirty === true && _wsbTouched === true && _wsCanPersist() && !!(_wsbTwoWay() || {}).ok; } catch (_) { scen = false; }
   if (scen) {
     const restoreS = () => { if (fromPop) { try { history.pushState(Object.assign({}, history.state || {}, { aurixWork: 1 }), ''); _wsWorkHist = true; } catch (_) {} } };
     _wsChoiceModal({
-      title: t('wsexit_title'), text: t('wsexit_text'),
+      title: t('wsexit_title'), text: t('wsexit_text'), compact: true,
       options: [
         { label: t('wsexit_save'), primary: true, run: () => { restoreS(); _wsbSaveInstance(); } },
         { label: t('wsexit_discard'), danger: true, run: () => { _wsbTouched = false; _wsNavBack(); } },
@@ -24453,7 +24456,7 @@ function _wsNavBackGuarded(fromPop) {
   if (!dirty) { _wsNavBack(); return; }
   const restore = () => { if (fromPop) { try { history.pushState(Object.assign({}, history.state || {}, { aurixWork: 1 }), ''); _wsWorkHist = true; } catch (_) {} } };
   _wsChoiceModal({
-    title: t('wsexit_title'), text: t('wsexit_text'),
+    title: t('wsexit_title'), text: t('wsexit_text'), compact: true,
     options: [
       { label: t('wsexit_save'), primary: true, run: () => {
         if (_wsToolEditId) { _wsToolCommit(null, false); if (!_wsToolDirty) { _wsNavBack(); return; } restore(); }
@@ -25269,7 +25272,7 @@ function _wsChoiceModal(o) {
   ov.id = 'wsConfirmModal'; ov.className = 'ws-modal-overlay';
   const opts = (o.options || []).filter(Boolean);
   ov.innerHTML = `
-    <div class="ws-modal is-choice" role="dialog" aria-modal="true" aria-labelledby="wsModalTitle">
+    <div class="ws-modal is-choice${o.compact ? ' is-compact' : ''}" role="dialog" aria-modal="true" aria-labelledby="wsModalTitle">
       <h3 class="ws-modal-title" id="wsModalTitle">${esc(o.title)}</h3>
       ${o.text ? `<p class="ws-modal-text">${esc(o.text)}</p>` : ''}
       <div class="ws-modal-choices">
@@ -32199,7 +32202,7 @@ function _wsBudgetPeriodHtml(inp) {
     + '<select class="wsbud-perchip-sel" data-wsbud-period aria-label="' + esc(t('wsbud_period')) + '">'
     +   '<option value=""' + (cur ? '' : ' selected') + '>' + esc(t('wsbud_period_none')) + '</option>'
     +   opts.map(k => '<option value="' + esc(k) + '"' + (k === cur ? ' selected' : '') + '>'
-          + esc(k === cur ? _wsPeriodLabelShort(k) : _wsPeriodLabel(k)) + '</option>').join('')
+          + esc(_wsPeriodLabelShort(k)) + '</option>').join('')   // v916 · M11 — un solo formato en toda la lista
     + '</select></label>';
 }
 // Moneda del presupuesto en la cabecera compacta: selector si el documento es nuevo y sin
@@ -70534,6 +70537,15 @@ function _applyTab(tab) {
   // Salir de la posición por otra pestaña cancela la vuelta pendiente a Market.
   if (typeof _mktPosReturn !== 'undefined' && tab !== 'market' && !(tab === 'home' && _mktPosOpenId)) _mktPosReturn = null;
   if (typeof _pgwReturnY !== 'undefined' && _pgwReturnY != null && tab !== _pgwDest) { _pgwReturnY = null; _pgwDest = null; }
+  // v916 · CADA SECCIÓN EMPIEZA ARRIBA (founder, móvil): cambiar de pestaña conservaba el desplazamiento de la
+  // anterior y la nueva aparecía «ya bajada». Sólo al CAMBIAR de sección (los repintados internos de la misma
+  // no mueven nada) y antes de montarla; las vueltas que restauran un sitio concreto (desde «Tus planes» o
+  // una página de vuelta) lo hacen más abajo en esta misma función, así que siguen ganando. WebKit puede
+  // desplazar el BODY en vez de la ventana: se llevan arriba los dos.
+  if (tab !== currentTab) {
+    try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (_) { try { window.scrollTo(0, 0); } catch (__) {} }
+    [document.scrollingElement, document.documentElement, document.body].forEach(el => { try { if (el && el.scrollTop) el.scrollTop = 0; } catch (_) {} });
+  }
   currentTab = tab;
   // v874 · 2.7 — la pestaña se recuerda en ESTA pestaña del navegador (sessionStorage): recargar vuelve
   // a ella; una visita nueva empieza en el Resumen. Sólo el nombre de la pestaña, ningún dato.
@@ -83524,11 +83536,15 @@ function renderSuggestions(results, query, loading = false) {
         if (msg) emptyHtml = `<div class="suggestion-empty">${escHtml(msg)}</div>`;
       }
     } catch (_) {}
+    // v916 · M6/M13 — el estado vacío va EN EL FLUJO (abajo, `is-empty`): en móvil la hoja es baja y el panel
+    // absoluto quedaba recortado y tapaba «Buscar por ISIN».
     assetSuggestionsEl.innerHTML = loadingHtml || emptyHtml;
     assetSuggestionsEl.classList.add('open');
+    assetSuggestionsEl.classList.toggle('is-empty', !loadingHtml);   // en el flujo: la hoja crece, nada queda tapado
     return;
   }
 
+  assetSuggestionsEl.classList.remove('is-empty');
   assetSuggestionsEl.innerHTML = results.map((a, i) => `
     <div class="suggestion-item" data-idx="${i}">
       ${_assetIconHtml(a, a.ticker, 'sugg-badge ' + a.type)}
@@ -83595,7 +83611,7 @@ async function selectAsset(entry) {
   // cash paths never reach this reveal.
   { const _ppg = document.getElementById('purchasePriceGroup'); if (_ppg) _ppg.style.display = ''; _aurixAddMoreSummary(true);
     const _ppu = document.getElementById('purchasePriceUnit'); if (_ppu) _ppu.textContent = ' (' + getCurrencySymbol(baseCurrency) + ')' + ((entry.ticker === 'XAU') ? t('purchasePricePerOz') : ''); }   // v890 · P0-3: la moneda en la que se escribe, siempre visible
-  { const _ppd = document.getElementById('assetPurchaseDate'); if (_ppd) { _ppd.value = ''; _ppd.removeAttribute('aria-invalid'); try { _ppd.max = _aurixRecYmd(new Date()); } catch (_) {} } }   // v899
+  { const _ppd = document.getElementById('assetPurchaseDate'); if (_ppd) { _ppd.value = ''; _ppd.removeAttribute('aria-invalid'); try { _ppd.max = _aurixRecYmd(new Date()); } catch (_) {} try { _aurixDateEcho(_ppd); } catch (_) {} } }   // v899
   // GOLD-UX-2: per-asset CTA copy. Non-gold assets keep the canonical
   // "Añadir a cartera" / "Add to portfolio"; gold enters disabled
   // with "Completa los datos" until the user finishes the flow.
@@ -84144,6 +84160,35 @@ function detectTypeFromISIN(isin) {
   return 'other';
 }
 
+// v916 · M11 — UNA FECHA, UN FORMATO. El campo nativo de fecha se pinta en el formato del NAVEGADOR (un
+// Chrome en inglés muestra mm/dd/aaaa en una app en español) y eso no se puede cambiar desde la página. Debajo
+// se escribe la fecha en el idioma de la app («5 dic 2026»), el mismo formato que el resto de Aurix.
+function _aurixDateEchoText(v) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || ''));
+  if (!m) return '';
+  try {
+    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).toLocaleDateString(
+      (typeof lang !== 'undefined' && lang === 'en') ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/\./g, '');
+  } catch (_) { return ''; }
+}
+function _aurixDateEcho(inp) {
+  if (!inp || inp.type !== 'date') return;
+  let echo = inp.nextElementSibling;
+  if (!echo || !echo.classList || !echo.classList.contains('aurix-date-echo')) {
+    echo = document.createElement('span'); echo.className = 'aurix-date-echo'; echo.setAttribute('aria-hidden', 'true');
+    inp.insertAdjacentElement('afterend', echo);
+  }
+  echo.textContent = _aurixDateEchoText(inp.value);
+}
+try {
+  ['input', 'change'].forEach(ev => document.addEventListener(ev, e => { const el = e.target; if (el && el.tagName === 'INPUT' && el.type === 'date') _aurixDateEcho(el); }, true));
+  new MutationObserver(muts => { for (const m of muts) for (const n of m.addedNodes) {
+    if (n.nodeType !== 1) continue;
+    if (n.tagName === 'INPUT' && n.type === 'date') _aurixDateEcho(n);
+    else if (n.querySelectorAll) n.querySelectorAll('input[type="date"]').forEach(_aurixDateEcho);
+  } }).observe(document.body, { childList: true, subtree: true });
+  document.querySelectorAll('input[type="date"]').forEach(_aurixDateEcho);
+} catch (_) {}
 function enterManualMode(isin, prefill = {}) {
   isManualMode         = true;
   manualAssetType      = prefill.type     || detectTypeFromISIN(isin);
@@ -86366,7 +86411,7 @@ const txTypeHidden = document.getElementById('txTypeHidden');
 
 function openTxModal(assetId) {
   _txAssetId = assetId;
-  { const d = document.getElementById('txExecDate'); if (d) { d.value = ''; d.removeAttribute('aria-invalid'); try { d.max = _aurixRecYmd(new Date()); } catch (_) {} } }   // v913
+  { const d = document.getElementById('txExecDate'); if (d) { d.value = ''; d.removeAttribute('aria-invalid'); try { d.max = _aurixRecYmd(new Date()); } catch (_) {} try { _aurixDateEcho(d); } catch (_) {} } }   // v913
   txForm.reset();
   txTypeHidden.value = 'buy';
   document.querySelectorAll('#txTypeToggle [data-txtype]')
@@ -86646,7 +86691,7 @@ document.getElementById('adTxList').addEventListener('click', e => {
     txTypeHidden.value = tx.type;
     document.querySelectorAll('#txTypeToggle [data-txtype]')
       .forEach(b => b.classList.toggle('active', b.dataset.txtype === tx.type));
-    { const d = document.getElementById('txExecDate'); if (d) d.value = _aurixValidExecDate(tx.execDate) || ''; }   // v913
+    { const d = document.getElementById('txExecDate'); if (d) { d.value = _aurixValidExecDate(tx.execDate) || ''; try { _aurixDateEcho(d); } catch (_) {} } }   // v913
     return;
   }
 
