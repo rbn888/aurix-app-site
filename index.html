@@ -102,8 +102,8 @@
     //     app.js) is detectable: if tickCount freezes, the event loop is blocked.
     //   • a second visible stamp line confirms the timer was actually registered.
     (function() {
-      var BUILD = 'v909-grafico-inicio';
-      var APPJS_V = '869';
+      var BUILD = 'v910-confianza';
+      var APPJS_V = '870';
       var HTML_TS = '2026-07-09T00:00:00Z';
       var T0 = (new Date()).getTime();
       window.AURIX_BUILD = BUILD;
@@ -480,7 +480,7 @@
        reshaping (FOUT) when the real font swaps in. -->
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;900&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=869">
+  <link rel="stylesheet" href="styles.css?v=870">
 </head>
 <body style="background:#040507">
 
@@ -605,7 +605,7 @@
           <!-- DSH.MENU.02 — personal identity header (dominant block) -->
           <div class="menu-identity">
             <span class="menu-identity-name" id="menuUserName">—</span>
-            <span class="menu-identity-badge" id="menuUserBadge" data-tier="free">FREE</span>
+            <span class="menu-identity-badge" id="menuUserBadge" data-tier="pending"></span>
           </div>
           <div class="menu-divider"></div>
           <!-- DSH.MENU.03 — two primary actions; Aurix Premium is the hero.
@@ -1762,6 +1762,7 @@
           <div class="ad-tx-header">
             <span id="adTxTitle" data-i18n="adTxLabel">Transacciones</span>
           </div>
+          <p class="ad-tx-ccy-note" id="adTxCcyNote" hidden></p>
           <div class="ad-tx-list" id="adTxList"></div>
           <button class="btn-add-tx-detail" id="adAddTx" data-i18n="adAddBtn">+ Añadir</button>
         </div>
@@ -1818,7 +1819,7 @@
   <script defer src="services/portfolio-net-worth.js?v=4"></script>
   <script defer src="services/portfolio-reconstruction-adapter.js?v=1"></script>
   <script>try{if(window.__AURIX_BOOT){window.__AURIX_BOOT.appJsRequested=true;window.__AURIX_BOOT.mark('app_js_requested');}}catch(_){}</script>
-  <script src="app.js?v=869"
+  <script src="app.js?v=870"
     onload="try{if(window.__AURIX_BOOT){window.__AURIX_BOOT.appJsLoaded=true;window.__AURIX_BOOT.mark('app_js_loaded');}}catch(_){}"
     onerror="try{if(window.__AURIX_BOOT){window.__AURIX_BOOT.appJsLoadError=true;window.__AURIX_BOOT.mark('app_js_load_error');window.__AURIX_BOOT.errors.push('app.js failed to load (network/404/parse)');}}catch(_){}"></script>
   <!-- AURIX-WEALTH-ENGINE-1: pure derived-financials façade (window.wealthEngine).
@@ -1970,6 +1971,7 @@
     <div class="modal-body">
       <div class="mkt-prv-stats">
         <div class="mkt-prv-price" id="mktPrvPrice">—</div>
+        <div class="mkt-prv-native" id="mktPrvNative" hidden></div>
         <div class="mkt-prv-change" id="mktPrvChange"></div>
         <!-- MARKET-V2-02B — a qué periodo corresponde esa variación. Sin esto la cifra
              es ambigua: es el tercer nivel de la jerarquía, no un adorno. -->
@@ -2072,7 +2074,7 @@
         <div class="plan-card" id="planCardCurrent">
           <div class="plan-card-head">
             <span class="plan-card-tier" id="planTierName">Aurix Free</span>
-            <span class="settings-tier-chip" id="settingsTierChip" data-tier="free">FREE</span>
+            <span class="settings-tier-chip" id="settingsTierChip" data-tier="pending"></span>
             <span class="plan-card-badge" id="planTierBadge" data-i18n="settingsPlanCurrent">Plan actual</span>
           </div>
           <div class="plan-card-body">
