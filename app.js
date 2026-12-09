@@ -661,7 +661,7 @@ try { if (typeof window !== 'undefined') _aurixInstallDiagnosticsShare(window); 
 // APPJS_V y que el `app.js?v=` que index solicita. Si se queda atrás, `executedVersion`
 // nunca iguala a `expected`, la coherencia es imposible y el aviso "nueva versión
 // disponible" se queda fijo para siempre por muchas recargas que haga el usuario.
-try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '871'; } catch (_) {}
+try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '872'; } catch (_) {}
 
 // ── OWNER ÚNICO DEL AVISO "NUEVA VERSIÓN DISPONIBLE" ────────────────────────────
 // Esta app NO tiene Service Worker: todas las referencias a `navigator.serviceWorker` sólo
@@ -6938,12 +6938,12 @@ const T = {
     wsb_metric_liquidity: 'Liquidez',
     wsb_metric_topexp: 'Mayor exposición',
     wsb_scenarios_title: 'Escenarios',
-    wsb_a_name: 'Más constancia',
+    wsb_a_name: 'Aportación baja',
     wsb_a_desc: '+200 €/mes',
-    wsb_b_name: 'Crecimiento acelerado',
+    wsb_b_name: 'Aportación media',
     wsb_b_desc: '+500 €/mes',
-    wsb_c_name: 'Crecimiento equilibrado',
-    wsb_c_desc: '+500 €/mes · mayor estabilidad',
+    wsb_c_name: 'Aportación alta',
+    wsb_c_desc: '+800 €/mes',
     // §C — las etiquetas de «estabilidad» se RETIRAN: afirmaban una propiedad de
     // riesgo que ningún cálculo respalda. Se conservan las claves porque un
     // escenario GUARDADO de antes puede referenciarlas, pero ya no se pintan.
@@ -7076,6 +7076,7 @@ const T = {
     // publicada. Lo destapó la captura, no un assert. Es el tercer caso de este linaje en la
     // sesión, así que la comprobación de completitud pasa a cubrir TODAS las claves `wsg_r_*`.
     wsg_r_years: 'Tiempo estimado',
+    wsg_f_ret: 'Rentabilidad supuesta (anual)', wsg_use_real: v => `Usar mi patrimonio (${v})`,
     wsg_sync_on: w => `Cantidad actual sincronizada con tu patrimonio real (${w}).`,
     wsg_read_reached: 'Objetivo alcanzado.',
     wsg_read_nodata: 'Define una cantidad objetivo para medir tu progreso.',
@@ -7083,6 +7084,7 @@ const T = {
     wsg_read_behind_nomonthly: 'Define una aportación mensual para avanzar hacia este objetivo.',
     wsg_read_ontrack_date: 'Vas en línea para alcanzarlo en la fecha prevista.',
     wsg_read_ontrack_years: y => `A este ritmo, podrías alcanzarlo en aproximadamente ${y} ${y === 1 ? 'año' : 'años'}.`,
+    wsg_read_ontrack_span: s => `A este ritmo, podrías alcanzarlo en aproximadamente ${s}.`,
     wsg_read_ontrack: 'Este objetivo está avanzando a buen ritmo.',
     // §D — las frases de los estados que antes se leían como éxito.
     wsg_read_behind_req: 'Con el ritmo actual te faltarían {gap} en la fecha prevista. Harían falta {req} al mes.',
@@ -10550,12 +10552,12 @@ const T = {
     wsb_metric_liquidity: 'Liquidity',
     wsb_metric_topexp: 'Top exposure',
     wsb_scenarios_title: 'Scenarios',
-    wsb_a_name: 'More consistency',
+    wsb_a_name: 'Low contribution',
     wsb_a_desc: '+€200/mo',
-    wsb_b_name: 'Accelerated growth',
+    wsb_b_name: 'Medium contribution',
     wsb_b_desc: '+€500/mo',
-    wsb_c_name: 'Balanced growth',
-    wsb_c_desc: '+€500/mo · higher stability',
+    wsb_c_name: 'High contribution',
+    wsb_c_desc: '+€800/mo',
     wsb_stab_steady:   'Steady',
     wsb_stab_dynamic:  'Dynamic',
     wsb_stab_balanced: 'Balanced',
@@ -10678,6 +10680,7 @@ const T = {
     wsg_r_eta: 'Estimated date', wsg_r_required: 'Required pace',
     wsg_r_desired: 'Desired date', wsg_k_progress: 'Current / target', wsg_new_goal: 'New goal',
     wsg_r_years: 'Estimated time',
+    wsg_f_ret: 'Assumed return (annual)', wsg_use_real: v => `Use my wealth (${v})`,
     wsg_sync_on: w => `Current amount synced with your real wealth (${w}).`,
     wsg_read_reached: 'Goal reached.',
     wsg_read_nodata: 'Set a target amount to measure your progress.',
@@ -10685,6 +10688,7 @@ const T = {
     wsg_read_behind_nomonthly: 'Set a monthly contribution to progress toward this goal.',
     wsg_read_ontrack_date: 'You are on track to reach it by the target date.',
     wsg_read_ontrack_years: y => `At this pace, you could reach it in about ${y} ${y === 1 ? 'year' : 'years'}.`,
+    wsg_read_ontrack_span: s => `At this pace, you could reach it in about ${s}.`,
     wsg_read_ontrack: 'This goal is progressing at a good pace.',
     wsg_read_behind_req: 'At the current pace you would be {gap} short on the target date. It would take {req} a month.',
     wsg_read_nodate:     'Without a target date there is no way to say whether you will make it: set one and Aurix will work it out.',
@@ -24649,7 +24653,7 @@ function _wshWireOnce() {
   try { _wsEditKeysWireOnce(); } catch (_) {}
   document.addEventListener('click', e => {
     const t = e.target && e.target.closest
-      ? e.target.closest('[data-wstab],[data-wspin],[data-wspinopen],[data-wsh-cta],[data-wsh-nav],[data-wsh-save],[data-ws4-mode],[data-wsg-create],[data-wsg-dash],[data-wsg-dashno],[data-wsg-mode],[data-wsg-save-goal],[data-wsg-act],[data-ws4-save],[data-ws4-act],[data-wsx-open],[data-wsx-act],[data-wstool-save],[data-wstool-open],[data-wstool-saveas],[data-wstool-rename],[data-wstool-delete],[data-wsjrn-add],[data-wsjrn-act],[data-wsjrn-cancel],[data-wsfund-open],[data-wsre-add],[data-wsre-act],[data-wsre-cancel],[data-wsre-back],[data-wsre-tl-add],[data-wsmenu],[data-wssi-menu],[data-wsdoc-open],[data-wsrecv-add],[data-wsrecv-act],[data-wsrecv-cancel],[data-wsrecv-pay-save],[data-wsrecv-pay-cancel],[data-wsrecv-pay-full],[data-wsrecv-paydel],[data-wsrecv-filter],[data-wsloan-cmp],[data-wsb2-save],[data-wsb2-open],[data-wsre-more-toggle],[data-wsap-add],[data-wsap-act],[data-wsap-cancel],[data-wsh-lock],[data-ws-sync-retry],[data-wsccy-confirm],[data-wsnew-focus],[data-wsmse-capopen],[data-wscap-menu],[data-wscap-dash],[data-wsdoc-dash],[data-ws-recover]')
+      ? e.target.closest('[data-wstab],[data-wspin],[data-wspinopen],[data-wsh-cta],[data-wsh-nav],[data-wsh-save],[data-ws4-mode],[data-wsg-create],[data-wsg-usereal],[data-wsg-dash],[data-wsg-dashno],[data-wsg-mode],[data-wsg-save-goal],[data-wsg-act],[data-ws4-save],[data-ws4-act],[data-wsx-open],[data-wsx-act],[data-wstool-save],[data-wstool-open],[data-wstool-saveas],[data-wstool-rename],[data-wstool-delete],[data-wsjrn-add],[data-wsjrn-act],[data-wsjrn-cancel],[data-wsfund-open],[data-wsre-add],[data-wsre-act],[data-wsre-cancel],[data-wsre-back],[data-wsre-tl-add],[data-wsmenu],[data-wssi-menu],[data-wsdoc-open],[data-wsrecv-add],[data-wsrecv-act],[data-wsrecv-cancel],[data-wsrecv-pay-save],[data-wsrecv-pay-cancel],[data-wsrecv-pay-full],[data-wsrecv-paydel],[data-wsrecv-filter],[data-wsloan-cmp],[data-wsb2-save],[data-wsb2-open],[data-wsre-more-toggle],[data-wsap-add],[data-wsap-act],[data-wsap-cancel],[data-wsh-lock],[data-ws-sync-retry],[data-wsccy-confirm],[data-wsnew-focus],[data-wsmse-capopen],[data-wscap-menu],[data-wscap-dash],[data-wsdoc-dash],[data-ws-recover]')
       : null;
     if (!t) return;
     const capMenu = t.getAttribute('data-wscap-menu');
@@ -24801,6 +24805,7 @@ function _wshWireOnce() {
     const docOpen = t.getAttribute('data-wsdoc-open');
     if (docOpen) { _wsOpenTool(_wsToolActive, docOpen); return; }
     if (t.hasAttribute('data-wsg-create')) { _wsgCreate(); return; }
+    if (t.hasAttribute('data-wsg-usereal')) { _wsgUseReal(t); return; }
     const dq = t.getAttribute('data-wsg-dash');
     // Cierre de utilidad · B3 — estos dos botones NO estaban en el selector delegado de arriba, así que
     // «Añadir al Dashboard» y «Ahora no» no hacían nada. Y publicar dice lo que ha pasado.
@@ -28334,7 +28339,11 @@ function _wsbSeedBaseFromPortfolio() {
   try {
     if (_wsbEditId) return;
     const p = _wsbParams();
-    if (p.baseMode === 'imported' || _wsNumOrNull(p.baseManual) != null) return;
+    // v912 · M9 — una base TOMADA del Panel en una comparación sin guardar se pone al día con el total de
+    // HOY (antes se quedaba con «Total del Panel · 8 dic, 10:40» indefinidamente). Una base que escribió el
+    // usuario (`baseFrom` se borra al teclear) o un documento guardado no se tocan nunca.
+    if (p.baseMode === 'imported') return;
+    if (_wsNumOrNull(p.baseManual) != null && p.baseFrom !== 'portfolio') return;
     const ccy = _wsCcyCode(p.currency);
     if (!ccy || typeof baseCurrency === 'undefined' || ccy !== String(baseCurrency).toUpperCase()) return;
     const val = (typeof _aurixAssessValuationCompleteness === 'function') ? _aurixAssessValuationCompleteness() : null;
@@ -28544,13 +28553,21 @@ function _wsbYl(y) {
 function _wsbInheritText(p) {
   return `${_intccEsc(t('wsb_p_ret'))}: ${_intccEsc(_wsFormatInputNumber(p.ret))}% · ${_intccEsc(t('wsb2_common'))}`;
 }
+function _wsbShortMoney(v) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return '—';
+  try {
+    const c = _wsCcyCode(_wsbDocCcy()) || 'EUR';
+    return new Intl.NumberFormat((typeof lang !== 'undefined' && lang === 'en') ? 'en-US' : 'es-ES', { style: 'currency', currency: c, notation: 'compact', maximumFractionDigits: 1 }).format(n);
+  } catch (_) { return _wsMoney(n); }
+}
 // Simple pure-SVG comparative bar chart (baseline + 3 scenarios). No libraries.
 function _wsbChartHtml(baselineProj, results, years) {
   const esc = _intccEsc;
   const bars = [{ label: t('wsb_axis_now'), v: baselineProj, base: true }]
     .concat(results.map(s => ({ label: s.id, v: s.projected, base: false })));
   const max = Math.max.apply(null, bars.map(b => b.v).concat([1]));
-  const W = 320, H = 150, pad = 22, gap = 18;
+  const W = 320, H = 160, pad = 24, gap = 18;
   const bw = (W - pad * 2 - gap * (bars.length - 1)) / bars.length;
   let rects = '';
   bars.forEach((b, i) => {
@@ -28559,6 +28576,8 @@ function _wsbChartHtml(baselineProj, results, years) {
     const y = H - pad - h;
     rects += `<rect class="wsb-bar${b.base ? ' is-base' : ''}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="5"/>`;
     rects += `<text class="wsb-bar-x" x="${(x + bw / 2).toFixed(1)}" y="${(H - 6).toFixed(1)}" text-anchor="middle">${esc(b.label)}</text>`;
+    // v912 · M9 — cada barra dice su cifra (antes eran alturas sin valor).
+    rects += `<text class="wsb-bar-v" x="${(x + bw / 2).toFixed(1)}" y="${Math.max(10, y - 4).toFixed(1)}" text-anchor="middle">${esc(_wsbShortMoney(b.v))}</text>`;
   });
   return `
     <svg class="wsb-chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(String(t('wsb_chart_title') || '').replace('{yl}', _wsbYl(years)))}">
@@ -29626,6 +29645,7 @@ function _wsgCcy(g) { return _wsCcyCode(g && g.currency); }
 function _wsgMoney(g, v, signed) { return _wsMoneyIn(v, _wsgCcy(g), signed); }
 function _wsgGlyph(g) { const c = _wsgCcy(g); return c ? _aurixCurrencyGlyph(c) : ''; }
 function _wsgThisYear() { try { return new Date().getFullYear(); } catch (_) { return 2026; } }
+function _wsgThisMonth0() { try { return new Date().getMonth(); } catch (_) { return 0; } }
 function _wsgGoalsRaw() { return _wshReadStore(_WSH_GOALS_KEY); }
 function _wsgGoals() { return _wsgGoalsRaw().filter(g => g && !g.deletedAt); }
 function _wsgSaveAll(list) { return _wshWriteStore(_WSH_GOALS_KEY, list); }
@@ -29682,6 +29702,34 @@ const _WSG_SOLVER_MAX_MONTHS = 1200;
 // La tasa SUPUESTA de un objetivo, en porcentaje anual, o null si no hay ninguna.
 // Null no es cero: significa «el usuario no ha supuesto rentabilidad», y por eso la
 // superficie puede decir «sin rentabilidad supuesta» en vez de callarlo.
+// v912 · M14 — «Usar mi patrimonio»: rellena la cantidad actual con el total financiero de HOY (inmuebles fuera,
+// como el Panel), sólo si el objetivo está en tu moneda y la valoración está completa. Es un gesto del usuario:
+// la cifra queda escrita y editable, no se mueve sola después.
+function _wsgRealWealthForGoal(g) {
+  try {
+    const c = _wsgCcy(g);
+    if (!c || typeof baseCurrency === 'undefined' || c !== String(baseCurrency).toUpperCase()) return null;
+    const val = (typeof _aurixAssessValuationCompleteness === 'function') ? _aurixAssessValuationCompleteness() : null;
+    if (!val || !val.totalActive || !val.complete) return null;
+    const v = (typeof investableValueBase === 'function') ? investableValueBase() : null;
+    return (Number.isFinite(v) && v > 0) ? Math.round(v * 100) / 100 : null;
+  } catch (_) { return null; }
+}
+function _wsgUseRealHtml(g) {
+  const v = _wsgRealWealthForGoal(g);
+  if (v == null) return '';
+  return `<button type="button" class="wsg-usereal" data-wsg-usereal="${_intccEsc(g.id)}">${_intccEsc(t('wsg_use_real')(_wsgMoney(g, v)))}</button>`;
+}
+function _wsgUseReal(btn) {
+  const id = btn.getAttribute('data-wsg-usereal');
+  const g = _wsgWorking[id] || _wsgGet(id); if (!g) return;
+  const v = _wsgRealWealthForGoal(g); if (v == null) return;
+  const card = btn.closest('.wsg-card');
+  const input = card && card.querySelector('[data-wsg-input="current"][data-wsg-id="' + String(id).replace(/"/g, '') + '"]');
+  if (!input) return;
+  input.value = _wsFormatInputNumber(String(v));
+  _wsgOnInput(input);
+}
 function _wsgAssumedRatePct(goal) {
   const g = goal || {};
   const declared = (typeof _wsNumOrNull === 'function') ? _wsNumOrNull(g.ret) : null;
@@ -29793,7 +29841,9 @@ function calculateGoalProgress(goal, currentWealth) {
     // saber que existe: aportando algo, cualquier meta finita se alcanza.
     if (months == null && monthly > 0) beyondHorizon = true;
   }
-  const etaYear = months != null ? thisYear + Math.ceil(months / 12) : null;
+  // v912 (revisión) — el año de llegada cuenta desde el MES en curso: en enero, 1 mes es este año, no el
+  // siguiente. Antes `thisYear + ceil(months/12)` sólo acertaba en diciembre y contradecía al plazo en meses.
+  const etaYear = months != null ? thisYear + Math.floor(((_wsgThisMonth0()) + Math.max(0, Math.ceil(months))) / 12) : null;
   let requiredMonthly = null, projectedAtDate = null, gapAtDate = null, state;
   if (years != null) {
     const N = monthsToDate != null ? monthsToDate : years * 12;
@@ -29845,18 +29895,28 @@ function _wsgReading(goal, prog) {
   }
   // no-date: hay tiempo estimado y se publica como estimación, no como cumplimiento.
   return prog.months != null
-    ? t('wsg_read_ontrack_years')(Math.max(1, Math.ceil(prog.months / 12)))
+    ? t('wsg_read_ontrack_span')(_wsgSpan(prog.months))
     : t('wsg_read_nodate');
 }
 
+// v912 · M14 — el plazo en años Y meses (antes se redondeaba hacia arriba a años: 13 meses decía «2 años»).
+function _wsgSpan(months) {
+  const m = Math.max(1, Math.ceil(Number(months) || 0)), y = Math.floor(m / 12), r = m % 12;
+  const en = (typeof lang !== 'undefined' && lang === 'en');
+  const Y = n => en ? `${n} ${n === 1 ? 'year' : 'years'}` : `${n} ${n === 1 ? 'año' : 'años'}`;
+  const M = n => en ? `${n} ${n === 1 ? 'month' : 'months'}` : `${n} ${n === 1 ? 'mes' : 'meses'}`;
+  if (!y) return M(r);
+  if (!r) return Y(y);
+  return en ? `${Y(y)} and ${M(r)}` : `${Y(y)} y ${M(r)}`;
+}
 // WS.5A P6 — live "Resultado" preview on the create form (real-time, no save).
 function _wsgPreviewHtml(prog) {
   const esc = _intccEsc;
   const sm = _wsgStateMeta(prog.state);
-  const years = (prog.months != null && prog.state !== 'reached') ? Math.max(1, Math.ceil(prog.months / 12)) : null;
+  const span = (prog.months != null && prog.state !== 'reached') ? _wsgSpan(prog.months) : null;
   const rows = [
     { label: t('wsh_goal_progress'), value: prog.target > 0 ? prog.pct + '%' : '—' },
-    { label: t('wsg_r_years'), value: prog.state === 'reached' ? t('ws4_done') : (years != null ? t('wsp_unit_years')(years) : '—') },
+    { label: t('wsg_r_years'), value: prog.state === 'reached' ? t('ws4_done') : (span != null ? span : '—') },
   ];
   if (prog.requiredMonthly != null) rows.push({ label: t('wsg_r_required'), value: formatBase(prog.requiredMonthly) + t('ws4_permonth') });
   return `
@@ -30301,8 +30361,10 @@ function _renderGoals() {
         <div class="wsg-card-edit">
           ${isSync
             ? `<div class="wsg-sync-note">${esc(real.hasReal ? t('wsg_sync_on')(formatBase(real.wealth)) : t('ws4_sync_none'))}</div>`
-            : `<label class="ws4-field"><span class="ws4-field-name">${esc(t('wsg_r_current'))}</span><span class="ws4-field-input"><input class="ws4-num" type="text" inputmode="decimal" autocomplete="off" data-wsg-input="current" data-wsg-id="${esc(g.id)}" value="${esc(_wsFormatInputNumber(g.current))}" min="0" step="1000">${_wsFieldUnitHtml(_wsgGlyph(g), true)}</span></label>`}
+            : `<label class="ws4-field"><span class="ws4-field-name">${esc(t('wsg_r_current'))}</span><span class="ws4-field-input"><input class="ws4-num" type="text" inputmode="decimal" autocomplete="off" data-wsg-input="current" data-wsg-id="${esc(g.id)}" value="${esc(_wsFormatInputNumber(g.current))}" min="0" step="1000">${_wsFieldUnitHtml(_wsgGlyph(g), true)}</span>${_wsgUseRealHtml(g)}</label>`}
           <label class="ws4-field"><span class="ws4-field-name">${esc(t('wsg_f_monthly'))}</span><span class="ws4-field-input"><input class="ws4-num" type="text" inputmode="decimal" autocomplete="off" data-wsg-input="monthly" data-wsg-id="${esc(g.id)}" value="${esc(_wsFormatInputNumber(g.monthly))}" min="0" step="50">${_wsFieldUnitHtml(_wsgGlyph(g), true)}</span></label>
+          ${/* v912 · M14 — la rentabilidad que el cálculo ya admitía (`g.ret`) y no se podía escribir: sin ella
+                el objetivo se proyectaba sólo con lo aportado. A la vista y editable; vacía = sin suponer nada. */''}<label class="ws4-field"><span class="ws4-field-name">${esc(t('wsg_f_ret'))}</span><span class="ws4-field-input"><input class="ws4-num" type="text" inputmode="decimal" autocomplete="off" data-wsg-input="ret" data-wsg-id="${esc(g.id)}" value="${esc(g.ret != null && g.ret !== '' ? _wsFormatInputNumber(g.ret) : '')}" placeholder="${esc(_WSG_ZERO_RETURN_TYPES.indexOf(String(g.type)) !== -1 ? '0' : '—')}">${_wsFieldUnitHtml('%')}</span></label>
         </div>
         <div class="wsg-out" data-wsg-out>${_wsgCardOutHtml(g, prog)}</div>
         ${_wsFundBlockHtml(g)}
@@ -64829,7 +64891,7 @@ function updateCategoryCards() {
 
     // Zona de agarre: decorativa para el lector de pantalla (un control dentro de un <button>
     // no es válido); el teclado reordena con Alt+flechas sobre la propia tarjeta.
-    return `<button class="cat-card${isEmpty ? ' cat-card--empty' : ''}${(!isEmpty && dist.nonInvestable) ? ' cat-card--excluded' : ''}" data-type="${type}"${isEmpty ? ' aria-disabled="true"' : ''} aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight" aria-describedby="dashReorderHint">
+    return `<button class="cat-card${isEmpty ? ' cat-card--empty' : ''}${(!isEmpty && dist.nonInvestable) ? ' cat-card--excluded' : ''}" data-type="${type}" style="--cat:${m.color}"${isEmpty ? ' aria-disabled="true"' : ''} aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight" aria-describedby="dashReorderHint">
       <span class="dash-grip" aria-hidden="true" title="${t('dash_grip')}"><svg viewBox="0 0 10 16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.3"/><circle cx="7.5" cy="3" r="1.3"/><circle cx="2.5" cy="8" r="1.3"/><circle cx="7.5" cy="8" r="1.3"/><circle cx="2.5" cy="13" r="1.3"/><circle cx="7.5" cy="13" r="1.3"/></svg></span>
       ${catStatusHtml}
       <div class="cat-card-content">
