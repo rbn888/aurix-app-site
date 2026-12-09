@@ -102,8 +102,8 @@
     //     app.js) is detectable: if tickCount freezes, the event loop is blocked.
     //   • a second visible stamp line confirms the timer was actually registered.
     (function() {
-      var BUILD = 'v917-movil-membresia';
-      var APPJS_V = '877';
+      var BUILD = 'v916-arriba-buscador';
+      var APPJS_V = '876';
       var HTML_TS = '2026-07-09T00:00:00Z';
       var T0 = (new Date()).getTime();
       window.AURIX_BUILD = BUILD;
@@ -480,7 +480,7 @@
        reshaping (FOUT) when the real font swaps in. -->
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;900&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=877">
+  <link rel="stylesheet" href="styles.css?v=876">
 </head>
 <body style="background:#040507">
 
@@ -1805,7 +1805,7 @@
        `defer` so its absence (e.g. CDN miss) never blocks app boot;
        AurixChartCore checks readiness before using it. -->
   <script defer src="vendor/lightweight-charts-4.2.0/lightweight-charts.standalone.production.js" integrity="sha384-OK7vELvjHdhUFi31JYioPIcRHTROLdcDa6ZsNWgvgLaKj+9JqhU0Ad8g4wz3CXjA"></script>
-  <script defer src="services/aurix-chart-core.js?v=26"></script>
+  <script defer src="services/aurix-chart-core.js?v=25"></script>
   <!-- CHART-3: historical data adapter layer. Pure infra — no UI consumer.
        Loads `defer` so boot stays uninterrupted; safe even if absent. -->
   <script defer src="services/chart-adapters.js?v=5"></script>
@@ -1825,7 +1825,7 @@
   <script defer src="services/portfolio-net-worth.js?v=4"></script>
   <script defer src="services/portfolio-reconstruction-adapter.js?v=1"></script>
   <script>try{if(window.__AURIX_BOOT){window.__AURIX_BOOT.appJsRequested=true;window.__AURIX_BOOT.mark('app_js_requested');}}catch(_){}</script>
-  <script src="app.js?v=877"
+  <script src="app.js?v=876"
     onload="try{if(window.__AURIX_BOOT){window.__AURIX_BOOT.appJsLoaded=true;window.__AURIX_BOOT.mark('app_js_loaded');}}catch(_){}"
     onerror="try{if(window.__AURIX_BOOT){window.__AURIX_BOOT.appJsLoadError=true;window.__AURIX_BOOT.mark('app_js_load_error');window.__AURIX_BOOT.errors.push('app.js failed to load (network/404/parse)');}}catch(_){}"></script>
   <!-- AURIX-WEALTH-ENGINE-1: pure derived-financials façade (window.wealthEngine).
@@ -2095,18 +2095,6 @@
           </div>
           <div class="plan-card-body">
             <p class="plan-card-desc" id="planOfferDesc" data-i18n="settingsFounderDesc">Acceso anticipado, herramientas avanzadas y ventajas premium.</p>
-            <!-- v916+ · M16 — qué cambia frente a Free, en una lista corta y verificable (cada punto exige Premium en el código). -->
-            <div class="plan-compare">
-              <div class="plan-compare-col is-premium">
-                <p class="plan-compare-h" data-i18n="planCmpPremH">Premium añade</p>
-                <ul class="plan-compare-list">
-                  <li data-i18n="planCmpPrem1">Inteligencia completa: qué mueve tu patrimonio y «¿Y si…?»</li>
-                  <li data-i18n="planCmpPrem2">Herramientas de Espacio con tus planes guardados</li>
-                  <li data-i18n="planCmpPrem3">Tus planes, a la vista en el Panel</li>
-                  <li data-i18n="planCmpPrem4">Informe semanal y mensual de tu patrimonio</li>
-                </ul>
-              </div>
-            </div>
             <button type="button" class="btn-submit btn-submit--plan" id="planFounderCta" data-i18n="settingsFounderCta">Conocer Aurix Premium</button>
           </div>
         </div>
