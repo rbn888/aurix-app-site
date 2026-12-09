@@ -661,7 +661,7 @@ try { if (typeof window !== 'undefined') _aurixInstallDiagnosticsShare(window); 
 // APPJS_V y que el `app.js?v=` que index solicita. Si se queda atrás, `executedVersion`
 // nunca iguala a `expected`, la coherencia es imposible y el aviso "nueva versión
 // disponible" se queda fijo para siempre por muchas recargas que haga el usuario.
-try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '870'; } catch (_) {}
+try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '869'; } catch (_) {}
 
 // ── OWNER ÚNICO DEL AVISO "NUEVA VERSIÓN DISPONIBLE" ────────────────────────────
 // Esta app NO tiene Service Worker: todas las referencias a `navigator.serviceWorker` sólo
@@ -5420,8 +5420,7 @@ const T = {
     mkt_owned_suggest:      'De tu patrimonio',
     mkt_owned_suggest_lead: 'Aún no sigues ningún activo. Estos ya los tienes: toca la estrella para seguirlos.',
     mkt_quote_na:    'Cotización no disponible',
-    mkt_quoted_in:   c => `Convertido de ${c}`,
-    mkt_native_price: v => `= ${v} en origen`,
+    mkt_quoted_in:   c => `Cotiza en ${c}`,
     mkt_unit_oz:     'por onza troy',
     mkt_unit_bbl:    'por barril',
     mkt_unit_mmbtu:  'por MMBtu',
@@ -5492,7 +5491,6 @@ const T = {
     addQtyLabel:      u => u ? `Cantidad a añadir (${u})` : 'Cantidad a añadir',
     addQtyLabelBase:  'Cantidad a añadir',
     txOpValue:        'Valor de la operación',
-    adTxCcyNote:      c => `Precios en ${c}, la moneda en que cotiza el activo.`,
     addQtyLabelCash:  'Importe a añadir',
     newTotalQty:      'Nueva cantidad total',
     newTotalValue:    'Nuevo valor total',
@@ -7186,7 +7184,6 @@ const T = {
     wsfc_cta:          'Descubrir Espacio completo',
     // La espera mientras el servidor resuelve el plan. No afirma NADA del plan.
     wsfc_pending:      'Preparando tu espacio de trabajo…',
-    intel_pending:     'Preparando tu análisis…',
     // ── §B · «TUS PLANES» EN EL DASHBOARD ────────────────────────────────────
     // Ninguna etiqueta nombra un PERIODO: «este mes» exigiría un selector que el
     // Presupuesto todavía no tiene, y nombrarlo sería inventarlo.
@@ -9369,8 +9366,7 @@ const T = {
     mkt_owned_suggest:      'From your wealth',
     mkt_owned_suggest_lead: 'You are not following any asset yet. You already own these: tap the star to follow them.',
     mkt_quote_na:    'Quote not available',
-    mkt_quoted_in:   c => `Converted from ${c}`,
-    mkt_native_price: v => `= ${v} at source`,
+    mkt_quoted_in:   c => `Quoted in ${c}`,
     mkt_unit_oz:     'per troy ounce',
     mkt_unit_bbl:    'per barrel',
     mkt_unit_mmbtu:  'per MMBtu',
@@ -9437,7 +9433,6 @@ const T = {
     addQtyLabel:      u => u ? `Quantity to add (${u})` : 'Quantity to add',
     addQtyLabelBase:  'Quantity to add',
     txOpValue:        'Transaction value',
-    adTxCcyNote:      c => `Prices in ${c}, the currency the asset trades in.`,
     addQtyLabelCash:  'Amount to add',
     newTotalQty:      'New total quantity',
     newTotalValue:    'New total value',
@@ -10764,7 +10759,6 @@ const T = {
     wsfc_eg:           'For example: work out a mortgage payment, prepare this month’s budget or see how far you are from a goal.',
     wsfc_cta:          'Explore the full Workspace',
     wsfc_pending:      'Preparing your workspace…',
-    intel_pending:     'Preparing your analysis…',
     wspl_title:           'Your plans',
     wspl_continue:        'Continue',
     wspl_menu:            'More options',
@@ -13092,7 +13086,6 @@ async function _aurixResyncFromRemote(reason) {
     if (decision.apply === 'remote' && isValidPortfolioData(remote)) {
       const flat = convertFromNewToFlat(remote.assets, remote.holdings, _aurixLegacyFallbackById());
       assets = flat;
-      try { _aurixPrevAssetCount = Array.isArray(assets) ? assets.length : 0; } catch (_) {}   // v910 · tampoco al sincronizar
       // A remote-originated RESET is a legitimate reduction → use the destructive 'remote-reset'
       // context so the integrity lock permits clearing local; otherwise a non-reducing 'remote-sync'.
       const _ctx = (decision.reason === 'remote-reset') ? 'remote-reset' : 'remote-sync';
@@ -60213,26 +60206,11 @@ function _aurixAssetTeardown() {
 // Es la MISMA regla que ya usaba el enlace cripto → histórico de Yahoo en Market
 // (HOTFIX MARKET-CRYPTO-HISTORY); aquí vive una sola vez para que las dos fichas
 // entreguen al adaptador la misma identidad. No decide proveedor: sólo traduce.
-// v910 · M2 — Yahoo NO usa `TICKER-USD` para todas las cripto: cuando el ticker colisiona añade un número
-// (UNI → UNI7083-USD) y alguna se renombró (RNDR → RENDER-USD). Con el ticker desnudo daba 502
-// «yahoo_http_404» en 13 filas de Market y un error de consola por fila. Cada alias está COMPROBADO el 09-12
-// contra el endpoint real Y contra el precio que la app ya muestra (CoinGecko): mismo activo, mismo precio.
-const _AURIX_YAHOO_CRYPTO_ALIAS = Object.freeze({
-  UNI: 'UNI7083-USD', APT: 'APT21794-USD', GRT: 'GRT6719-USD', IMX: 'IMX10603-USD', COMP: 'COMP5692-USD',
-  MIOTA: 'IOTA-USD', RNDR: 'RENDER-USD', SUI: 'SUI20947-USD', PEPE: 'PEPE24478-USD', GMX: 'GMX11857-USD',
-});
-// Sin equivalente fiable en Yahoo: su par devuelve OTRO activo (MATIC → POL tras la migración, FTM → Sonic,
-// FXS → FRAX, una estable). No se pide: una fila sin mini gráfico es honesta; la curva de otra moneda, no.
-const _AURIX_YAHOO_CRYPTO_NONE = Object.freeze(['MATIC', 'FTM', 'FXS']);
 function _aurixCryptoPairSymbol(item) {
   const it  = item || {};
   const raw = String(it.marketSymbol || it.symbol || it.ticker || '').trim().toUpperCase();
   if (!raw) return '';
   if (/-USD$/.test(raw)) return raw;                              // ya viene como par
-  const _al = (typeof _AURIX_YAHOO_CRYPTO_ALIAS !== 'undefined') ? _AURIX_YAHOO_CRYPTO_ALIAS : null;
-  const _no = (typeof _AURIX_YAHOO_CRYPTO_NONE !== 'undefined') ? _AURIX_YAHOO_CRYPTO_NONE : null;
-  if (_al && _al[raw]) return _al[raw];
-  if (_no && _no.indexOf(raw) >= 0) return '';
   return /^[A-Z0-9]{2,10}$/.test(raw) ? raw + '-USD' : '';
 }
 function _aurixAssetPickAdapter(asset) {
@@ -61370,23 +61348,6 @@ function _aurixMktRenderHead(vm, opts) {
       } catch (_) {}
     }
     else priceEl.innerHTML = '—<span class="intcc-sr-only">' + _intccEsc(t('mkt_quote_na')) + '</span>';
-    // v910 · H6/M10 — el precio está en TU moneda; si el instrumento cotiza en otra, se enseña también el
-    // original para que la conversión se pueda comprobar (oro 3.501 € = 3.800,70 US$). Sólo presentación.
-    const natEl = document.getElementById('mktPrvNative');
-    if (natEl) {
-      const _it = _aurixMktItem || {}, _ccy = String(_it.currency || '').toUpperCase(), _v = Number(pr.current.value);
-      const _show = _pxOk && _ccy && /^[A-Z]{3}$/.test(_ccy) && _ccy !== String(baseCurrency).toUpperCase()
-        && !(typeof _aurixMktIsIndex === 'function' && _aurixMktIsIndex(_it.type)) && Number.isFinite(_v) && _v > 0;
-      let _txt = '';
-      if (_show) {
-        try {
-          const _loc = (typeof lang !== 'undefined' && lang === 'en') ? 'en-US' : 'es-ES';
-          const _dec = _v < 1 ? 4 : 2;
-          _txt = t('mkt_native_price')(new Intl.NumberFormat(_loc, { style: 'currency', currency: _ccy, useGrouping: 'always', minimumFractionDigits: _dec, maximumFractionDigits: _dec }).format(_v));
-        } catch (_) { _txt = ''; }
-      }
-      natEl.textContent = _txt; natEl.hidden = !_txt;
-    }
   }
 
   // ── VARIACIÓN (nivel 2) ────────────────────────────────────────────────────
@@ -61527,8 +61488,7 @@ function _aurixMktPickAdapter(item) {
   // separador se deja intacto.
   if (tp === 'crypto') {
     const bare = String(sym).toUpperCase();
-    if (/^[A-Z0-9]{2,10}$/.test(bare)) sym = _aurixCryptoPairSymbol({ symbol: bare });   // v910 · M2 — alias comprobados
-    if (!sym) return null;                                                                 // sin equivalente fiable: sin petición
+    if (/^[A-Z0-9]{2,10}$/.test(bare)) sym = bare + '-USD';
   }
   // Ronda 7 · R7-01 — una fila de lista con el símbolo normalizado pide la cotización con bolsa de la que
   // salió su precio (Yahoo da 404 con IWDA, y con EQQQ devuelve OTRO producto). Ver _aurixMktListedSymbol.
@@ -63683,6 +63643,7 @@ async function _refreshPricesImpl() {
 // ── Animated count-up for total value ─────────────────────
 let _countUpRaf      = null;
 let _countUpCurrent  = null;   // last value we displayed (in base currency)
+const _AURIX_HERO_SEEN_KEY = 'aurix_hero_seen';   // v904 · sólo un «ya se vio» de pestaña, nunca una cifra
 
 // ── Animated count-up for the detail view hero value ──────
 let _heroRaf         = null;
@@ -63720,14 +63681,40 @@ try { if (typeof window !== 'undefined') { let _fitRaf = 0; window.addEventListe
 function countUpTotalValue(targetBase) {
   totalValueEl.classList.remove('skeleton'); totalValueEl.removeAttribute('aria-hidden');
 
-  // Primera pintura: la cifra REAL con un fundido corto. v910 · H4 — antes contaba desde 0 durante 1,2 s
-  // la primera vez en cada pestaña: «0,00 €» y una docena de patrimonios falsos por el camino. Ningún
-  // fotograma enseña una cifra que no sea la tuya (v904 ya lo hacía así al recargar).
+  // First load: count up from 0 (gives the "live numbers waking up" feel)
   if (_countUpCurrent === null) {
-    _countUpCurrent = targetBase;
-    totalValueEl.textContent = formatBase(targetBase);
-    _applyValueSizeClass();
-    if (!reducedMotion) { totalValueEl.classList.remove('value-fade-in'); void totalValueEl.offsetWidth; totalValueEl.classList.add('value-fade-in'); }
+    _countUpCurrent = 0;
+    // v904 · SÓLO la primera vez en esta pestaña. Al recargar, la cifra ya la habías visto: contar otra
+    // vez desde 0 se leía como un salto del patrimonio. Aparece con un fundido corto, sin mover dígitos.
+    let _seenHero = false;
+    try { _seenHero = sessionStorage.getItem(_AURIX_HERO_SEEN_KEY) === '1'; sessionStorage.setItem(_AURIX_HERO_SEEN_KEY, '1'); } catch (_) {}
+    if (_seenHero && !reducedMotion) {
+      _countUpCurrent = targetBase;
+      totalValueEl.textContent = formatBase(targetBase);
+      _applyValueSizeClass();
+      totalValueEl.classList.remove('value-fade-in'); void totalValueEl.offsetWidth; totalValueEl.classList.add('value-fade-in');
+      return;
+    }
+    if (reducedMotion) {
+      _countUpCurrent = targetBase;
+      totalValueEl.textContent = formatBase(targetBase);
+      _applyValueSizeClass();
+      return;
+    }
+    const end      = targetBase;
+    _aurixFitHeroValue(formatBase(end));   // tamaño del texto FINAL desde el primer frame
+    const dur      = 1200;
+    const t0       = performance.now();
+    function easeOutFirst(t) { return 1 - Math.pow(1 - t, 2.5); }
+    _countUpCurrent = end;
+    (function step(now) {
+      // El timestamp de rAF es el INICIO del frame y puede ser anterior a t0: sin el suelo, el easing
+      // extrapola por debajo de 0 y el patrimonio aparecía un instante en negativo.
+      const p = Math.max(0, Math.min((now - t0) / dur, 1));
+      totalValueEl.textContent = formatBase(end * easeOutFirst(p));
+      if (p < 1) { _countUpRaf = requestAnimationFrame(step); }
+      else        { _countUpRaf = null; totalValueEl.textContent = formatBase(end); _applyValueSizeClass(); }
+    })(t0);
     return;
   }
 
@@ -63782,7 +63769,7 @@ function countUpTotalValue(targetBase) {
 }
 
 // Animates the detail-hero value element.
-// - First entry into a category  → the card's value at once, short fade (v910 · H5)
+// - First entry into a category  → count up from 0 (900ms)
 // - Subsequent price tick        → smooth interpolation (450ms) + color flash
 // Cancelled and reset whenever the user leaves the category view.
 function _animateHeroValue(el, target) {
@@ -63796,15 +63783,6 @@ function _animateHeroValue(el, target) {
     return;
   }
 
-  // v910 · H5 — al ENTRAR en la categoría la cifra es la de la tarjeta que se acaba de pulsar, sin contar desde
-  // 0 (Cripto «7.568,45 → 9.882,10», Inmuebles «0,87 → 1,00»: un patrimonio falso en cada fotograma). Fundido
-  // corto; la interpolación de abajo queda SÓLO para un cambio real de precio con la vista ya abierta.
-  if (isFirstEntry) {
-    _heroValueShown = target;
-    el.textContent = formatBase(target);
-    if (!reducedMotion) { el.classList.remove('value-fade-in'); void el.offsetWidth; el.classList.add('value-fade-in'); }
-    return;
-  }
   const start = isFirstEntry ? 0 : (_heroValueShown || 0);
   const dur   = isFirstEntry
     ? (reducedMotion ? 0 : 900)
@@ -65245,13 +65223,13 @@ function renderDetailHero(type, typeAssets) {
   heroEl.querySelector('.detail-hero-dot').style.background = m.color;
   heroEl.querySelector('.detail-hero-type').textContent     = m.label.toUpperCase();
 
-  // On category switch: reset hero animation so the new category paints its own value fresh
+  // On category switch: reset hero animation so it counts up from 0 for new category
   if (_detailChartType !== type) {
     if (_heroRaf) { cancelAnimationFrame(_heroRaf); _heroRaf = null; }
     _heroValueShown = null;
   }
 
-  // Value: exact on entry, smooth interpolation only on a real update
+  // Animated value: count-up from 0 on first entry, smooth interpolation on update
   _animateHeroValue(heroEl.querySelector('.detail-hero-value'), totalValue);
 
   // CATEGORY-HERO-PREMIUM-FINAL — populate the metadata rail. Captions
@@ -71016,16 +70994,6 @@ function _aurixIntelScheduleRefresh() {
   }, 600);
 }
 
-// v910 · H4 — TRES respuestas, como Workspace (`_wsPremiumShell`): mientras el plan no ha contestado NO se
-// afirma que el usuario es Free. Al recargar estando en Intelligence, un cliente Premium veía la portada con
-// «Análisis bloqueado» hasta que el servidor confirmaba su plan. `_aurixEntApplyToUi` repinta la pestaña en
-// cuanto contesta (también si contesta Free o si falla: entonces sí, la portada, fail-closed).
-function _aurixIntelligencePendingHTML() {
-  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  return '<section class="aurix-intelligence-screen wsfc-pending" data-intel-view="pending" aria-busy="true">'
-    + '<div class="wsfc-pending-stage"><span class="wsfc-pending-spinner" aria-hidden="true"></span>'
-    + '<p class="wsfc-pending-text">' + esc(t('intel_pending')) + '</p></div></section>';
-}
 function renderIntelligenceTab() {
   // La firma material con la que se pinta: el refresco compara contra ÉSTA.
   try { _intelRefreshSig = _aurixIntelMaterialSig(); } catch (_) {}
@@ -71038,7 +71006,6 @@ function renderIntelligenceTab() {
   // sin lectura válida todavía) ve el preview real de INT.PREVIEW.V1; con
   // intelligence.full=true se ve la superficie completa. El preview es el fallback
   // fail-closed, no una pantalla de bloqueo.
-  if (!hasFeature('intelligence.full') && _aurixPlanPending()) return _aurixIntelligencePendingHTML();   // v910 · H4 — ver _aurixIntelligencePendingHTML
   if (!hasFeature('intelligence.full')) return _aurixIntelligencePreviewHTML();
   // INT.1 — premium deterministic portfolio intelligence layer. Reads only
   // existing data (snapshot + distributions); no new APIs, no AI, no external
@@ -81383,9 +81350,6 @@ function render(animate = false) {
   });
 
   if (activeAssets().length === 0) {
-    // v910 · H4 — con sesión y la cartera aún sin cargar, «Empieza creando tu cartera» es FALSO para quien
-    // tiene activos (se veía si el servidor tardaba más que el splash). Esqueleto hasta saberlo.
-    if (_aurixPortfolioUnresolved()) { _aurixPaintCardSkeleton(); return; }
     _applyEmptyStateForCategory(null);
     assetsListEl.appendChild(emptyStateEl);
     return;
@@ -86269,16 +86233,6 @@ function openAssetDetailModal(assetId) {
     txSection.style.display = '';
     const txs = asset.transactions || [];
     txList.dataset.assetId = assetId;
-    // v910 · M10 — los precios de las operaciones están en la moneda del ACTIVO (lo que se pagó por unidad).
-    // Si no es la tuya se dice UNA vez, en vez de mezclar US$ y € sin explicarlo; no se convierten al cambio
-    // de hoy porque eso no es lo que costaron.
-    const _ccyNote = document.getElementById('adTxCcyNote');
-    if (_ccyNote) {
-      const _ac = String(assetCurr || 'USD').toUpperCase();
-      const _show = txs.length > 0 && _ac !== String(baseCurrency || '').toUpperCase();
-      _ccyNote.textContent = _show ? t('adTxCcyNote')(_ac) : '';
-      _ccyNote.hidden = !_show;
-    }
     if (!txs.length) {
       txList.innerHTML = `<div class="ad-tx-empty">${t('noTransactions')}</div>`;
     } else {
@@ -87412,12 +87366,6 @@ document.getElementById('appRoot').style.opacity = '0';
 // dashboard's first paint to data readiness — the regression that caused this
 // incident is now structurally impossible on mobile.
 let _aurixRenderContractApplied = false;
-// v910 · H4 — ¿hay sesión pero la cartera de la cuenta todavía no se ha cargado en este arranque? Mientras
-// sea así, nada puede afirmar «0 activos» ni «cartera vacía». Sin sesión (o ya cargada) ⇒ false.
-function _aurixPortfolioUnresolved() {
-  try { if (window.__aurixBootReady && window.__aurixBootReady.portfolio) return false; } catch (_) { return false; }
-  return _aurixHasCachedSession();
-}
 function _aurixHasCachedSession() {
   // Synchronous best-effort: a Supabase auth token in localStorage means the user is
   // (very likely) signed in, so revealing the shell first won't flash before a login
@@ -87468,11 +87416,6 @@ if (typeof window !== 'undefined') { window._aurixApplyRenderContract = _aurixAp
 // Apply NOW — app.js loads at the end of <body> so the shell DOM is parsed and the
 // nav listeners are already bound; the shell is interactive the instant it appears.
 _aurixApplyRenderContract();
-// v910 · H4 — ESCRITORIO. El HTML trae la tarjeta «Empieza creando tu cartera» dentro de la lista y en
-// escritorio nadie la sustituía hasta el primer render con datos: si el servidor tardaba más que el splash
-// (tope de 4,5 s), un cliente con activos veía la invitación a crear su cartera. Con sesión, la lista nace
-// como esqueleto (el mismo del móvil) y el primer render real lo retira (`_aurixClearCardSkeleton`).
-try { if (!_aurixRenderContractApplied && _aurixHasCachedSession() && location.pathname.indexOf('login') < 0) _aurixPaintCardSkeleton(); } catch (_) {}
 
 // ── AURIX-READY-FIRST-1 (SPEC 3.2) ──────────────────────────────────────────
 // READY GATE: the premium splash (#bootLoader) must clear ONLY when the first
@@ -87673,9 +87616,6 @@ function _aurixPreloadBootIcons() {
     try { if (window.__AURIX_BOOT) window.__AURIX_BOOT.mark('portfolio_fx_done'); } catch (_) {}
     // CRITICAL-FIX: salvage orphaned holdings (never drop) + recover metadata from legacy mirror.
     assets = convertFromNewToFlat(portfolioData.assets, portfolioData.holdings, _aurixLegacyFallbackById());
-    // v910 · H4 — lo que trae la cuenta NO es un «primer activo»: sin esto, en un navegador limpio el primer
-    // save() veía 0 → N y celebraba «Perfecto — tu portfolio ha empezado.» a quien ya tenía cartera.
-    try { _aurixPrevAssetCount = Array.isArray(assets) ? assets.length : 0; } catch (_) {}
     if (portfolioData.assets.length > 0) {
       // P0-DATA-INTEGRITY-LOCK — 'boot-load' is a non-destructive context: the guard blocks this
       // reconciliation write if it would REDUCE the last-good local set (e.g. a BTC-less remote
@@ -87841,10 +87781,6 @@ function _aurixPreloadBootIcons() {
   } catch (e) {
     console.error('[BOOT ERROR]', e);
     _aurixMaybeFinishBoot(true);
-    // v910 · H4 (revisión) — un arranque roto no puede dejar el esqueleto para siempre si HAY cartera local:
-    // se pinta lo que se tiene. Sin activos locales se queda el esqueleto (no se sabe si la cuenta está vacía,
-    // así que no se afirma «Empieza creando tu cartera»).
-    try { if (typeof activeAssets === 'function' && activeAssets().length > 0) { window.__aurixBootReady.portfolio = true; _aurixClearCardSkeleton(); render(true); } } catch (_) {}
     if (!window.location.pathname.includes('login.html')) {
       // SPEC POST-LOGIN-BOUNCE.03 — a boot EXCEPTION is NOT proof of a lost session. Route through the
       // guarded owner: if getSession still has the session (the common case right after login), the
@@ -89965,13 +89901,6 @@ function _aurixRenderMenuIdentity() {
   if (nameEl) nameEl.textContent = _aurixMenuDisplayName();
   if (badgeEl) {
     const granted = _aurixAccessGranted();
-    // v910 · H4 — plan sin contestar todavía: el distintivo NO dice «FREE» a un cliente de pago (se veía en
-    // la carga en frío). Queda vacío y sin acción hasta que el servidor contesta (`_aurixEntApplyToUi`).
-    if (!granted && _aurixPlanPending()) {
-      badgeEl.setAttribute('data-tier', 'pending'); badgeEl.removeAttribute('data-access');
-      badgeEl.textContent = ''; badgeEl.removeAttribute('data-premium-cta'); badgeEl.removeAttribute('data-premium-source');
-      return;
-    }
     // Con acceso concedido el badge dice el acceso que se USA (Premium) y no vende lo
     // que ya se tiene; el plan contratado sigue en Ajustes.
     const tier = granted ? 'premium' : _aurixMenuTier();
@@ -92583,12 +92512,6 @@ function hasFeature(featureKey) {
   return _aurixEnt.features[featureKey] === true;       // booleano estricto
 }
 function _aurixEntLoaded() { return _aurixEnt.loaded === true; }
-// v910 · H4 — «el servidor todavía no ha dicho qué plan tiene esta sesión». Con sesión, sin respuesta y sin
-// error. Mientras sea así ninguna superficie puede afirmar Free (ni Premium): espera neutra.
-function _aurixPlanPending() {
-  try { if (_aurixEnt.loaded === true || _aurixEnt.error) return false; } catch (_) { return false; }
-  try { return typeof _aurixHasCachedSession === 'function' && _aurixHasCachedSession(); } catch (_) { return false; }
-}
 // REVALIDACIÓN. B2 declara que un deny global ('*', allowed=false) es ABSOLUTO, y en
 // el cliente no lo era: la carga ocurría UNA vez por carga de página, así que un PWA
 // abierto desde ayer conservaba el acceso indefinidamente después de que soporte
@@ -93277,7 +93200,6 @@ function _settingsPopulate() {
   // Membership tier chips (plan card + the new Cuenta "Membresía" row).
   ['settingsTierChip', 'settingsAccountTier'].forEach(id => {
     const chip = document.getElementById(id);
-    if (chip && !_aurixAccessGranted() && _aurixPlanPending()) { chip.setAttribute('data-tier', 'pending'); chip.textContent = ''; chip.removeAttribute('data-access'); return; }   // v910 · H4
     if (chip) {
       const tk = plan.tier;
       chip.setAttribute('data-tier', tk);
@@ -97492,17 +97414,7 @@ function _aurixRecEstimate(a, r, date) {
   if (date && date !== _aurixRecYmd(new Date())) return { price: null, qty: null };
   const px = Number(a && a.price);
   if (!(Number.isFinite(px) && px > 0)) return { price: null, qty: null };
-  // v910 · M10 — importe en tu moneda → moneda del activo, con el MISMO tipo que valora la cartera y sólo si
-  // es real y actual (como el precio de compra, v890). Sin tipo real no se propone cantidad: se pide.
-  const ac = String(a.assetCurrency || 'USD').toUpperCase(), rc = _aurixRecCcy(a, r);
-  let amt = Number(r.amount);
-  if (rc !== ac) {
-    if (!(typeof _aurixFxLiveBetween === 'function' && _aurixFxLiveBetween(rc, ac))) return { price: px, qty: null };
-    const kA = toBase(1, ac), kR = toBase(1, rc);
-    if (!(Number.isFinite(kA) && kA > 0 && Number.isFinite(kR) && kR > 0)) return { price: px, qty: null };
-    amt = amt * kR / kA;
-  }
-  return { price: px, qty: amt / px };
+  return { price: px, qty: Number(r.amount) / px };
 }
 // CONFIRMAR — misma ruta que una compra sobre una posición existente (app.js · «existing» del alta).
 function aurixRecConfirm(assetId, date, qty, price) {
@@ -97556,11 +97468,9 @@ function aurixRecSave(assetId, cfg) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || isNaN(new Date(start + 'T00:00:00').getTime())) return false;
   const prev = a.recurring;
   const today = _aurixRecYmd(new Date());
-  // v910 · M10 — la moneda en la que el usuario ESCRIBIÓ el importe (la que vio en la etiqueta).
-  const ccy = /^[A-Z]{3}$/.test(String(cfg && cfg.ccy || '')) ? String(cfg.ccy) : _aurixRecCcy(a, prev);
   a.recurring = {
     id: (prev && prev.id) || ('r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
-    amount, ccy, freq, day,
+    amount, freq, day,
     start: prev ? (start > today ? start : today) : start,
     paused: false,
     dismissed: (prev && prev.dismissed) || {},
@@ -97577,14 +97487,8 @@ function aurixRecRemove(assetId) {
   delete a.recurring;
   return true;
 }
-// v910 · M10 — el importe de la aportación es TU dinero: se escribe y se enseña en tu moneda base (`r.ccy`).
-// Los calendarios de antes no llevan `ccy` y siguen en la moneda del activo, tal como se guardaron.
-function _aurixRecCcy(a, r) {
-  const c = String((r && r.ccy) || (a && a.assetCurrency) || 'USD').toUpperCase();
-  return /^[A-Z]{3}$/.test(c) ? c : 'USD';
-}
-function _aurixRecMoney(a, n, r) {
-  try { return formatCurrency(n, _aurixRecCcy(a, r !== undefined ? r : (a && a.recurring))); } catch (_) { return String(n); }
+function _aurixRecMoney(a, n) {
+  try { return formatCurrency(n, String(a.assetCurrency || 'USD').toUpperCase()); } catch (_) { return String(n); }
 }
 function _aurixRecSummary(a) {
   const r = a && a.recurring; if (!r) return '';
@@ -97634,14 +97538,14 @@ function _aurixRecClose(id) {
 function aurixRecOpenEditor(assetId) {
   const a = (Array.isArray(assets) ? assets : []).find(x => x && x.id === assetId);
   if (!a || !_aurixRecSupported(a)) return;
-  const r = a.recurring || null, ccy = r ? _aurixRecCcy(a, r) : String(baseCurrency || 'EUR').toUpperCase();   // v910 · M10
+  const r = a.recurring || null, ccy = String(a.assetCurrency || 'USD').toUpperCase();
   const freq = r ? r.freq : 'monthly';
   const wdOpts = t('rec_wd').map((n, i) => `<option value="${i}"${r && r.freq === 'weekly' && Number(r.day) === i ? ' selected' : ''}>${escHtml(n)}</option>`).join('');
   const html = `
     <div class="manage-head"><div class="manage-id"><span class="manage-name">${escHtml(t('rec_title'))}</span><span class="manage-ticker">${escHtml(getDisplayName(a))}</span></div>
       <button class="manage-x" type="button" data-rec-close aria-label="${escHtml(t('rec_cancel'))}">&times;</button></div>
     <p class="rec-intro">${escHtml(t('rec_intro'))}</p>
-    <form class="rec-form" novalidate data-ccy="${escHtml(ccy)}">
+    <form class="rec-form" novalidate>
       <label class="rec-f"><span>${escHtml(t('rec_amount')(ccy))}</span>
         <input class="rec-in" name="amount" type="text" inputmode="decimal" autocomplete="off" value="${escHtml(r ? _aurixRecNumStr(Number(r.amount), 2) : '')}"></label>
       <label class="rec-f"><span>${escHtml(t('rec_freq'))}</span>
@@ -97675,7 +97579,7 @@ function aurixRecOpenEditor(assetId) {
   form.addEventListener('submit', e => {
     e.preventDefault();
     const w = form.freq.value === 'weekly';
-    const ok = aurixRecSave(assetId, { amount: _aurixRecReadNum(form.amount), ccy: form.dataset.ccy, freq: form.freq.value,
+    const ok = aurixRecSave(assetId, { amount: _aurixRecReadNum(form.amount), freq: form.freq.value,
       day: w ? Number(form.weekday.value) : Number(form.day.value), start: form.start.value });
     if (ok !== true) { ov.querySelector('.rec-err').textContent = errOf(ok); return; }
     _aurixRecClose('recEditorOverlay');
@@ -97694,7 +97598,7 @@ async function aurixRecOpenPending(skipSync) {
   const rows = list.map((o, i) => {
     const a = o.asset, ccy = String(a.assetCurrency || 'USD').toUpperCase(), est = _aurixRecEstimate(a, o.r, o.date);
     return `<li class="rec-row" data-rec-i="${i}">
-      <div class="rec-row-h"><b>${escHtml(getDisplayName(a))}</b><span>${escHtml(_aurixRecDateLabel(o.date))} · ${escHtml(_aurixRecMoney(a, Number(o.r.amount), o.r))}</span></div>
+      <div class="rec-row-h"><b>${escHtml(getDisplayName(a))}</b><span>${escHtml(_aurixRecDateLabel(o.date))} · ${escHtml(_aurixRecMoney(a, Number(o.r.amount)))}</span></div>
       <div class="rec-row-f">
         <label class="rec-f"><span>${escHtml(t('rec_qty'))}${est.qty ? ` <i>${escHtml(t('rec_est'))}</i>` : ''}</span>
           <input class="rec-in" data-rec-qty type="text" inputmode="decimal" autocomplete="off" placeholder="${est.qty ? '' : escHtml(t('rec_fill'))}" value="${escHtml(_aurixRecNumStr(est.qty, 6))}"></label>
