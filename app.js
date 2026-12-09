@@ -661,7 +661,7 @@ try { if (typeof window !== 'undefined') _aurixInstallDiagnosticsShare(window); 
 // APPJS_V y que el `app.js?v=` que index solicita. Si se queda atrás, `executedVersion`
 // nunca iguala a `expected`, la coherencia es imposible y el aviso "nueva versión
 // disponible" se queda fijo para siempre por muchas recargas que haga el usuario.
-try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '873'; } catch (_) {}
+try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '874'; } catch (_) {}
 
 // ── OWNER ÚNICO DEL AVISO "NUEVA VERSIÓN DISPONIBLE" ────────────────────────────
 // Esta app NO tiene Service Worker: todas las referencias a `navigator.serviceWorker` sólo
@@ -5533,7 +5533,7 @@ const T = {
     darWeightShort: 'Peso',
     darChangeLabel: '24 h',
     // AURIX-ASSET-DETAIL-1
-    'ad.back': 'Volver', 'ad.manage': 'Gestionar', 'ad.buy': 'Comprar', 'ad.sell': 'Vender',
+    'ad.back': 'Volver', 'ad.openDetail': n => 'Ver ' + n, 'ad.manage': 'Gestionar', 'ad.buy': 'Comprar', 'ad.sell': 'Vender',
     'ad.viewTx': 'Ver transacciones', 'ad.delete': 'Eliminar activo',
     'ad.qty': 'Cantidad', 'ad.avgBuy': 'Precio medio de compra', 'ad.gainLoss': 'Ganancia / Pérdida', 'ad.weightCat': 'Peso en categoría',
     'ad.evolution': 'Evolución', 'ad.history': 'Historial', 'ad.insights': 'Insights', 'ad.insufficient': 'Histórico insuficiente',
@@ -6379,6 +6379,7 @@ const T = {
     intv8_dep_choose: 'Elegir dependencia',
     intv5_sim_total: 'Tu patrimonio invertible pasaría a', intv5_sim_total_now: 'Tu patrimonio invertible hoy:',
     intv9_lead: 'Mueve la barra: simula que una parte de tu cartera sube o baja y mira cuánto valdría todo.', intv9_cmp_title: 'Compara tus tres dependencias', intv9_row_w: w => `Pesa el ${w}`, intv9_col_w: 'Peso', intv9_col_total: 'Mueve tu total', intv9_col_money: 'En dinero',
+    intv10_title: 'Tu patrimonio, en otras medidas', intv10_lead: v => `Lo que vale hoy tu patrimonio invertible (${v}), contado de otra forma:`, intv10_gold_u: 'onzas de oro', intv10_gold_s: g => `unos ${g} gramos`, intv10_btc_u: 'bitcoin', intv10_btc_s: v => `1 bitcoin = ${v}`, intv10_spy_u: 'participaciones del S&P 500 (SPY)', intv10_px: v => `a ${v} cada una`, intv10_foot: 'Con precios de mercado de hoy: cambia cada día.',
     intv9_whatif_title: '¿Y si…?', intv9_today: 'Hoy', intv9_scenario: 'Escenario', intv9_presets: 'Movimientos rápidos', intv9_hero_now: 'Tu patrimonio invertible hoy', intv9_hero_from: v => `Tu patrimonio invertible pasaría de ${v} a`, intv9_hero_why_asset: (n, w, m, i, up) => `${n} pesa el ${w} de tu patrimonio invertible: por eso ${up ? 'una subida' : 'una caída'} del ${m} en ${n} mueve tu total un ${i}.`, intv9_hero_why_group: (n, w, m, i, up) => `Tus tres mayores inversiones pesan el ${w} de tu patrimonio invertible: por eso ${up ? 'una subida' : 'una caída'} del ${m} en ellas mueve tu total un ${i}.`, intv9_hero_why_class: (n, w, m, i, up) => `${n} pesa el ${w} de tu patrimonio invertible: por eso ${up ? 'una subida' : 'una caída'} del ${m} en todo ${n} mueve tu total un ${i}.`,
     intv5_sim_aria: 'Movimiento simulado', intv5_sim_less: 'Bajar 5 puntos', intv5_sim_more: 'Subir 5 puntos',
     intv5_if_top1_down: (n, p) => `Si ${n} bajara un ${p}`, intv5_if_top1_up: (n, p) => `Si ${n} subiera un ${p}`, intv5_if_top1_flat: n => `Si ${n} no cambiara`,
@@ -7887,6 +7888,7 @@ const T = {
     monthlyIncome:     'Ingresos mensuales',
     totalMonthlyIncome:'Ingresos mensuales totales',
     noIncome:          'Sin ingresos',
+    reWhyExcluded:     'Tus inmuebles se muestran aparte y no suman a tu patrimonio invertible: su valor lo estimas tú, no cotiza y no se vende en un clic. Así el total refleja lo que puedes mover hoy.',
     // Insights misc strings
     defaultPortfolio:  'la cartera',
     oneAsset:          'un activo',
@@ -9482,7 +9484,7 @@ const T = {
     darWeightShort: 'Weight',
     darChangeLabel: '24h',
     // AURIX-ASSET-DETAIL-1
-    'ad.back': 'Back', 'ad.manage': 'Manage', 'ad.buy': 'Buy', 'ad.sell': 'Sell',
+    'ad.back': 'Back', 'ad.openDetail': n => 'Open ' + n, 'ad.manage': 'Manage', 'ad.buy': 'Buy', 'ad.sell': 'Sell',
     'ad.viewTx': 'View transactions', 'ad.delete': 'Delete asset',
     'ad.qty': 'Quantity', 'ad.avgBuy': 'Average buy price', 'ad.gainLoss': 'Gain / Loss', 'ad.weightCat': 'Weight in category',
     'ad.evolution': 'Evolution', 'ad.history': 'History', 'ad.insights': 'Insights', 'ad.insufficient': 'Insufficient history',
@@ -10206,6 +10208,7 @@ const T = {
     intv8_dep_choose: 'Choose dependency',
     intv5_sim_total: 'Your investable wealth would be', intv5_sim_total_now: 'Your investable wealth today:',
     intv9_lead: 'Move the bar: simulate part of your portfolio rising or falling and see what everything would be worth.', intv9_cmp_title: 'Compare your three dependencies', intv9_row_w: w => `Weighs ${w}`, intv9_col_w: 'Weight', intv9_col_total: 'Moves your total', intv9_col_money: 'In money',
+    intv10_title: 'Your wealth, in other measures', intv10_lead: v => `What your investable wealth (${v}) is worth today, counted another way:`, intv10_gold_u: 'ounces of gold', intv10_gold_s: g => `about ${g} grams`, intv10_btc_u: 'bitcoin', intv10_btc_s: v => `1 bitcoin = ${v}`, intv10_spy_u: 'S&P 500 shares (SPY)', intv10_px: v => `at ${v} each`, intv10_foot: 'At today’s market prices: it changes every day.',
     intv9_whatif_title: 'What if…?', intv9_today: 'Today', intv9_scenario: 'Scenario', intv9_presets: 'Quick moves', intv9_hero_now: 'Your investable wealth today', intv9_hero_from: v => `Your investable wealth would go from ${v} to`, intv9_hero_why_asset: (n, w, m, i, up) => `${n} is ${w} of your investable wealth: so a ${m} ${up ? 'rise' : 'fall'} in ${n} moves your total ${i}.`, intv9_hero_why_group: (n, w, m, i, up) => `Your three largest investments are ${w} of your investable wealth: so a ${m} ${up ? 'rise' : 'fall'} in them moves your total ${i}.`, intv9_hero_why_class: (n, w, m, i, up) => `${n} is ${w} of your investable wealth: so a ${m} ${up ? 'rise' : 'fall'} across ${n} moves your total ${i}.`,
     intv5_sim_aria: 'Simulated move', intv5_sim_less: 'Down 5 points', intv5_sim_more: 'Up 5 points',
     intv5_if_top1_down: (n, p) => `If ${n} fell ${p}`, intv5_if_top1_up: (n, p) => `If ${n} rose ${p}`, intv5_if_top1_flat: n => `If ${n} did not change`,
@@ -11428,6 +11431,7 @@ const T = {
     monthlyIncome:     'Monthly income',
     totalMonthlyIncome:'Total monthly income',
     noIncome:          'No income',
+    reWhyExcluded:     'Your properties are shown apart and do not count towards your investable wealth: you estimate their value, they are not quoted and cannot be sold in a click. That way the total reflects what you can move today.',
     // Insights misc strings
     defaultPortfolio:  'portfolio',
     oneAsset:          'one asset',
@@ -79690,6 +79694,64 @@ function _intv5SimInit(root) {
   (root || document).querySelectorAll('.intv5-sim').forEach(card => _intv5SimApply(card, Number(card.getAttribute('data-shock')) || _INTV5_SIM.start, false));
 }
 
+// ── v914 · TU PATRIMONIO, EN OTRAS MEDIDAS ───────────────────────────────────
+// Una lectura nueva cada día y que se entiende sin explicación: lo que vale HOY tu patrimonio invertible
+// expresado en onzas de oro, bitcoin y participaciones del S&P 500 (SPY). Precios REALES del mismo endpoint
+// que usa la app (`/prices/snapshot`), en USD, con caché de 5 min; una medida sin precio fiable no se pinta
+// y sin ninguna, la card no existe. Divide el MISMO total que el hero (investableValueUSD) entre el precio.
+let _intv10Px = { at: 0, loading: false, failed: false, px: null };
+const _INTV10_SYMBOLS = Object.freeze([
+  { id: 'gold', sym: 'GC=F' }, { id: 'btc', sym: 'BTC' }, { id: 'spy', sym: 'SPY' },
+]);
+function _intv10Ensure() {
+  if (_intv10Px.loading || (Date.now() - _intv10Px.at) < 5 * 60e3) return;
+  _intv10Px.loading = true;
+  fetch(`${PRICES_PROXY}/snapshot?symbols=${encodeURIComponent(_INTV10_SYMBOLS.map(x => x.sym).join(','))}`, { signal: AbortSignal.timeout(8000) })
+    .then(r => r.ok ? r.json() : null)
+    .then(j => {
+      const px = {};
+      (j && Array.isArray(j.snapshot) ? j.snapshot : []).forEach(row => {
+        const def = _INTV10_SYMBOLS.find(x => x.sym === String(row.requested || row.symbol || '').toUpperCase());
+        const v = Number(row.price);
+        if (def && Number.isFinite(v) && v > 0 && String(row.currency || 'USD').toUpperCase() === 'USD' && !row.stale) px[def.id] = v;
+      });
+      _intv10Px = { at: Date.now(), loading: false, failed: !Object.keys(px).length, px };
+      try { const el = document.querySelector('.intv10-units'); if (el) el.outerHTML = _intv10UnitsHtml(_intccEsc) || ''; } catch (_) {}
+    })
+    .catch(() => { _intv10Px = { at: Date.now(), loading: false, failed: true, px: null }; try { const el = document.querySelector('.intv10-units'); if (el) el.remove(); } catch (_) {} });
+}
+function _intv10Num(v, dec) {
+  try { return new Intl.NumberFormat((typeof lang !== 'undefined' && lang === 'en') ? 'en-US' : 'es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(v); } catch (_) { return String(v); }
+}
+function _intv10UnitsHtml(esc) {
+  // Sólo sobre una valoración COMPLETA: con un activo sin precio, `investableValueUSD` lo salta en silencio
+  // y la card dividiría un total parcial como si fuera el patrimonio entero.
+  const _val = (typeof _aurixAssessValuationCompleteness === 'function') ? _aurixAssessValuationCompleteness() : null;
+  if (!_val || !_val.totalActive || !_val.complete) return '';
+  const tot = (typeof investableValueUSD === 'function') ? Number(investableValueUSD()) : NaN;
+  if (!(Number.isFinite(tot) && tot > 0)) return '';
+  _intv10Ensure();
+  if (_intv10Px.failed) return '';
+  const px = _intv10Px.px;
+  const tiles = [];
+  if (px) {
+    if (px.gold) { const oz = tot / px.gold; tiles.push({ id: 'gold', ico: '◆', big: _intv10Num(oz, oz < 10 ? 2 : 1), unit: _intv4T('intv10_gold_u'), sub: _intv4T('intv10_gold_s', _intv10Num(oz * 31.1035, 0)) }); }
+    if (px.btc)  { const b = tot / px.btc;  tiles.push({ id: 'btc', ico: '₿', big: _intv10Num(b, b < 1 ? 3 : 2), unit: _intv4T('intv10_btc_u'), sub: _intv4T('intv10_btc_s', formatBase(toBase(px.btc, 'USD'))) }); }
+    if (px.spy)  { const n = tot / px.spy;  tiles.push({ id: 'spy', ico: '▲', big: _intv10Num(n, n < 10 ? 1 : 0), unit: _intv4T('intv10_spy_u'), sub: _intv4T('intv10_px', formatBase(toBase(px.spy, 'USD'))) }); }
+    if (!tiles.length) return '';
+  }
+  const body = px
+    ? tiles.map(x => `<div class="intv10-tile is-${x.id}"><span class="intv10-ico" aria-hidden="true">${x.ico}</span><p class="intv10-big">${esc(x.big)}</p><p class="intv10-unit">${esc(x.unit)}</p><p class="intv10-sub">${esc(x.sub)}</p></div>`).join('')
+    : '<div class="intv10-tile is-skel"></div><div class="intv10-tile is-skel"></div><div class="intv10-tile is-skel"></div>';
+  return `
+    <section class="intcc-card intv10-units"${px ? '' : ' aria-busy="true"'}>
+      <h3 class="intcc-card-title" tabindex="-1">${esc(_intv4T('intv10_title'))}</h3>
+      <p class="intv10-lead">${esc(_intv4T('intv10_lead', formatBase(toBase(tot, 'USD'))))}</p>
+      <div class="intv10-grid">${body}</div>
+      <p class="intv21-foot">${esc(_intv4T('intv10_foot'))}</p>
+    </section>`;
+}
+
 function _renderIntelligenceCommandCenter() {
   const snap = (typeof _aurixHealthSnapshot === 'function') ? _aurixHealthSnapshot() : null;
   const esc  = _intccEsc;
@@ -80279,6 +80341,7 @@ function _renderIntelligenceCommandCenter() {
             Hoy forman la fila de lectura (⅔ | ⅓); Dependencias, a ancho completo. */''}
       ${memoryHtml}
       ${mattersHtml}
+      ${(typeof _intv10UnitsHtml === 'function') ? _intv10UnitsHtml(esc) : ''}
       ${scenHtml}
       ${moversHtml}
       ${structureHtml}
@@ -81611,12 +81674,15 @@ function render(animate = false) {
     const rentLabel = t('rentSuffix');
     const bannerEl = document.createElement('div');
     bannerEl.className = 'rent-banner' + (totalRentBase > 0 ? '' : ' rent-banner--zero');
+    // v914 · M7 — el porqué de que no sumen, en una línea; y la renta sólo cuando la hay (antes un
+    // rótulo «INGRESOS MENSUALES» encima de «Sin ingresos» parecía el encabezado de una tabla).
+    const reWhy = `<p class="re-why">${t('reWhyExcluded')}</p>`;
     bannerEl.innerHTML = totalRentBase > 0
       ? `<span class="rent-banner-label">${t('monthlyIncome')}</span>
          <span class="rent-banner-value">+${formatBase(totalRentBase)}${rentLabel}</span>`
-      : `<span class="rent-banner-label">${t('monthlyIncome')}</span>
-         <span class="rent-banner-zero">${t('noIncome')}</span>`;
-    assetsListEl.appendChild(bannerEl);
+      : '';
+    if (totalRentBase > 0) assetsListEl.appendChild(bannerEl);
+    assetsListEl.insertAdjacentHTML('beforeend', reWhy);
   }
 
   const categoryValue = activeCategory
@@ -81652,8 +81718,11 @@ function render(animate = false) {
       ? valueBase * (asset.prevPrice / asset.price)
       : null;
 
+    // v914 · M7 — un inmueble no tiene ticker: el suyo sale del nombre («Prueba» → «PRUE») y parecía un
+    // símbolo de bolsa. Lleva el icono de casa.
     const badgeText = isGold
       ? `${asset.karat}K`
+      : asset.type === 'real_estate' ? '⌂'
       : escHtml(asset.ticker.toUpperCase().slice(0, 4));
 
     // Type label (translated)
@@ -81788,9 +81857,10 @@ function render(animate = false) {
       const darSubHtml = `<span class="dar-qty">${escHtml(subParts.join(' · '))}</span>${darRentHtml}`;
 
       const row = document.createElement('div');
-      row.className    = 'detail-asset-row';
+      row.className    = 'detail-asset-row' + (isRE ? '' : ' is-openable');
       row.dataset.type    = asset.type;
       row.dataset.assetId = asset.id;
+      if (!isRE) { row.tabIndex = 0; row.setAttribute('role', 'link'); row.setAttribute('aria-label', t('ad.openDetail')(getDisplayName(asset))); }
       row.innerHTML = `
         ${buildBadgeHtml(asset, badgeText, 'dar-badge')}
         <div class="dar-info">
@@ -85777,7 +85847,22 @@ assetsListEl.addEventListener('click', e => {
         commit();
       }
     });
+    return;
   }
+
+  // v914 · M5 — pulsar una fila de la categoría ABRE EL DETALLE del activo (su gráfico e historia);
+  // «Gestionar» queda como acción aparte. Abrir el detalle no cambia nada, por eso ya no hace falta
+  // blindar la fila contra toques accidentales (AURIX-HOLDINGS-PREMIUM-UI-1). Inmuebles, no: su ficha es
+  // la de edición.
+  const darRow = e.target.closest('.detail-asset-row.is-openable');
+  if (darRow && !e.target.closest('button, a, input, select, textarea')) openAssetDetail(darRow.dataset.assetId);
+});
+assetsListEl.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const darRow = e.target && e.target.classList && e.target.classList.contains('is-openable') ? e.target : null;
+  if (!darRow) return;
+  e.preventDefault();
+  openAssetDetail(darRow.dataset.assetId);
 });
 
 // ── Base currency toggle (menu) ─────────────────────────────
@@ -90546,7 +90631,7 @@ const watchlistStore = (() => {
   function _defaultList() {
     return (Array.isArray(assets) ? assets : [])
       .filter(a => a.qty > 0)
-      .map(a => a.sym || a.name);
+      .map(a => _aurixWlOwnedKey(a));
   }
 
   function _persist() { localStorage.setItem(KEY, JSON.stringify(_list)); }
@@ -90892,6 +90977,59 @@ if (typeof window !== 'undefined' && _aurixIsDebugHost()) {
 // (curated catalog) → placeholder (ticker only, "—" price). The
 // editor row is fully removable in every case so users can always
 // take control of seeded items.
+// v914 · M4 — LA CLAVE CON LA QUE UNA POSICIÓN ESTÁ EN SEGUIMIENTO es la de la estrella de Mercado
+// (`normalizeSymbol` del ticker; el oro, XAU). Todo Seguimiento buscaba por `sym || name`, que casi ningún
+// activo tiene: tus propias posiciones salían como «—» aunque Aurix tenía su precio.
+function _aurixWlOwnedKey(a) {
+  if (!a) return '';
+  return normalizeSymbol(a.ticker || a.marketSymbol || a.sym || a.name || '');
+}
+// La posición que corresponde a una clave de la lista. Primero por ticker; si no, por NOMBRE: las listas
+// antiguas se guardaron con `sym || name` y, como los activos no tienen `sym`, con el nombre («Bitcoin»).
+// Sin este segundo paso tu propia posición pasaría a «Sugerencia» y el panel te la ofrecería duplicada.
+function _aurixWlFindOwned(key) {
+  const list = Array.isArray(assets) ? assets : [];
+  if (!key) return null;
+  const k = normalizeSymbol(key);
+  return list.find(x => x && _aurixWlOwnedKey(x) === k)
+      || list.find(x => x && x.name && (x.name === key || normalizeSymbol(x.name) === k))
+      || null;
+}
+function _aurixWlIsFollowed(a) {
+  if (!a) return false;
+  const ok = _aurixWlOwnedKey(a);
+  return (ok && watchlistStore.includes(ok)) || (!!a.name && (watchlistStore.includes(a.name) || watchlistStore.includes(normalizeSymbol(a.name))));
+}
+// La cotización que Seguimiento ya resolvió para un activo que NO tienes; si no hay, se pide (la misma ruta
+// que Mercado) y el Panel se repinta cuando llega. Nunca un precio inventado: 0 = «cargando».
+function _aurixWlExtraCcy(k) {
+  const x = (typeof _aurixWlExtra !== 'undefined') ? _aurixWlExtra.get(normalizeSymbol(k)) : null;
+  if (!x) return null;
+  const raw = (x.currency == null || x.currency === '') ? 'USD' : String(x.currency);
+  return /^[A-Z]{3}$/.test(raw) ? raw : null;   // «GBp» (peniques) no es una divisa: nunca se trata como GBP
+}
+// Reintentos POR CLAVE (un contador global se agotaba en la sesión y la fila se quedaba en «—»).
+const _aurixWlPanelRetry = new Map();
+function _aurixWlKnownPrice(key, onName) {
+  try {
+    const k = normalizeSymbol(key);
+    const x = (typeof _aurixWlExtra !== 'undefined') ? _aurixWlExtra.get(k) : null;
+    if (x) {
+      if (onName && x.name) onName(x.name);
+      const v = Number(x.price != null ? x.price : x.current_price);
+      // La cotización viene en la divisa de SU bolsa (IWDA.AS en EUR, peniques en Londres): sólo se usa si
+      // esa divisa es ISO y convertible; si no, «—». `_aurixWlFmt` la formatea en esa misma divisa.
+      const ccy = _aurixWlExtraCcy(k);
+      if (Number.isFinite(v) && v > 0 && ccy && Number.isFinite(toBase(v, ccy))) return v;
+      if (typeof _aurixWlRefresh === 'function' && Date.now() - (x._wlTs || 0) > 60e3) _aurixWlRefresh(k, x);
+    } else if (typeof _aurixWlResolve === 'function') {
+      _aurixWlResolve(k);
+    }
+    const _n = _aurixWlPanelRetry.get(k) || 0;
+    if (_n < 3) { _aurixWlPanelRetry.set(k, _n + 1); setTimeout(() => { try { if (typeof window !== 'undefined' && typeof window.renderWatchlist === 'function') window.renderWatchlist(); } catch (_) {} }, 4000); }
+  } catch (_) {}
+  return 0;
+}
 function _aurixWatchlistRows() {
   const wl = (typeof getWatchlist === 'function') ? getWatchlist() : [];
   if (!wl.length) return [];
@@ -90899,13 +91037,13 @@ function _aurixWatchlistRows() {
   if (Array.isArray(assets)) {
     for (const a of assets) {
       if (!a) continue;
-      const k = a.sym || a.name;
+      const k = _aurixWlOwnedKey(a);
       if (k) ownedByKey.set(k, a);
     }
   }
   const out = [];
   for (const key of wl) {
-    const owned = ownedByKey.get(key);
+    const owned = ownedByKey.get(key) || _aurixWlFindOwned(key);
     if (owned) {
       out.push({
         key,
@@ -90928,6 +91066,7 @@ function _aurixWatchlistRows() {
           type   = m.type || 'asset';
         }
       }
+      if (!(priced > 0)) priced = _aurixWlKnownPrice(key, n => { name = n || name; });   // v914 · M4
     } catch (_) {}
     out.push({
       key,
@@ -90948,8 +91087,11 @@ function _aurixWatchlistRows() {
 function _aurixWlFmt(key, value) {
   let ccy = 'USD';
   try {
-    const a = (Array.isArray(assets) ? assets : []).find(x => x && String(x.ticker || '').toUpperCase() === String(key || '').toUpperCase());
-    if (a && a.type !== 'crypto' && a.assetCurrency) ccy = String(a.assetCurrency).toUpperCase();
+    // v914 · M4 — la posición por la MISMA búsqueda que la fila (SAN.MC guardada como «SAN»); si no la
+    // tienes, la divisa de la cotización resuelta (antes se suponía USD y un precio en EUR se convertía).
+    const a = _aurixWlFindOwned(key);
+    if (a) { if (a.type !== 'crypto' && a.assetCurrency) ccy = String(a.assetCurrency).toUpperCase(); }
+    else { const c = _aurixWlExtraCcy(key); if (c) ccy = c; }
   } catch (_) {}
   return formatDisplay(value, ccy);
 }
@@ -90961,16 +91103,11 @@ const marketStore = (() => {
   let _timer        = null;
 
   // Random walk with momentum — 32 pts, organic, no straight segments
+  // v914 · M3 — historia INICIAL PLANA. Antes era un paseo aleatorio (`Math.random`): el minigráfico de una
+  // fila sin datos dibujaba una subida o una bajada inventadas. Plano no afirma dirección; la línea se
+  // forma con los precios reales que van llegando.
   function _genInitialHistory(base) {
-    let v = base;
-    const out = [];
-    for (let i = 0; i < 32; i++) {
-      const drift    = (Math.random() - 0.5) * base * 0.002;
-      const momentum = i > 1 ? (out[i - 1] - out[i - 2]) * 0.35 : 0;
-      v += drift + momentum;
-      out.push(v);
-    }
-    return out;
+    return new Array(32).fill(Number(base) || 0);
   }
 
   function _smooth(data) {
@@ -90982,7 +91119,7 @@ const marketStore = (() => {
   // Best seed for a key — uses assets[] if available
   function _seedFor(key) {
     if (Array.isArray(assets)) {
-      const a = assets.find(x => (x.sym || x.name) === key);
+      const a = _aurixWlFindOwned(key);
       if (a?.price > 0) return a.price;
     }
     return _prices[key]?.display ?? _prices[key]?.price ?? 100;
@@ -91176,7 +91313,7 @@ const marketStore = (() => {
   function syncFromRefresh() {
     if (!Array.isArray(assets)) return;
     watchlistStore.getWatchlist().forEach(key => {
-      const a = assets.find(x => (x.sym || x.name) === key);
+      const a = _aurixWlFindOwned(key);
       if (a?.price > 0) _set(key, a.price);
     });
   }
@@ -91185,18 +91322,18 @@ const marketStore = (() => {
   async function _pollCrypto() {
     if (!Array.isArray(assets)) return;
     const cryptos = watchlistStore.getWatchlist()
-      .map(key => assets.find(a => (a.sym || a.name) === key && a.type === 'crypto' && a.coinId))
+      .map(key => { const a = _aurixWlFindOwned(key); return (a && a.type === 'crypto' && a.coinId) ? { a, key } : null; })
       .filter(Boolean);
     if (!cryptos.length) return;
     try {
-      const coinIds = [...new Set(cryptos.map(a => a.coinId))];
+      const coinIds = [...new Set(cryptos.map(c => c.a.coinId))];
       const data    = await fetchLivePrices(coinIds);
       // Stagger per-asset to feel like real market data arriving
-      cryptos.forEach(a => {
+      cryptos.forEach(({ a, key }) => {
         const usd = data[a.coinId]?.usd;
         if (usd > 0) {
           const delay = Math.round(Math.random() * Math.random() * 120);
-          setTimeout(() => _set(a.sym || a.name, usd), delay);
+          setTimeout(() => _set(key, usd), delay);
         }
       });
     } catch {}
@@ -91286,13 +91423,13 @@ const marketStore = (() => {
     if (Array.isArray(assets)) {
       for (const a of assets) {
         if (!a) continue;
-        const k = a.sym || a.name;
+        const k = _aurixWlOwnedKey(a);
         if (k) ownedByKey.set(k, a);
       }
     }
     const rows = [];
     for (const key of keys) {
-      const owned = ownedByKey.get(key);
+      const owned = ownedByKey.get(key) || _aurixWlFindOwned(key);
       if (owned && owned.price > 0) {
         rows.push({ key, name: owned.name || key, price: owned.price, source: 'owned' });
         continue;
@@ -91307,6 +91444,10 @@ const marketStore = (() => {
             name   = m.name || key;
           }
         }
+        // v914 · M4 — sin Mercado abierto, la cotización que ya resolvió Seguimiento (o se pide una vez).
+        // Una posición TUYA que aún no tiene precio espera al suyo («—»): resolverla por clave podría traer
+        // otro instrumento con ese texto (una lista antigua guardó «Bitcoin», no «BTC»).
+        if (!(priced > 0) && !_aurixWlFindOwned(key)) priced = _aurixWlKnownPrice(key, n => { name = n || name; });
       } catch (_) {}
       rows.push({ key, name, price: priced, source: priced > 0 ? 'market' : 'placeholder' });
     }
@@ -91334,7 +91475,9 @@ const marketStore = (() => {
     const sig  = top.map(r => r.key + (r.source && r.source !== 'owned' ? ':s' : ':o'));
     const rows = [...content.querySelectorAll('.watchlist-row[data-key]')];
     if (rows.length === top.length &&
-        sig.every((s, i) => s === (rows[i]?.dataset.key + (rows[i]?.classList.contains('seeded') ? ':s' : ':o')))) return;
+        sig.every((s, i) => s === (rows[i]?.dataset.key + (rows[i]?.classList.contains('seeded') ? ':s' : ':o'))) &&
+        // v914 · M4 — una fila pintada con «—» cuyo precio YA se conoce no es «la misma estructura».
+        top.every((r, i) => !(r.price > 0) || (rows[i]?.querySelector('.watchlist-price')?.textContent || '—') !== '—')) return;
 
     const html = top.map(r => {
       const pd    = marketStore.getPrice(r.key);
@@ -91370,6 +91513,7 @@ const marketStore = (() => {
   }
 
   watchlistStore.subscribe(render);
+  try { if (typeof window !== 'undefined') window.renderWatchlist = renderWatchlist; } catch (_) {}   // v914 · M4
   render();
 })();
 
@@ -91390,8 +91534,8 @@ function _wlRenderBody() {
   const owned    = all.filter(r => r.source === 'owned');
   const virtuals = all.filter(r => r.source !== 'owned');
   owned.sort((a, b) => {
-    const av = a.price * (assets?.find(x => (x.sym || x.name) === a.key)?.qty || 0);
-    const bv = b.price * (assets?.find(x => (x.sym || x.name) === b.key)?.qty || 0);
+    const av = a.price * (_aurixWlFindOwned(a.key)?.qty || 0);
+    const bv = b.price * (_aurixWlFindOwned(b.key)?.qty || 0);
     return bv - av;
   });
   const tracked = [...owned, ...virtuals];
@@ -91471,7 +91615,7 @@ function _wlRenderPanel() {
 
   const query  = (document.getElementById('addAssetInput')?.value || '').toLowerCase();
   const hidden = Array.isArray(assets)
-    ? assets.filter(a => a.qty > 0 && !watchlistStore.includes(a.sym || a.name))
+    ? assets.filter(a => a.qty > 0 && !_aurixWlIsFollowed(a))
     : [];
   const filtered = hidden.filter(a =>
     !query ||
@@ -91484,7 +91628,7 @@ function _wlRenderPanel() {
       (hidden.length === 0 ? t('watchlistModalEmpty') : t('watchlistModalNoResults')) + '</div>';
   } else {
     results.innerHTML = filtered.map(a =>
-      '<div class="add-asset-result" data-key="' + (a.sym || a.name) + '">' +
+      '<div class="add-asset-result" data-key="' + _aurixWlOwnedKey(a) + '">' +
         '<span class="watchlist-modal-sym">'  + (a.sym  || '') + '</span>' +
         '<span class="watchlist-modal-name">' + (a.name || '') + '</span>' +
       '</div>'
