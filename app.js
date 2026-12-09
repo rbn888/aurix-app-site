@@ -661,7 +661,7 @@ try { if (typeof window !== 'undefined') _aurixInstallDiagnosticsShare(window); 
 // APPJS_V y que el `app.js?v=` que index solicita. Si se queda atrás, `executedVersion`
 // nunca iguala a `expected`, la coherencia es imposible y el aviso "nueva versión
 // disponible" se queda fijo para siempre por muchas recargas que haga el usuario.
-try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '875'; } catch (_) {}
+try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '874'; } catch (_) {}
 
 // ── OWNER ÚNICO DEL AVISO "NUEVA VERSIÓN DISPONIBLE" ────────────────────────────
 // Esta app NO tiene Service Worker: todas las referencias a `navigator.serviceWorker` sólo
@@ -33647,9 +33647,7 @@ function _wsReMoreHtml(r) {
             <span class="wsre-layer"><i>${esc(t('wsre_l_noi'))}</i><b>${esc((r.noiMonthlyTotal >= 0 ? '+' : '') + _wsMoney(r.noiMonthlyTotal))}</b></span>
             <span class="wsre-layer"><i>${esc(t('wsre_l_debt'))}</i><b>${esc('−' + _wsMoney(Math.abs(r.debtServiceMonthlyTotal)))}</b></span>
             <span class="wsre-layer is-total"><i>${esc(t('wsre_l_cf'))}</i><b class="${cfCls}">${esc((r.cashflowMonthly >= 0 ? '+' : '') + _wsMoney(r.cashflowMonthly))}</b></span>
-            ${''/* v915 · decisión del founder: la revalorización de un inmueble no se puede medir (el valor lo estima
-                  el usuario), así que la «apreciación latente» ya no se publica. Se sigue calculando y guardando
-                  en el documento (cero borrado de datos); sólo deja de pintarse. */}
+            ${r.valuesDeclared > 0 ? `<span class="wsre-layer is-latent"><i>${esc(t('wsre_l_appr'))}</i><b>${esc((r.appreciationTotal >= 0 ? '+' : '') + _wsMoney(r.appreciationTotal))}</b></span>` : ''}
           </div>
         </div>
       </div>
@@ -33658,6 +33656,7 @@ function _wsReMoreHtml(r) {
         <ul class="wstool-asm-list">
           <li>${esc(t('wsre_basis_yield'))}</li>
           <li>${esc(t('wsre_basis_debt'))}</li>
+          <li>${esc(t('wsre_basis_appr'))}</li>
           <li>${esc(r.valuesDeclared === r.count ? t('wsre_basis_declared_all') : String(t('wsre_basis_declared_some') || '').replace('{n}', String(r.valuesDeclared)).replace('{t}', String(r.count)))}</li>
           ${r.yieldCoversAll ? '' : `<li>${esc(String(t('wsre_basis_yield_partial') || '').replace('{n}', String(r.yieldCoverage)).replace('{t}', String(r.count)))}</li>`}
         </ul>
@@ -60699,8 +60698,7 @@ function _aurixCategoryPerfUpdateHeader(panel, type) {
   if (!changeEl) return;
   const key = String(type || '').toLowerCase();
   // Liquidity/cash: never fabricate investment performance (no yield/interest model exists).
-  // v915 · inmuebles: no cotizan y su revalorización no se mide — tampoco una cifra de rendimiento aquí.
-  if (key === 'cash' || key === 'liquidity' || key === 'real_estate') {
+  if (key === 'cash' || key === 'liquidity') {
     changeEl.className = 'category-perf-change is-flat';
     changeEl.textContent = t('categoryPerfNoMarket');
     return;
@@ -64662,7 +64660,6 @@ function buildCardVisual(type, typeAssets) {
 function _aurixCatReturnDisplay(type) {
   const key = String(type || '').toLowerCase();
   if (key === 'cash' || key === 'liquidity') return null;
-  if (key === 'real_estate') return null;   // v915 · sin revalorización medible no hay «% vs coste»
   let agg = null;
   try {
     const src = (typeof activeAssets === 'function') ? activeAssets() : [];
@@ -81791,9 +81788,7 @@ function render(animate = false) {
     else if (_mStatus === '24/7')   statusHtml = '<div class="market-status crypto">🟣 24/7</div>';
 
     // Per-asset P&L
-    // v915 · un inmueble no publica ganancia/pérdida: no sabemos cuánto se ha revalorizado (su valor lo
-    // estima el usuario) y un «+0,00 %» o un +40 % inventado parecerían medidos. Su rendimiento es la renta.
-    const pnlData = (asset.type === 'real_estate') ? null : assetPnLBase(asset);
+    const pnlData = assetPnLBase(asset);
     let pnlHtml = '';
     if (pnlData) {
       const pSign = pnlData.abs >= 0 ? '+' : '−';
@@ -86543,8 +86538,8 @@ function openAssetDetailModal(assetId) {
   }
   document.getElementById('adValueLabel').textContent = t('adValueLabel');
 
-  // PnL (v915 · un inmueble no la publica: su revalorización no se puede medir)
-  const pnl = (asset.type === 'real_estate') ? null : assetPnLBase(asset);
+  // PnL
+  const pnl = assetPnLBase(asset);
   const pnlEl  = document.getElementById('adPnL');
   const pnlRow = document.getElementById('adPnLRow');
   if (pnl) {
@@ -86953,7 +86948,7 @@ function renderAssetDetail() {
   if ($('adsAvg'))    $('adsAvg').textContent    = p.avgBuyPrice ? formatBase(p.avgBuyPrice.base) : '—';
   const glEl = $('adsGl');
   if (glEl) {
-    if (p.gainLoss && a.type !== 'real_estate') {
+    if (p.gainLoss) {
       const pos = p.gainLoss.abs.base >= 0;
       glEl.textContent = `${pos ? '+' : '−'}${formatBase(Math.abs(p.gainLoss.abs.base))} (${pos ? '+' : '−'}${((typeof _aurixPctDigits === 'function') ? _aurixPctDigits(Math.abs(p.gainLoss.pct || 0), 1) : (Math.abs(p.gainLoss.pct || 0)).toFixed(1))}%)`;
       glEl.className   = 'ad2-v ' + (pos ? 'up' : 'down');
@@ -91052,7 +91047,7 @@ function _aurixWatchlistRows() {
     if (owned) {
       out.push({
         key,
-        sym:    owned.ticker || owned.sym || key,   // v916 · lista antigua por nombre: se rotula con TU ticker
+        sym:    owned.sym || key,
         name:   owned.name || key,
         type:   owned.type || 'asset',
         price:  Number(owned.price) || 0,
@@ -91436,7 +91431,7 @@ const marketStore = (() => {
     for (const key of keys) {
       const owned = ownedByKey.get(key) || _aurixWlFindOwned(key);
       if (owned && owned.price > 0) {
-        rows.push({ key, label: String(owned.ticker || key).toUpperCase(), name: owned.name || key, price: owned.price, source: 'owned' });
+        rows.push({ key, name: owned.name || key, price: owned.price, source: 'owned' });
         continue;
       }
       let priced = 0, name = key;
@@ -91493,8 +91488,8 @@ const marketStore = (() => {
       // spark / price) is unchanged. Presentation only.
       const seeded  = (r.source && r.source !== 'owned');
       const symCell = seeded
-        ? '<span class="watchlist-sym">' + escHtml(r.label || r.key) + '<span class="watchlist-seed-tag">' + t('watchlistSuggestions') + '</span></span>'
-        : '<span class="watchlist-sym">' + escHtml(r.label || r.key) + '</span>';   // v916 · el ticker de tu posición
+        ? '<span class="watchlist-sym">' + r.key + '<span class="watchlist-seed-tag">' + t('watchlistSuggestions') + '</span></span>'
+        : '<span class="watchlist-sym">' + r.key + '</span>';
       return '<div class="watchlist-row' + (seeded ? ' seeded' : '') + '" data-key="' + r.key + '">' +
         symCell +
         '<canvas class="watchlist-spark placeholder" data-key="' + r.key + '"></canvas>' +
