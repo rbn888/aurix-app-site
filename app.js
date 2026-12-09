@@ -661,7 +661,7 @@ try { if (typeof window !== 'undefined') _aurixInstallDiagnosticsShare(window); 
 // APPJS_V y que el `app.js?v=` que index solicita. Si se queda atrás, `executedVersion`
 // nunca iguala a `expected`, la coherencia es imposible y el aviso "nueva versión
 // disponible" se queda fijo para siempre por muchas recargas que haga el usuario.
-try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '871'; } catch (_) {}
+try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '870'; } catch (_) {}
 
 // ── OWNER ÚNICO DEL AVISO "NUEVA VERSIÓN DISPONIBLE" ────────────────────────────
 // Esta app NO tiene Service Worker: todas las referencias a `navigator.serviceWorker` sólo
@@ -6374,7 +6374,6 @@ const T = {
     intv5_sim_lead: 'Elige un movimiento y compara su efecto en tus principales dependencias.',
     intv8_dep_kind: 'Dependencia', intv8_dep_note: 'Escenario uniforme sobre los pesos actuales; no es una previsión.',
     intv8_dep_choose: 'Elegir dependencia',
-    intv5_sim_total: 'Tu patrimonio invertible pasaría a', intv5_sim_total_now: 'Tu patrimonio invertible hoy:',
     intv5_sim_aria: 'Movimiento simulado', intv5_sim_less: 'Bajar 5 puntos', intv5_sim_more: 'Subir 5 puntos',
     intv5_if_top1_down: (n, p) => `Si ${n} bajara un ${p}`, intv5_if_top1_up: (n, p) => `Si ${n} subiera un ${p}`, intv5_if_top1_flat: n => `Si ${n} no cambiara`,
     intv5_if_top3_down: (n, p) => `Si tus tres mayores inversiones bajaran un ${p}`, intv5_if_top3_up: (n, p) => `Si tus tres mayores inversiones subieran un ${p}`, intv5_if_top3_flat: () => 'Si tus tres mayores inversiones no cambiaran',
@@ -7633,7 +7632,7 @@ const T = {
     wsloan_capital:     'Capital',
     wsloan_donut_aria:  'Capital vs intereses',
     wsloan_insights_title: 'Lectura rápida Aurix',
-    wsloan_ins_interest: pct => `El ${pct} del coste total serán intereses.`,
+    wsloan_ins_interest: pct => `Más del ${pct}% del coste total serán intereses.`,
     wsnum_malformed:   'Número no válido. Usa una sola coma para los decimales.',
     wsnum_negative:    'No puede ser negativo.',
     wsnum_over100:     'Debe estar entre 0 y 100 %.',
@@ -7675,8 +7674,6 @@ const T = {
     wsloan_cmp_dyears:  'Diferencia plazo',
     wsloan_cmp_insight: (int, cuota) => `Ahorras ${int} en intereses a cambio de pagar ${cuota} más al mes.`,
     wsloan_cmp_insight_save: int => `Ahorras ${int} en intereses.`,
-    wsloan_cmp_insight_prin: (dp, less, di, lessInt) => `Comparas importes distintos: B pide ${dp} ${less ? 'menos' : 'más'}, por eso paga ${di} ${lessInt ? 'menos' : 'más'} de intereses. Para comparar condiciones, usa el mismo importe.`,
-    wsloan_cmp_insight_prin_mixed: (dp, less, di, lessInt) => `Comparas préstamos con importe, tipo o plazo distintos: B pide ${dp} ${less ? 'menos' : 'más'} y paga ${di} ${lessInt ? 'menos' : 'más'} de intereses. Para ver el efecto de una sola condición, cambia sólo esa.`,
     // WS.15 — Asset Price Tracker (Precios de activos)
     wsap_sub:        'Registra precios de compra y venta y entiende tu resultado.',
     wsap_save:       'Guardar seguimiento',
@@ -10194,7 +10191,6 @@ const T = {
     intv5_sim_lead: 'Choose a move and compare its effect on your main dependencies.',
     intv8_dep_kind: 'Dependency', intv8_dep_note: 'Uniform scenario on current weights; not a forecast.',
     intv8_dep_choose: 'Choose dependency',
-    intv5_sim_total: 'Your investable wealth would be', intv5_sim_total_now: 'Your investable wealth today:',
     intv5_sim_aria: 'Simulated move', intv5_sim_less: 'Down 5 points', intv5_sim_more: 'Up 5 points',
     intv5_if_top1_down: (n, p) => `If ${n} fell ${p}`, intv5_if_top1_up: (n, p) => `If ${n} rose ${p}`, intv5_if_top1_flat: n => `If ${n} did not change`,
     intv5_if_top3_down: (n, p) => `If your three largest investments fell ${p}`, intv5_if_top3_up: (n, p) => `If your three largest investments rose ${p}`, intv5_if_top3_flat: () => 'If your three largest investments did not change',
@@ -11183,7 +11179,7 @@ const T = {
     wsloan_capital:     'Principal',
     wsloan_donut_aria:  'Principal vs interest',
     wsloan_insights_title: 'Aurix quick read',
-    wsloan_ins_interest: pct => `${pct} of the total cost will be interest.`,
+    wsloan_ins_interest: pct => `More than ${pct}% of the total cost will be interest.`,
     wsnum_malformed:   'Not a valid number. Use a single dot for decimals.',
     wsnum_negative:    'Cannot be negative.',
     wsnum_over100:     'Must be between 0 and 100%.',
@@ -11220,8 +11216,6 @@ const T = {
     wsloan_cmp_dyears:  'Term difference',
     wsloan_cmp_insight: (int, cuota) => `You save ${int} in interest in exchange for paying ${cuota} more per month.`,
     wsloan_cmp_insight_save: int => `You save ${int} in interest.`,
-    wsloan_cmp_insight_prin: (dp, less, di, lessInt) => `You are comparing different amounts: B borrows ${dp} ${less ? 'less' : 'more'}, so it pays ${di} ${lessInt ? 'less' : 'more'} in interest. To compare terms, use the same amount.`,
-    wsloan_cmp_insight_prin_mixed: (dp, less, di, lessInt) => `You are comparing loans with a different amount, rate or term: B borrows ${dp} ${less ? 'less' : 'more'} and pays ${di} ${lessInt ? 'less' : 'more'} in interest. To see the effect of one condition, change only that one.`,
     // WS.15 — Asset Price Tracker
     wsap_sub:        'Track buy and sell prices and understand your result.',
     wsap_save:       'Save tracker',
@@ -34233,12 +34227,6 @@ function calculateLoan(o) {
 function _wsLoanDefaults() { return { principal: 180000, rate: 3.25, years: 30, fees: 0, insurance: 0, cmpOpen: false, bPrincipal: 180000, bRate: 3.25, bYears: 20 }; }
 function _wsLoanPct(v) { const s = (Math.round(v * 100) / 100).toString(); return s.replace('.', (typeof lang !== 'undefined' && lang === 'en') ? '.' : ','); }
 
-// v911 · M8 — UNA cifra para el reparto de intereses, con un decimal, en el anillo y en la frase (antes el
-// anillo redondeaba 39,6 % a «40 %» y la frase decía «más del 40 %», que era falso).
-function _wsLoanSharePct(v) {
-  try { return new Intl.NumberFormat((typeof lang !== 'undefined' && lang === 'en') ? 'en-GB' : 'es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(v) + ((typeof lang !== 'undefined' && lang === 'en') ? '%' : '\u202f%'); }
-  catch (_) { return (Math.round(v * 10) / 10) + '%'; }
-}
 function _wsLoanDonutHtml(res) {
   const esc = _intccEsc;
   const C = 2 * Math.PI * 52;
@@ -34247,14 +34235,14 @@ function _wsLoanDonutHtml(res) {
     <circle class="wsloan-donut-track" cx="70" cy="70" r="52"></circle>
     <circle class="wsloan-donut-int" cx="70" cy="70" r="52" transform="rotate(-90 70 70)"></circle>
     <circle class="wsloan-donut-cap" cx="70" cy="70" r="52" transform="rotate(-90 70 70)" stroke-dasharray="${capLen.toFixed(1)} ${(C - capLen).toFixed(1)}"></circle>
-    <text class="wsloan-donut-c" x="70" y="66" text-anchor="middle">${esc(_wsLoanSharePct(res.interestShare))}</text>
+    <text class="wsloan-donut-c" x="70" y="66" text-anchor="middle">${Math.round(res.interestShare)}%</text>
     <text class="wsloan-donut-l" x="70" y="84" text-anchor="middle">${esc(t('wsloan_dn_lbl'))}</text>
   </svg>`;
 }
 function _wsLoanInsights(res) {
   const out = [];
-  const costInterestPct = res.totalPaid > 0 ? res.interestShare : 0;   // v911 · M8 — la misma cifra que el anillo
-  if (costInterestPct >= 30) out.push(t('wsloan_ins_interest')(_wsLoanSharePct(costInterestPct)));
+  const costInterestPct = res.totalPaid > 0 ? Math.round(res.totalInterest / (res.principal + res.totalInterest) * 100) : 0;
+  if (costInterestPct >= 30) out.push(t('wsloan_ins_interest')(costInterestPct));
   if (res.years > 5) { const less = calculateLoan({ principal: res.principal, rate: res.annual, years: res.years - 5 }); const saved = res.totalInterest - less.totalInterest; if (saved > 0) out.push(t('wsloan_ins_term')(5, _wsMoney(saved))); }
   const up = calculateLoan({ principal: res.principal, rate: res.annual + 1, years: res.years }); const diff = up.base - res.base; if (diff > 0) {
     const pct = v => { try { return new Intl.NumberFormat((typeof lang !== 'undefined' && lang === 'en') ? 'en-GB' : 'es-ES', { maximumFractionDigits: 2 }).format(v) + '%'; } catch (_) { return String(v) + '%'; } };
@@ -34393,15 +34381,7 @@ function _wsLoanCmpOutHtml(inp) {
   const dInt = B.totalInterest - A.totalInterest;
   const dYears = A.years - B.years;
   const intSaved = -dInt;
-  // v911 · M8 — con IMPORTES distintos la diferencia de intereses viene sobre todo de pedir menos dinero: no es
-  // un «ahorro». Se dice lo que es («B pide 70.000 € menos: por eso paga 101.845 € menos de intereses»).
-  const dPrin = (Number(A.principal) || 0) - bPrincipal;
-  // Revisión v911 — el «por eso» sólo es cierto si lo ÚNICO distinto es el importe (mismo tipo y plazo); si B
-  // cambia también tipo o plazo, se describe sin atribuir causa.
-  const _sameTerms = Math.abs((_wsNumOrNull(inp.bRate) ?? NaN) - (Number(A.annual) || 0)) < 1e-9 && Math.abs(bYears - (Number(A.years) || 0)) < 1e-9;
-  const insight = Math.abs(dPrin) >= 0.5
-    ? (dInt !== 0 ? t(_sameTerms ? 'wsloan_cmp_insight_prin' : 'wsloan_cmp_insight_prin_mixed')(_wsMoney(Math.abs(dPrin)), dPrin > 0, _wsMoney(Math.abs(dInt)), dInt < 0) : '')
-    : (intSaved > 0 && dCuota > 0)
+  const insight = (intSaved > 0 && dCuota > 0)
     ? t('wsloan_cmp_insight')(_wsMoney(intSaved), _wsMoney(dCuota))
     : (intSaved > 0 ? t('wsloan_cmp_insight_save')(_wsMoney(intSaved)) : '');
   const row = (label, val, cls) => `<div class="wsloan-cmp-row"><span>${esc(label)}</span><b class="${cls || ''}">${esc(val)}</b></div>`;
@@ -60929,15 +60909,10 @@ function _aurixMktSeriesStats(series) {
     const v  = Number(p.value);
     if (!Number.isFinite(ts) || !Number.isFinite(v) || v <= 0) continue;
     points++;
-    // v911 · M3 (revisión) — el cierre de ayer que abre la línea de 24 H es la REFERENCIA del día, no un precio
-    // negociado hoy: no puede ser «máximo» ni «mínimo del periodo».
-    if (!p.anchor) {
-      // `Number(null)` es 0: un máximo/mínimo ausente caía como 0 y se publicaba «Mínimo del periodo 0».
-      const ph = (p.high != null && Number(p.high) > 0) ? Number(p.high) : v;
-      const pl = (p.low  != null && Number(p.low)  > 0) ? Number(p.low)  : v;
-      if (hi === null || ph > hi) { hi = ph; hiTs = ts; }
-      if (lo === null || pl < lo) { lo = pl; loTs = ts; }
-    }
+    const ph = Number.isFinite(Number(p.high)) ? Number(p.high) : v;
+    const pl = Number.isFinite(Number(p.low))  ? Number(p.low)  : v;
+    if (hi === null || ph > hi) { hi = ph; hiTs = ts; }
+    if (lo === null || pl < lo) { lo = pl; loTs = ts; }
     if (firstTs === null || ts < firstTs) { firstTs = ts; first = v; }
     if (lastTs  === null || ts > lastTs)  { lastTs  = ts; last  = v; }
   }
@@ -69695,16 +69670,37 @@ const CRYPTO_FALLBACK = [
 // hueco. El único dibujo con valor informativo sigue siendo el histórico real
 // (_mktHistoryFetchVisible → _mktHistoryApplyToRow), que lo reemplaza en cuanto llega.
 function _mktSparkPreviewSvg(sym) {
-  // v910 · M3 — UNA LÍNEA PLANA Y DISCONTINUA a media altura. La versión anterior dibujaba un paseo con
-  // forma propia por símbolo, escalado a toda la caja: aunque fuera gris, se LEÍA como mercado (el
-  // especialista vio «MSFT +3,99 % con la línea hacia abajo» cuando la serie real de MSFT subía) y se
-  // quedaba para siempre en las filas sin histórico. Plana no codifica dirección; discontinua no se
-  // confunde con una celda vacía ni con un gráfico real. Igual para todos los símbolos (determinista).
-  void sym;
+  // PRNG sembrado con el símbolo (FNV-1a → xorshift32). La estabilidad es un requisito, no un
+  // detalle: con `Math.random()` cada render redibujaría otra forma y el "provisional" se vería
+  // temblar, que es justo la aparición progresiva que este bloque elimina.
+  const s = String(sym || 'aurix');
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  let seed = (h >>> 0) || 1;
+  const rnd = () => {
+    seed ^= seed << 13; seed >>>= 0;
+    seed ^= seed >>> 17;
+    seed ^= seed << 5;  seed >>>= 0;
+    return (seed % 1000) / 1000;
+  };
+  const N = 24;
+  const raw = [];
+  let y = 0.5;
+  for (let i = 0; i < N; i++) { y += (rnd() - 0.5) * 0.2; raw.push(y); }
+  // NORMALIZACIÓN AL ALTO DE LA CAJA. Sin esto el paseo se queda cerca del centro y la línea
+  // ocupa 6-9 px de los 28 de la celda: medido en producción, se lee como celda VACÍA, que es
+  // exactamente el hueco que este bloque elimina. Reescalando min..max a la banda 14–86 % del
+  // viewBox, toda forma tiene amplitud visible sea cual sea la semilla.
+  const lo = Math.min.apply(null, raw), hi = Math.max.apply(null, raw);
+  const span = hi - lo;
+  const pts = raw.map((v, i) => {
+    const n = span > 1e-6 ? (v - lo) / span : 0.5;      // degenerado (plano) → centrado
+    return `${(i * (100 / (N - 1))).toFixed(2)},${((0.86 - n * 0.72) * 32).toFixed(2)}`;
+  });
   return '<svg class="mkt-spark-preview" viewBox="0 0 100 32" preserveAspectRatio="none"'
-       + ' aria-hidden="true" focusable="false"><polyline points="0,16 100,16"'
-       + ' fill="none" stroke="currentColor" stroke-width="1.25" stroke-dasharray="3 4" stroke-linecap="round"'
-       + ' vector-effect="non-scaling-stroke"/></svg>';
+       + ' aria-hidden="true" focusable="false"><polyline points="' + pts.join(' ')
+       + '" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"'
+       + ' stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
 }
 
 function normalizeMarketData(raw, type, symbol) {
@@ -79334,9 +79330,7 @@ function _intv22HeroTags(ctx) {
 // porcentaje sobre el MISMO universo de los pesos (cartera financiera), convertido a
 // la moneda principal. No modela correlaciones, rebalanceos, divisa futura ni
 // impuestos, y no es una previsión.
-// v911 · el founder (09-12): en cripto ±50 % se queda corto. Simétrico ±100 % (el centro sigue siendo 0);
-// −100 % es perder toda esa dependencia, +100 % es que se duplique.
-const _INTV5_SIM = { min: -100, max: 100, step: 5, start: -10 };
+const _INTV5_SIM = { min: -50, max: 50, step: 5, start: -10 };
 // ── DEPENDENCIAS PERSONALIZABLES ─────────────────────────────────────────────
 // Catálogo SÓLO con lo que el owner de pesos ya clasifica (cartera financiera): cada
 // inversión (nunca la liquidez), «tres mayores» si existe, y cada clase de inversión
@@ -79395,7 +79389,6 @@ function _intv8DepBlockHtml(d, slot, esc) {
                 dependencia no cambia la altura de la card. */''}<p class="intv22-scn-shock${d.kind === 'group' ? '' : ' is-empty'}"${d.kind === 'group' ? ` title="${esc(d.names.join(' · '))}"` : ' aria-hidden="true"'}>${d.kind === 'group' ? esc(d.names.join(' · ')) : '&nbsp;'}</p>
           <p class="intv22-scn-impact"><span class="intv21-scn-val" data-sim-pct></span><span class="intv21-scn-unit">${esc(_intv4T('intv21_scn_unit'))}</span></p>
           <p class="intv5-sim-money" data-sim-money></p>
-          <p class="intv5-sim-total" data-sim-total></p>
           <div class="intv5-sim-bar" role="img" data-sim-bar><span class="intv5-sim-zero"></span><span class="intv5-sim-fill"></span></div>
         </div>`;
 }
@@ -79431,7 +79424,7 @@ function _intv22ScenarioHtml(W, esc) {
             <div class="intv5-sim-track" aria-hidden="true"><span class="intv5-sim-rail"></span><span class="intv5-sim-active"></span><span class="intv5-sim-origin"></span></div>
             <input type="range" min="${_INTV5_SIM.min}" max="${_INTV5_SIM.max}" step="${_INTV5_SIM.step}" value="${v0}"
                    aria-label="${esc(_intv4T('intv5_sim_aria'))}" aria-describedby="intv5-sim-lead" aria-valuetext="${esc(_intv5SimPct(v0))}">
-            <div class="intv5-sim-ticks" aria-hidden="true"><span>−100</span><span>−50</span><span>0</span><span>+50</span><span>+100</span></div>
+            <div class="intv5-sim-ticks" aria-hidden="true"><span>−50</span><span>−25</span><span>0</span><span>+25</span><span>+50</span></div>
           </div>
           <button type="button" class="intv5-sim-step" data-sim-step="1" aria-label="${esc(_intv4T('intv5_sim_more'))}">+</button>
           <output class="intv5-sim-value" data-sim-value aria-live="polite">${esc(_intv5SimPct(v0))}</output>
@@ -79478,17 +79471,10 @@ function _intv5SimApply(card, shock, animate) {
     const subj = b.querySelector('[data-sim-subject]');
     if (subj) subj.textContent = _intv4T('intv5_if_' + (b.getAttribute('data-copy') || id) + '_' + dir, b.getAttribute('data-label'), _intv21Pct(Math.abs(v), 0));
     const pct = b.querySelector('[data-sim-pct]'), mon = b.querySelector('[data-sim-money]');
-    // v911 · y CUÁNTO TENDRÍAS: patrimonio invertible de hoy + el efecto (misma base y misma moneda que el
-    // importe). Sin tipo de cambio no hay importe y tampoco total (nunca una cifra inventada).
-    const tot = b.querySelector('[data-sim-total]');
     const paint = (k) => {
       const i = impact * k, m = money * k;
       if (pct) pct.textContent = impact === 0 ? _intv21Pct(0, 0) : '≈ ' + _intv21Pct(i, 1, true);
       if (mon) mon.textContent = Number.isFinite(money) ? (money === 0 ? '' : (m > 0 ? '+' : '−')) + _intv4Money(Math.abs(m)) : '';
-      if (tot) {
-        const ok = Number.isFinite(money) && Number.isFinite(base) && base > 0;
-        tot.innerHTML = ok ? `<span>${_intccEsc(_intv4T(v === 0 ? 'intv5_sim_total_now' : 'intv5_sim_total'))}</span> <strong>${_intccEsc(_intv4Money(v === 0 ? base : Math.max(0, base + m)))}</strong>` : '';
-      }
     };
     // V7 · cifras finales EN EL MISMO FRAME para los tres escenarios (sin contar hacia
     // arriba); la transición es sólo visual (opacidad, ~150 ms, sin ella con movimiento reducido).
