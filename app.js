@@ -661,7 +661,7 @@ try { if (typeof window !== 'undefined') _aurixInstallDiagnosticsShare(window); 
 // APPJS_V y que el `app.js?v=` que index solicita. Si se queda atrás, `executedVersion`
 // nunca iguala a `expected`, la coherencia es imposible y el aviso "nueva versión
 // disponible" se queda fijo para siempre por muchas recargas que haga el usuario.
-try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '878'; } catch (_) {}
+try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '877'; } catch (_) {}
 
 // ── OWNER ÚNICO DEL AVISO "NUEVA VERSIÓN DISPONIBLE" ────────────────────────────
 // Esta app NO tiene Service Worker: todas las referencias a `navigator.serviceWorker` sólo
@@ -2158,14 +2158,6 @@ try {
 // SPEC BACKEND-SNAPSHOTS.V1.01 — read-only loader for the backend portfolio_snapshots table. RLS-safe
 // (own rows only), never writes. On ANY error (table not migrated yet / offline) → keeps _aurixBackendSnapshots
 // empty ⇒ the merge stays a strict NO-OP. Maps timestamptz→epoch ms + the pipeline point shape.
-const _AURIX_BACKEND_PAGE_TIMEOUT_MS = 15000;
-function _aurixBackendPageWithTimeout(req) {
-  let t = null;
-  return Promise.race([
-    Promise.resolve(req).finally(() => { try { clearTimeout(t); } catch (_) {} }),
-    new Promise((_, rej) => { t = setTimeout(() => rej(new Error('backend_snapshot_page_timeout')), _AURIX_BACKEND_PAGE_TIMEOUT_MS); }),
-  ]);
-}
 async function _aurixFetchBackendSnapshots() {
   try {
     if (!_AURIX_BACKEND_SNAPSHOTS_ENABLED) return [];
@@ -2217,12 +2209,7 @@ async function _aurixFetchBackendSnapshots() {
                 _page === 0 ? { count: 'exact' } : undefined)
         .eq('user_id', currentUser.id).gte('ts', sinceIso);
       if (_cursorIso != null) _q = _q.lt('ts', _cursorIso);                                    // cursor: estrictamente más antiguo
-      // v918 · TIEMPO LÍMITE POR PÁGINA. Sin él, una petición colgada (iPhone al volver de segundo plano, mala
-      // red) dejaba la hidratación «en curso» PARA SIEMPRE: el deduplicado bloqueaba todo reintento —también los
-      // de visibilidad/foco/online— y el gráfico se quedaba sólo con la historia local («Recopilando datos»,
-      // pocos puntos, 30D/1A atenuados) aunque el servidor la tuviera completa. Un tiempo agotado es un FALLO
-      // de lectura (null ⇒ reintento), nunca una historia a medias publicada como completa.
-      const { data: _rows, error, count: _count } = await ((typeof _aurixBackendPageWithTimeout === 'function') ? _aurixBackendPageWithTimeout(_q.order('ts', { ascending: false }).limit(_PAGE)) : _q.order('ts', { ascending: false }).limit(_PAGE));
+      const { data: _rows, error, count: _count } = await _q.order('ts', { ascending: false }).limit(_PAGE);
       if (error || !Array.isArray(_rows)) return null;                                         // transient failure ⇒ retryable
       for (const _r of _rows) data.push(_r);
       // PARAR CON UNA PÁGINA VACÍA, NO CON UNA «CORTA». `_rows.length < _PAGE` daba por hecho que el
