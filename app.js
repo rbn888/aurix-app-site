@@ -661,7 +661,7 @@ try { if (typeof window !== 'undefined') _aurixInstallDiagnosticsShare(window); 
 // APPJS_V y que el `app.js?v=` que index solicita. Si se queda atrás, `executedVersion`
 // nunca iguala a `expected`, la coherencia es imposible y el aviso "nueva versión
 // disponible" se queda fijo para siempre por muchas recargas que haga el usuario.
-try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '878'; } catch (_) {}
+try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '879'; } catch (_) {}
 
 // ── OWNER ÚNICO DEL AVISO "NUEVA VERSIÓN DISPONIBLE" ────────────────────────────
 // Esta app NO tiene Service Worker: todas las referencias a `navigator.serviceWorker` sólo
@@ -37177,6 +37177,7 @@ const _AURIX_LKG_RESULT_FIELDS = Object.freeze([
   'collapsedRange', 'rangeCollapsedBecauseHistoryTooShort', 'visualQualityPassed',
   'colorClass',   // the contract's resolved tone — stored so the republish is not re-judged
   'returnSinceTs',   // TOTAL «desde fecha fiable»: sin él, el % restaurado parecería de toda la historia
+  'partial24hPublished',   // v919 · 24H parcial: sin él, el frame restaurado diría «24 h» sin su «desde HH:MM»
 ]);
 
 // The result CURRENTLY published per range (in-memory, this page's lifetime). Consumers that used to
@@ -51855,11 +51856,20 @@ function _aurixChartValueChange(emg) {
 // v875 · P0-02 — EN 24H EL TÍTULO ES LA CIFRA DE HOY. Con 24H elegido, el título del gráfico dice lo
 // mismo que «Rentabilidad 24 h» bajo el total (mismo owner, `_aurixPanelRet24`), con su mismo color: dos
 // cifras de «hoy» distintas en la misma pantalla eran el fallo. Sin esa cifra, lo de siempre.
+// v919 · DECISIÓN DEL FOUNDER (10-12, opción A): el número y el color de la línea dicen LO MISMO. En 24H el
+// número venía del cálculo de Inteligencia (`_aurixPanelRet24`) y la línea se colorea con el del motor del gráfico:
+// con historias algo distintas salía «+0,75 %» en verde sobre una línea roja. Ahora 24H usa la MISMA fuente que
+// el resto de rangos (v899): la rentabilidad del propio motor (`emg.returnPct`, sin aportaciones), la que colorea
+// la línea. Sin cifra certificada del motor, nada (el texto cae al camino de siempre).
 function _aurixBadgeRet24(emg) {
   try {
-    if (String((emg && emg.range) || '').toLowerCase() !== '24h' || typeof _aurixPanelRet24 !== 'function') return null;
-    const r = _aurixPanelRet24();
-    return (r && Number.isFinite(r.pct)) ? r : null;
+    if (!emg || String(emg.range || '').toLowerCase() !== '24h') return null;
+    if (emg.state !== 'ready' || emg.returnState !== 'ok' || !Number.isFinite(emg.returnPct)) return null;
+    const v = Number(emg.returnValue);
+    // Cifra PARCIAL (el motor sólo tiene parte del día: `partial24hPublished`) ⇒ se dice desde cuándo (SPEC.46:
+    // nunca rotulada como 24 h completas).
+    const since = (emg.partial24hPublished && Number.isFinite(emg.baselineTs)) ? emg.baselineTs : null;
+    return { pct: emg.returnPct, money: Number.isFinite(v) ? v : null, endAt: Number.isFinite(emg.currentTs) ? emg.currentTs : null, since };
   } catch (_) { return null; }
 }
 // v899 · DECISIÓN DEL FOUNDER (08-12): EL % DEL PANEL ES RENTABILIDAD EN TODOS LOS RANGOS.
@@ -51891,8 +51901,16 @@ function _aurixEmergencyBadgeText(emg) {
     const r24 = (typeof _aurixBadgeRet24 === 'function') ? _aurixBadgeRet24(emg) : null;
     if (r24) {
       const curr = (typeof activePerfMode !== 'undefined' && activePerfMode === 'curr') && Number.isFinite(r24.money);
-      if (curr) return (typeof _dshFmtMoney2 === 'function') ? _dshFmtMoney2(r24.money) : String(r24.money);
-      return (typeof _intv21Pct === 'function') ? _intv21Pct(r24.pct, 2, true) : ((r24.pct >= 0 ? '+' : '') + r24.pct.toFixed(2) + '%');
+      // v919 · parcial ⇒ «desde HH:MM» (la hora real desde la que mide), igual que TOTAL dice su «desde».
+      let sinceTxt = '';
+      if (Number.isFinite(r24.since) && typeof t === 'function') {
+        try {
+          const hm = new Date(r24.since).toLocaleTimeString((typeof lang !== 'undefined' && lang === 'en') ? 'en-GB' : 'es-ES', { hour: '2-digit', minute: '2-digit' });
+          sinceTxt = '<span class="wsc-metric-since"><span class="wsc-metric-since-sep"> · </span>' + t('chartReturnSince')(hm) + '</span>';
+        } catch (_) { sinceTxt = ''; }
+      }
+      if (curr) return ((typeof _dshFmtMoney2 === 'function') ? _dshFmtMoney2(r24.money) : String(r24.money)) + sinceTxt;
+      return ((typeof _intv21Pct === 'function') ? _intv21Pct(r24.pct, 2, true) : ((r24.pct >= 0 ? '+' : '') + r24.pct.toFixed(2) + '%')) + sinceTxt;
     }
     const rr = (typeof _aurixBadgeRangeRet === 'function') ? _aurixBadgeRangeRet(emg) : null;
     const pct = rr ? rr.pct : emg.returnPct, val = rr ? rr.value : emg.returnValue;
@@ -51920,7 +51938,8 @@ function _aurixEmergencyBadgeHtml(emg) {
 }
 function _aurixEmergencyBadgeTone(emg, fallback) {
   const r24 = (typeof _aurixBadgeRet24 === 'function') ? _aurixBadgeRet24(emg) : null;
-  if (r24) return r24.pct > 0 ? 'up' : (r24.pct < 0 ? 'down' : 'flat');   // mismo umbral que la línea del Panel
+  // v919 · el MISMO color que el motor da a la línea (calculado junto a su cifra, umbral ±0,05 %).
+  if (r24) return (emg && (emg.color === 'up' || emg.color === 'down' || emg.color === 'flat')) ? emg.color : (r24.pct > 0.05 ? 'up' : (r24.pct < -0.05 ? 'down' : 'flat'));
   const rr = (typeof _aurixBadgeRangeRet === 'function') ? _aurixBadgeRangeRet(emg) : null;
   return rr ? rr.color : fallback;
 }
