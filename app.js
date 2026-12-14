@@ -661,7 +661,7 @@ try { if (typeof window !== 'undefined') _aurixInstallDiagnosticsShare(window); 
 // APPJS_V y que el `app.js?v=` que index solicita. Si se queda atrás, `executedVersion`
 // nunca iguala a `expected`, la coherencia es imposible y el aviso "nueva versión
 // disponible" se queda fijo para siempre por muchas recargas que haga el usuario.
-try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '880'; } catch (_) {}
+try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '881'; } catch (_) {}
 
 // ── OWNER ÚNICO DEL AVISO "NUEVA VERSIÓN DISPONIBLE" ────────────────────────────
 // Esta app NO tiene Service Worker: todas las referencias a `navigator.serviceWorker` sólo
@@ -2059,7 +2059,10 @@ const _AURIX_SNAP_FE_AUTHORITY_MS = 60 * 60000;  // 60 min
 // ONLY after auth+client are ready (bounded poll below); if the table is missing / RLS blocks / offline,
 // the loader returns [] ⇒ the merge stays a strict NO-OP and the chart is unchanged. Reversible: set false.
 const _AURIX_BACKEND_SNAPSHOTS_AUTOLOAD = true;
-const _AURIX_BACKEND_SNAPSHOT_LOOKBACK_DAYS = 400;
+// v921 · 10 años: con la verdad del servidor, TOTAL empieza en la primera captura; con 400 días su base habría
+// empezado a correr un día cada día a partir del primer aniversario. El cron compacta (35 d completos + 1 fila/día),
+// así que 10 años son ~7 páginas como mucho.
+const _AURIX_BACKEND_SNAPSHOT_LOOKBACK_DAYS = 3650;
 // SPEC P0 HISTORICAL CONTINUITY — tamaño de página y presupuesto de la lectura paginada.
 // _PAGE = el tope real del servidor (PostgREST `max-rows`, 1000 por defecto): pedir más NO da más
 // filas y encima enmascara el recorte, que era exactamente el defecto. El presupuesto acota el coste
@@ -2105,6 +2108,78 @@ function _aurixMergeSnapshotSources(frontend, backend, opts) {
   } catch (_) { return Array.isArray(frontend) ? frontend : []; }
 }
 
+// v921 · UNA SOLA VERDAD — el historial del gráfico es el del SERVIDOR (`portfolio_snapshots`: una captura cada
+// 15 min, la misma para todos los dispositivos de la cuenta), y se relee en silencio para seguir al minuto.
+// Antes se mezclaban los puntos locales de cada dispositivo
+// (`category_history`, distinto en cada uno) con los del servidor, y el ancla de la rentabilidad saltaba los del
+// servidor: una cuenta con meses de capturas y pocos días de historia local salía «Historial insuficiente» en
+// 7D/30D/1A y «cuenta nueva» en TOTAL. El array sólo se asigna con una lectura COMPLETA (nunca a medias), así
+// que mientras se relee sigue valiendo la anterior. Sin capturas (cuenta recién creada) ⇒ historia local.
+const _AURIX_CHART_SERVER_TRUTH = true;   // rollback: false ⇒ mezcla anterior
+// COPIA LOCAL del historial del servidor (compacta, de ESTA cuenta): al recargar, el gráfico pinta al instante la
+// misma verdad en vez de quedarse vacío mientras responde la red; la lectura fresca la sustituye entera al llegar
+// (la línea sólo se alarga). Sello de cuenta + epoch de reset: nunca se muestra la de otro usuario ni lo anterior a
+// un reset. Se purga con el resto del estado del usuario (PORTFOLIO_KEYS).
+const _AURIX_SRV_TRUTH_KEY = 'aurix_srv_truth_v1';
+const _AURIX_SRV_TRUTH_FRESH_MS = 6 * 36e5;
+let _aurixSrvTruthMemo = { key: null, rows: null };
+function _aurixSrvTruthSave(rows) {
+  try {
+    const uid = (typeof currentUser !== 'undefined' && currentUser) ? currentUser.id : null;
+    if (!uid || !Array.isArray(rows)) return;
+    const r = rows.filter(x => x && Number.isFinite(x.ts) && Number.isFinite(Number(x.total_value_usd)))
+      .map(x => [x.ts, +Number(x.total_value_usd).toFixed(2), +(Number(x.real_estate) || 0).toFixed(2)]);
+    localStorage.setItem(_AURIX_SRV_TRUTH_KEY, JSON.stringify({ u: uid, r: r }));
+    _aurixSrvTruthMemo = { key: null, rows: null };
+  } catch (_) {}
+}
+function _aurixSrvTruthCached() {
+  try {
+    const uid = (typeof currentUser !== 'undefined' && currentUser) ? currentUser.id : null;
+    if (!uid) return null;
+    const ep = (typeof _aurixPortfolioEpoch === 'function') ? (Number(_aurixPortfolioEpoch()) || 0) : 0;
+    const raw = localStorage.getItem(_AURIX_SRV_TRUTH_KEY);
+    const key = uid + ':' + ep + ':' + (raw ? raw.length : 0);
+    if (_aurixSrvTruthMemo.key === key) return _aurixSrvTruthMemo.rows;
+    let rows = null;
+    const o = raw ? JSON.parse(raw) : null;
+    if (o && o.u === uid && Array.isArray(o.r)) {
+      rows = o.r.filter(x => Array.isArray(x) && x[0] >= ep).map(x => ({ ts: x[0], total_value_usd: x[1], real_estate: x[2], category_values: {},
+        source: 'backend_snapshot', confidence: 'cached', market_state: null, price_staleness: null }));
+    }
+    _aurixSrvTruthMemo = { key: key, rows: rows };
+    return rows;
+  } catch (_) { return null; }
+}
+// Las capturas del servidor vigentes: la última lectura completa o, mientras no llega, la copia local.
+function _aurixServerTruthRows() {
+  try {
+    if (Array.isArray(_aurixBackendSnapshots) && _aurixBackendSnapshots.length >= 2) return _aurixBackendSnapshots;
+    // La copia sólo vale si es RECIENTE (última captura hace < 6 h): tras una ausencia larga se espera a la
+    // lectura fresca en vez de enseñar un tramo viejo que luego salte.
+    const c = _aurixSrvTruthCached();
+    return (c && c.length >= 2 && (Date.now() - c[c.length - 1].ts) < _AURIX_SRV_TRUTH_FRESH_MS) ? c : null;
+  } catch (_) { return null; }
+}
+function _aurixChartServerAuthoritative() {
+  try { return _AURIX_CHART_SERVER_TRUTH && _AURIX_BACKEND_SNAPSHOTS_ENABLED && !!_aurixServerTruthRows(); } catch (_) { return false; }
+}
+// ¿Este instante pertenece al tramo del servidor (capturas) de la fuente única?
+function _aurixIsServerTruthTs(ts) {
+  try {
+    if (!_aurixChartServerAuthoritative() || !Number.isFinite(Number(ts))) return false;
+    let lo = Infinity, hi = -Infinity;
+    for (const r of _aurixServerTruthRows()) { const t = Number(r && r.ts); if (Number.isFinite(t)) { if (t < lo) lo = t; if (t > hi) hi = t; } }
+    return Number(ts) >= lo && Number(ts) <= hi;
+  } catch (_) { return false; }
+}
+// SÓLO capturas del servidor: un único régimen de valoración (precios y tipo del captador) de punta a punta. Un
+// punto local al final mezclaría dos valoraciones (base del servidor, final del dispositivo) y su diferencia
+// entraría en la rentabilidad. El tiempo real lo da la RELECTURA incremental (`_aurixRefreshServerTruth`).
+function _aurixServerTruthSource(base) {
+  const be = (_aurixServerTruthRows() || []).map(_aurixNormalizeBackendSnapshot).filter(Boolean).sort((a, b) => a.ts - b.ts);
+  return be.length ? be : null;
+}
 function _aurixHistorySourceForDisplay() {
   let base;
   try {
@@ -2112,6 +2187,7 @@ function _aurixHistorySourceForDisplay() {
     base = (authed && Array.isArray(_aurixCanonicalCatHistory)) ? _aurixCanonicalCatHistory
       : ((typeof categoryHistory !== 'undefined' && Array.isArray(categoryHistory)) ? categoryHistory : []);
   } catch (_) { base = (typeof categoryHistory !== 'undefined' && Array.isArray(categoryHistory)) ? categoryHistory : []; }
+  try { if (_aurixChartServerAuthoritative()) { const st = _aurixServerTruthSource(base); if (st && st.length >= 2) return st; } } catch (_) {}
   // SPEC BACKEND-SNAPSHOTS.V1.01 — merge backend gap-fillers behind the flag (NO-OP until activation).
   try {
     if (_AURIX_BACKEND_SNAPSHOTS_ENABLED && Array.isArray(_aurixBackendSnapshots) && _aurixBackendSnapshots.length) {
@@ -2358,6 +2434,68 @@ try { if (typeof window !== 'undefined') window._aurixRejectStalePriceSpikes = _
 // producer/scheduler and returns are UNTOUCHED (the merge is read fresh at display time on each repaint).
 let _aurixBackendSnapshotsState = 'idle';        // idle | loading | ready | failed
 let _aurixBackendHydrateSeq = 0;                 // monotonic — only the newest response may commit
+// v921 · RELECTURA INCREMENTAL Y SILENCIOSA de las capturas del servidor (cada 5 min con la app visible y al volver
+// a primer plano): pide sólo las POSTERIORES a la última que se tiene y las añade de forma atómica. No pasa por
+// 'loading' (la cifra nunca vuelve a «Calculando…») ni sustituye una hidratación en curso. Sin capturas nuevas,
+// no repinta. Es lo que mantiene la línea al minuto sin mezclar la valoración del dispositivo.
+const _AURIX_SRV_TRUTH_REFRESH_MS = 5 * 60000;
+let _aurixSrvRefreshInFlight = false, _aurixSrvRefreshLastAt = 0, _aurixSrvRefreshTimer = null;
+async function _aurixRefreshServerTruth(reason) {
+  try {
+    if (_aurixSrvRefreshInFlight || _aurixBackendHydrateInFlight || _aurixBackendSnapshotsState !== 'ready') return false;
+    if (!Array.isArray(_aurixBackendSnapshots) || !_aurixBackendSnapshots.length) return false;
+    if (typeof supabaseClient === 'undefined' || !supabaseClient || typeof currentUser === 'undefined' || !currentUser || !currentUser.id) return false;
+    const now = Date.now();
+    if (reason !== 'timer' && now - _aurixSrvRefreshLastAt < 60000) return false;
+    _aurixSrvRefreshInFlight = true; _aurixSrvRefreshLastAt = now;
+    const uid = currentUser.id, seq = _aurixBackendHydrateSeq, base = _aurixBackendSnapshots;
+    const _resetGen = (typeof _aurixResetGeneration !== 'undefined') ? _aurixResetGeneration : 0;
+    let lastTs = -Infinity; for (const r of base) if (r && r.ts > lastTs) lastTs = r.ts;
+    // Paginada hasta agotar (cursor ascendente): tras una ausencia larga (> 1000 capturas) nunca se publica una
+    // serie que acabe a medias; cualquier página fallida ⇒ no se asigna nada.
+    let res = { data: [], error: null };
+    try {
+      let cursor = lastTs;
+      for (let pg = 0; pg < 12; pg++) {
+        const r = await _aurixBackendPageWithTimeout(supabaseClient.from('portfolio_snapshots')
+          .select('ts,total_value_usd,real_estate,category_values,source,confidence,market_state,price_staleness')
+          .eq('user_id', uid).gt('ts', new Date(cursor).toISOString()).order('ts', { ascending: true }).limit(1000));
+        if (!r || r.error || !Array.isArray(r.data)) { res = null; break; }
+        for (const x of r.data) res.data.push(x);
+        if (r.data.length < 1000) break;
+        const t = Date.parse(r.data[r.data.length - 1].ts);
+        if (!Number.isFinite(t) || t <= cursor) { res = null; break; }
+        cursor = t;
+        if (pg === 11) res = null;                       // presupuesto agotado ⇒ que lo resuelva una hidratación completa
+      }
+    } catch (_) { res = null; }
+    _aurixSrvRefreshInFlight = false;
+    // Otra cuenta, otra hidratación o un reset entretanto ⇒ esta respuesta no vale.
+    if (!res || res.error || !Array.isArray(res.data) || !currentUser || currentUser.id !== uid || seq !== _aurixBackendHydrateSeq || _aurixBackendSnapshots !== base) return false;
+    if (typeof _aurixIsResetStale === 'function' && _aurixIsResetStale(_resetGen)) return false;
+    if (!res.data.length) return false;
+    const ep = (typeof _aurixPortfolioEpoch === 'function') ? (_aurixPortfolioEpoch() || 0) : 0;
+    const fresh = res.data.map(r => ({
+      ts: (typeof r.ts === 'number') ? r.ts : Date.parse(r.ts),
+      total_value_usd: Number(r.total_value_usd), real_estate: Number(r.real_estate) || 0,
+      category_values: r.category_values || {}, source: 'backend_snapshot',
+      confidence: r.confidence || 'scheduled', market_state: r.market_state || null, price_staleness: r.price_staleness || null,
+    })).filter(p => Number.isFinite(p.ts) && Number.isFinite(p.total_value_usd) && p.ts >= ep && p.ts > lastTs);
+    if (!fresh.length) return false;
+    const merged = _aurixRejectStalePriceSpikes(base.concat(fresh)).sort((a, b) => a.ts - b.ts).filter((p, i, arr) => i === 0 || p.ts !== arr[i - 1].ts);
+    _aurixBackendSnapshots = merged;                     // ATOMIC: misma forma que la hidratación
+    try { _aurixSrvTruthSave(merged); } catch (_) {}
+    try { _aurixNoteCanonicalOutcome({ force: true }); } catch (_) { try { _aurixForceMergedChartRepaint(); } catch (__) {} }
+    return true;
+  } catch (_) { _aurixSrvRefreshInFlight = false; return false; }
+}
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  try {
+    _aurixSrvRefreshTimer = setInterval(function () { if (document.visibilityState === 'visible') _aurixRefreshServerTruth('timer'); }, _AURIX_SRV_TRUTH_REFRESH_MS);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') _aurixRefreshServerTruth('visible'); });
+    window.addEventListener('focus', function () { _aurixRefreshServerTruth('focus'); });
+  } catch (_) {}
+}
 let _aurixBackendHydrateInFlight = false;        // dedupe concurrent loads → one in-flight request
 let _aurixBackendHydrateAttempts = 0;            // backoff counter (reset to 0 on success)
 let _aurixBackendHydrateRetryTimer = null;       // single pending retry
@@ -2460,6 +2598,7 @@ async function _aurixHydrateBackendSnapshots(reason) {
     }
     if (Array.isArray(rows)) {                             // SUCCESS (empty array ⇒ no backend history yet)
       _aurixBackendSnapshots = rows;                       // ATOMIC assign; newest-wins guaranteed by the seq guard above
+      try { _aurixSrvTruthSave(rows); } catch (_) {}       // v921 · copia local para el próximo arranque
       _aurixBackendHydrateAttempts = 0;
       _aurixSetBackendSnapshotsState('ready');
       // SPEC P0 CHART RELIABILITY — mismo repintado incondicional que antes (`force`), pero a través
@@ -4416,6 +4555,11 @@ async function initPortfolioData(userId) {
   // belongs to a DIFFERENT user (shared-browser / no-logout case) and stamp the current owner, so
   // the local fallback below can only ever be THIS user's data. Remote stays scoped by user_id.
   _aurixEnforceCacheOwner(userId);
+  // v921 · EL GRÁFICO NUNCA SE QUEDA EN BLANCO AL RECARGAR. Con la identidad ya sellada, se pinta YA: mientras la
+  // lectura de la cuenta está en vuelo, el pintor restaura el último frame definitivo de ESTA cuenta y divisa
+  // (BLOCK-B, con frescura y sello de dueño) en vez de esperar a la red con el contenedor vacío. Sin frame válido
+  // (cuenta nueva, caché caducada) sigue el estado de carga de siempre. No calcula nada nuevo.
+  try { if (typeof renderWealthCurve === 'function') renderWealthCurve(false); } catch (_) {}
   // 1. Backend (fuente principal)
   const backendData = await loadPortfolioFromBackend(userId);
   // AURIX-PERSISTENCE-REMOTE-HISTORY-WATCHLIST-1: reconcile remote history +
@@ -4504,6 +4648,7 @@ const PORTFOLIO_KEYS = [
   'portfolio_assets',          // legacy primary
   'portfolio_history',         // PORTFOLIO_HISTORY snapshots
   'category_history',          // CATEGORY_HISTORY snapshots
+  'aurix_srv_truth_v1',        // v921 · copia local del historial del SERVIDOR (gráfico al instante; recuperable)
   'portfolio_card_order',      // dashboard card order
   'portfolio_cat_order',       // category drill-down order
   'aurix_plan_order',          // «Tus planes» order (kind:id refs)
@@ -16954,6 +17099,10 @@ function _aurixFxEurHeldBefore(ts) {
 // ¿Una ventana que empieza en `startTs` compara puntos de base de tipo distinta con EUR de por medio?
 function _aurixFxBasisLimited(startTs) {
   try {
+    // v921 · UNA SOLA VERDAD: el límite existe por los puntos ANTIGUOS del CLIENTE (EUR al ancla 0,92); las
+    // capturas del SERVIDOR siempre usaron el tipo real, y con ellas como fuente una ventana que empieza en una
+    // captura no está limitada. Una sola regla para el gráfico, Intelligence y sus hechos.
+    if (typeof _aurixIsServerTruthTs === 'function' && _aurixIsServerTruthTs(startTs)) return false;
     const b = _aurixFxBasisBoundary(); if (b == null) return false;
     if (Number(startTs) > b) return false;
     return _aurixFxEurHeldBefore(b);
@@ -40302,7 +40451,9 @@ function _aurixRangeReturn(range) {
   const first = adj[0], last = adj[adj.length - 1];
   // Misma puerta que el gráfico: no se publica (ni se persiste en performance_state) un % que compara
   // bases de tipo distintas.
-  if (first && (typeof _aurixFxBasisLimited === 'function' && _aurixFxBasisLimited(first.ts))) { out.fxBasisLimited = true; return out; }
+  // v921 · `adjusted` es una lista de VALORES (números): `first.ts` era undefined y la puerta limitaba SIEMPRE
+  // que hubiera EUR anterior al límite, fuera cual fuera la ventana. El instante es el del primer punto real.
+  if (first != null && (typeof _aurixFxBasisLimited === 'function' && _aurixFxBasisLimited(work[0].ts))) { out.fxBasisLimited = true; return out; }
 
   out.points     = work.length;
   out.baselineTs = work[0].ts;
@@ -47821,6 +47972,8 @@ try { if (typeof window !== 'undefined') window._aurixResolveColdStartRender = _
 // point is a backend filler (nothing canonical to anchor on ⇒ safe fallback to the merged first point).
 function _aurixCanonicalReturnAnchorIndex(pts, canonOn) {
   if (!canonOn || !Array.isArray(pts) || pts.length < 2) return 0;
+  // v921 · UNA SOLA VERDAD: con el servidor como fuente, sus capturas SON lo canónico ⇒ ancla en el primer punto.
+  try { if (typeof _aurixChartServerAuthoritative === 'function' && _aurixChartServerAuthoritative()) return 0; } catch (_) {}
   const isBackend = p => !!(p && p.raw && p.raw.source === 'backend_snapshot');
   if (!isBackend(pts[0])) return 0;                       // first is already canonical → unchanged (mature accounts)
   for (let i = 0; i < pts.length; i++) { if (!isBackend(pts[i])) return i; }   // skip leading backend gap-fillers
