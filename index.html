@@ -102,8 +102,8 @@
     //     app.js) is detectable: if tickCount freezes, the event loop is blocked.
     //   • a second visible stamp line confirms the timer was actually registered.
     (function() {
-      var BUILD = 'v926-install-market';
-      var APPJS_V = '886';
+      var BUILD = 'v927-import-csv-xlsx';
+      var APPJS_V = '887';
       var HTML_TS = '2026-07-09T00:00:00Z';
       var T0 = (new Date()).getTime();
       window.AURIX_BUILD = BUILD;
@@ -480,7 +480,7 @@
        reshaping (FOUT) when the real font swaps in. -->
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;900&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=886">
+  <link rel="stylesheet" href="styles.css?v=887">
 </head>
 <body style="background:#040507">
 
@@ -1153,6 +1153,8 @@
               <button type="button" class="search-clear" id="searchClear" style="display:none" tabindex="-1">✕</button>
             </div>
             <div class="asset-suggestions" id="assetSuggestions"></div>
+            <!-- v927 · ¿Muchos activos? Importar desde Excel o CSV (abre su propia hoja). -->
+            <button type="button" class="add-import-link" id="addImportLink" data-i18n="imp_add_link">¿Tienes muchos? Impórtalos desde Excel o CSV</button>
           </div>
           <div class="search-filters" id="searchFilters">
             <button type="button" class="filter-btn active" data-filter="all"         data-i18n="filterAll">Todos</button>
@@ -1825,7 +1827,7 @@
   <script defer src="services/portfolio-net-worth.js?v=4"></script>
   <script defer src="services/portfolio-reconstruction-adapter.js?v=1"></script>
   <script>try{if(window.__AURIX_BOOT){window.__AURIX_BOOT.appJsRequested=true;window.__AURIX_BOOT.mark('app_js_requested');}}catch(_){}</script>
-  <script src="app.js?v=886"
+  <script src="app.js?v=887"
     onload="try{if(window.__AURIX_BOOT){window.__AURIX_BOOT.appJsLoaded=true;window.__AURIX_BOOT.mark('app_js_loaded');}}catch(_){}"
     onerror="try{if(window.__AURIX_BOOT){window.__AURIX_BOOT.appJsLoadError=true;window.__AURIX_BOOT.mark('app_js_load_error');window.__AURIX_BOOT.errors.push('app.js failed to load (network/404/parse)');}}catch(_){}"></script>
   <!-- AURIX-WEALTH-ENGINE-1: pure derived-financials façade (window.wealthEngine).
@@ -2241,11 +2243,12 @@
             </span>
             <span class="settings-action-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
           </button>
-          <button type="button" class="settings-action" id="settingsImportBtn" disabled hidden>
+          <!-- v927 · Importar: Excel o CSV de tu bróker (gratis), leído en el dispositivo. -->
+          <button type="button" class="settings-action" id="settingsImportBtn">
             <span class="settings-action-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 20h14"/></svg></span>
             <span class="settings-action-text">
               <span class="settings-action-label" data-i18n="settingsImport">Importar datos</span>
-              <span class="settings-action-sub" data-i18n="settingsComingSoon">Próximamente</span>
+              <span class="settings-action-sub" data-i18n="settingsImportSub">Excel o CSV de tu bróker</span>
             </span>
             <span class="settings-action-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
           </button>
