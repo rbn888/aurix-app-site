@@ -661,7 +661,7 @@ try { if (typeof window !== 'undefined') _aurixInstallDiagnosticsShare(window); 
 // APPJS_V y que el `app.js?v=` que index solicita. Si se queda atrás, `executedVersion`
 // nunca iguala a `expected`, la coherencia es imposible y el aviso "nueva versión
 // disponible" se queda fijo para siempre por muchas recargas que haga el usuario.
-try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '895'; } catch (_) {}
+try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '896'; } catch (_) {}
 
 // ── OWNER ÚNICO DEL AVISO "NUEVA VERSIÓN DISPONIBLE" ────────────────────────────
 // Esta app NO tiene Service Worker: todas las referencias a `navigator.serviceWorker` sólo
@@ -5377,6 +5377,7 @@ const T = {
     imp_fix:          'Revisa las cantidades y precios marcados en rojo.',
     imp_done:         n => n === 1 ? '1 activo añadido a tu cartera' : `${n} activos añadidos a tu cartera`,
     imp_guide_cta:    'o importa tu Excel o CSV',
+    onbImportLink:    'Importa tus inversiones desde un archivo',
     imp_add_link:     '¿Tienes muchos? Impórtalos desde Excel o CSV',
     // v925 · ten Aurix a un toque
     inst_banner:      'Ten Aurix a un toque en tu pantalla de inicio',
@@ -8808,8 +8809,8 @@ const T = {
     // Precios: no están aquí. Vienen de `billing_prices`, que es lo que se cobra.
     pw_open:           'Ver Aurix Premium',
     pw_eyebrow:        'AURIX PREMIUM',
-    pw_title: 'Tu patrimonio, entendido de verdad',
-    pw_sub: 'Aurix analiza tu cartera cada día y te dice qué cambia, qué la mueve y qué te conviene vigilar.',
+    pw_title: 'Ve tu patrimonio con claridad',
+    pw_sub: 'Aurix analiza tu cartera cada día y te dice qué cambia, qué la mueve y qué merece tu atención.',
     pw_annual:         'Anual',
     pw_monthly:        'Mensual',
     pw_per_year:       'al año',
@@ -8842,11 +8843,11 @@ const T = {
     wo_pk4:            'Comparador de rentabilidad',   wo_p4: '¿Lo haces mejor que el mercado? Compara tu cartera con el S&P 500, el Nasdaq 100, el oro o el bitcoin.',
     wo_pk5:            'Espacio Premium',              wo_p5: 'Planifica como un profesional: presupuesto, objetivos, préstamos, interés compuesto, inmuebles y más, guardados en tu cuenta.',
     wo_pk6:            'Tus planes en el Panel',       wo_p6: 'Sigue tus objetivos de un vistazo, junto a tu patrimonio, sin abrir nada.',
-    wo_sub:            () => 'Aurix ya ha encontrado algo en tu cartera. Con Premium verás el resto: qué cambia, qué lo mueve y qué te conviene vigilar.',
+    wo_sub:            () => 'Aurix ya ha encontrado algo en tu cartera. Con Premium verás el resto: qué cambia, qué lo mueve y qué merece tu atención.',
     wo_bk1:            'Qué ha cambiado y por qué,',
     wo_b1:             'cada vez que abres Aurix, sin revisar posición a posición.',
     wo_bk2:            'Diagnóstico completo de tu cartera:',
-    wo_b2:             'qué la refuerza, qué la debilita y qué vigilar.',
+    wo_b2:             'qué la refuerza, qué la debilita y qué merece tu atención.',
     wo_bk3:            'Escenarios con tus cifras:',
     wo_b3:             'cuánto perderías si caen tus mayores posiciones.',
     wo_b4:             'Planes, presupuesto y aportaciones periódicas, todo en un mismo sitio.',
@@ -9570,6 +9571,7 @@ const T = {
     imp_fix:          'Check the quantities and prices marked in red.',
     imp_done:         n => n === 1 ? '1 asset added to your portfolio' : `${n} assets added to your portfolio`,
     imp_guide_cta:    'or import your Excel or CSV',
+    onbImportLink:    'Import your investments from a file',
     imp_add_link:     'Got many? Import them from Excel or CSV',
     // v925 · keep Aurix one tap away
     inst_banner:      'Keep Aurix one tap away on your home screen',
@@ -12528,8 +12530,8 @@ const T = {
     // WN.P1 refinement — Aurix Premium modal (fully localized)
     pw_open:           'See Aurix Premium',
     pw_eyebrow:        'AURIX PREMIUM',
-    pw_title: 'Your wealth, truly understood',
-    pw_sub: 'Aurix analyses your portfolio every day and tells you what changes, what drives it and what to watch.',
+    pw_title: 'See your wealth clearly',
+    pw_sub: 'Aurix analyses your portfolio every day and tells you what changes, what drives it and what deserves your attention.',
     pw_annual:         'Annual',
     pw_monthly:        'Monthly',
     pw_per_year:       'per year',
@@ -12560,11 +12562,11 @@ const T = {
     wo_pk4:            'Return comparator',            wo_p4: 'Are you beating the market? Compare your portfolio with the S&P 500, the Nasdaq 100, gold or bitcoin.',
     wo_pk5:            'Premium Workspace',            wo_p5: 'Plan like a professional: budget, goals, loans, compound interest, property and more, saved to your account.',
     wo_pk6:            'Your plans on the Dashboard',  wo_p6: 'Follow your goals at a glance, next to your wealth, without opening anything.',
-    wo_sub:            () => 'Aurix has already found something in your portfolio. With Premium you see the rest: what changes, what drives it and what to watch.',
+    wo_sub:            () => 'Aurix has already found something in your portfolio. With Premium you see the rest: what changes, what drives it and what deserves your attention.',
     wo_bk1:            'What changed and why,',
     wo_b1:             'every time you open Aurix, without checking position by position.',
     wo_bk2:            'Full diagnosis of your portfolio:',
-    wo_b2:             'what strengthens it, what weakens it and what to watch.',
+    wo_b2:             'what strengthens it, what weakens it and what deserves your attention.',
     wo_bk3:            'Scenarios with your numbers:',
     wo_b3:             'how much you would lose if your largest positions fall.',
     wo_b4:             'Plans, budget and recurring contributions, all in one place.',
@@ -89532,6 +89534,15 @@ function _aurixPreloadBootIcons() {
     // P0-RELIABILITY-GATE — set identity + purge any foreign cache as EARLY as auth resolves, so
     // even a load() before initPortfolioData can't surface another user's portfolio.
     try { _aurixActiveUserId = currentUser && currentUser.id; _aurixEnforceCacheOwner(_aurixActiveUserId); } catch (_) {}
+    // AUR-002 / AUR-013 · vuelta a la app: un evento por cuenta y día LOCAL de Madrid (el mismo día que usa la
+    // consulta) en este dispositivo. La marca se guarda SOLO cuando el servidor confirma el envío: si falla,
+    // la siguiente carga lo reintenta. Dos dispositivos el mismo día = dos filas; la consulta cuenta días.
+    try {
+      const day = _aurixMadridDay(Date.now()), K = 'aurix_app_return_' + (_aurixActiveUserId || '');
+      if (_aurixActiveUserId && localStorage.getItem(K) !== day) setTimeout(() => {
+        try { const p = _aurixFunnelRemote('app_return'); if (p) p.then(sent => { if (sent) { try { localStorage.setItem(K, day); } catch (_) {} } }); } catch (_) {}
+      }, 3000);
+    } catch (_) {}
     try { setTimeout(_aurixAdoptLocalDisplayName, 4000); } catch (_) {}   // v888 · nombre local → cuenta (una vez)
     // MONETIZATION V1 · M.02 B3 — resolver los entitlements en cuanto hay identidad.
     // Fire-and-forget A PROPÓSITO: el boot no debe esperar por comercio, y hasta que
@@ -94803,6 +94814,9 @@ async function _aurixBillingCheckout(interval, source) {
     // Último punto fiable antes de salir del dominio: el intervalo ya está elegido y
     // la sesión de checkout existe. Lo que pase en Stripe no lo mide el cliente.
     try { if (typeof _aurixRecordUpgradeIntent === 'function') _aurixRecordUpgradeIntent('checkout:' + iv, source || 'paywall'); } catch (_) {}
+    // AUR-007 · «redirección iniciada»: la sesión existe y la app manda a la persona a Stripe. NO prueba que
+    // la página alojada se abriera (eso lo dice Stripe, no el cliente). Se deja ~300 ms para que el envío salga.
+    try { _aurixRecordFunnelStep('checkout_redirect'); await new Promise(res => setTimeout(res, 300)); } catch (_) {}
     window.location.assign(j.url);
   } catch (_) {
     _aurixBillingToast(t('pw_err_generic'), 'error');
@@ -96415,14 +96429,22 @@ const _AURIX_FUNNEL_KEY = 'aurix_funnel_v1';
 // v882 · EMBUDO EN EL SERVIDOR — los pasos del recorrido de compra se envían también a `funnel_events`
 // (db/funnel_events_1.sql: cada usuario sólo inserta los suyos, nadie lee desde el cliente). Sólo una lista
 // cerrada de pasos; sin sesión o sin tabla (aún no aplicada) se calla para el resto de la sesión.
-const _AURIX_FUNNEL_REMOTE = /^(onboarding_completed|first_intel_(available|shown|cta|entered|dismiss_[a-z]+)|welcome_offer_[a-z_]+)$/;
+// AUR-002 · se añaden la importación (abrir, plantilla, leída, añadida y errores por tipo), el paywall, el plan
+// elegido y la vuelta diaria a la app. Lo que el servidor ya sabe por sí mismo NO se duplica aquí: registro
+// (auth.users), primera posición (portfolio_snapshots), Checkout (billing_customers), prueba y pago (webhook).
+const _AURIX_FUNNEL_REMOTE = /^(onboarding_completed|first_intel_(available|shown|cta|entered|dismiss_[a-z]+)|welcome_offer_[a-z_]+|import_(open|template|parsed|done|err_[a-z]+)|paywall_open|plan_(month|year)|checkout_redirect|app_return)$/;
 let _aurixFunnelRemoteOff = false;
+// Día local de Madrid (YYYY-MM-DD): el día con el que el servidor agrupa los retornos (AUR-013).
+function _aurixMadridDay(ms) {
+  try { return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/Madrid' }); } catch (_) { return new Date(ms).toISOString().slice(0, 10); }
+}
+// Devuelve una promesa que resuelve true SOLO si el servidor guardó la fila (o undefined si no se envía).
 function _aurixFunnelRemote(step) {
   if (_aurixFunnelRemoteOff || !_AURIX_FUNNEL_REMOTE.test(step)) return;
   try {
     if (typeof supabaseClient === 'undefined' || !supabaseClient || typeof currentUser === 'undefined' || !currentUser || !currentUser.id) return;
-    supabaseClient.from('funnel_events').insert({ step: step.slice(0, 40) })
-      .then(r => { if (r && r.error) _aurixFunnelRemoteOff = true; }, () => { _aurixFunnelRemoteOff = true; });
+    return supabaseClient.from('funnel_events').insert({ step: step.slice(0, 40) })
+      .then(r => { if (r && r.error) { _aurixFunnelRemoteOff = true; return false; } return true; }, () => { _aurixFunnelRemoteOff = true; return false; });
   } catch (_) { _aurixFunnelRemoteOff = true; }
 }
 function _aurixRecordFunnelStep(step) {
@@ -96946,6 +96968,7 @@ try {
       if (buy) {
         const iv = buy.getAttribute('data-premium-buy');
         log('checkout_click', { interval: iv });
+        try { _aurixRecordFunnelStep(iv === 'month' ? 'plan_month' : 'plan_year'); } catch (_) {}   // AUR-002
         if (!_ctaBusy(buy)) return;
         _aurixBillingCheckout(iv, 'paywall:' + (_lastSource || 'unknown'))
           .then(() => { setTimeout(() => _ctaRelease(buy), 1200); })
@@ -96977,6 +97000,7 @@ try {
     _lastSource = options.source || 'unknown';
     _chosenPlan = (options.plan === 'year' || options.plan === 'month') ? options.plan : null;
     log('open');
+    try { _aurixRecordFunnelStep('paywall_open'); } catch (_) {}   // AUR-002
     // M.05 — la apertura del paywall es el eslabón que faltaba del embudo: sin él no
     // se puede saber qué superficie trae gente aquí ni cuánta se queda en la puerta.
     try { if (typeof _aurixRecordUpgradeIntent === 'function') _aurixRecordUpgradeIntent('paywall:open', _lastSource); } catch (_) {}
@@ -97362,6 +97386,17 @@ try {
         awaitingAsset = false;
         _openOnboardingOverlay();
       }
+      return;
+    }
+
+    // AUR-003 · «o importa tu Excel o CSV» en el paso de activación: aplaza el onboarding igual que
+    // «Lo haré más tarde» (el progreso se conserva) y abre la importación existente.
+    if (e.target.closest && e.target.closest('#onbImportBtn') && _ov()?.classList.contains('open')) {
+      if (typeof Eng.deferOnboarding === 'function') Eng.deferOnboarding();
+      else Eng.skipOnboarding();
+      _hideOnboardingOverlay();
+      _aurixOnbSettled = true;
+      try { aurixOpenImport(); } catch (_) {}
       return;
     }
 
@@ -101029,10 +101064,14 @@ async function _impHandleFile(file) {
   try { parsed = await _impReadFile(file); }
   catch (e) {
     const m = String(e && e.message);
+    try { _aurixRecordFunnelStep(m === 'toobig' ? 'import_err_big' : m === 'xls' ? 'import_err_xls' : 'import_err_read'); } catch (_) {}   // AUR-002
     return _impRenderPick(t(m === 'toobig' ? 'imp_err_big' : m === 'xls' ? 'imp_err_xls' : 'imp_err_read'));
   }
   const built = _impBuildPositions(parsed);
-  if (built.error) return _impRenderPick(t(built.error === 'columns' ? 'imp_err_cols' : 'imp_err_empty'));
+  if (built.error) {
+    try { _aurixRecordFunnelStep(built.error === 'columns' ? 'import_err_columns' : 'import_err_empty'); } catch (_) {}   // AUR-002
+    return _impRenderPick(t(built.error === 'columns' ? 'imp_err_cols' : 'imp_err_empty'));
+  }
   const st = { name: file.name, items: built.items, closed: built.closed, ops: built.ops, cut: built.cut, aborted: false };
   _aurixImp = st;
   try { _aurixRecordFunnelStep('import_parsed'); } catch (_) {}
@@ -101166,6 +101205,19 @@ function _impCommit() {
     lastType = type; added++;
   });
   if (!added) return;
+  // AUR-009 · una importación confirmada ES la activación: la revisión ya enseñó qué se añadía. Si el onboarding
+  // estaba a medias (aplazado o abierto), se cierra en silencio ANTES de guardar, para que su pantalla de éxito
+  // no vuelva a abrirse encima del Panel y no se encadene con el primer análisis y la oferta.
+  try {
+    const Eng = window.AurixOnboarding;
+    if (Eng && typeof Eng.getSnapshot === 'function' && typeof Eng.completeOnboarding === 'function') {
+      const snap = Eng.getSnapshot(), S = Eng.STATES || {};
+      if (!snap.completed && (snap.state === S.WELCOME || snap.state === S.ACTIVATION || snap.state === S.SUCCESS)) {
+        Eng.completeOnboarding({ silent: true });
+        try { _aurixRecordFunnelStep('onboarding_completed'); } catch (_) {}
+      }
+    }
+  } catch (_) {}
   save();
   render(true);
   _aurixImpClose();

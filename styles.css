@@ -35179,3 +35179,7 @@ body.aurix-skeleton #totalValue.skeleton::after { display: none; }   /* una sola
   }
   .pgw-card.is-ws .pgw-row.is-verb { font-size: clamp(14px, 3.3cqw, 18px); }
 }
+
+/* AUR-003 · enlace «o importa tu Excel o CSV» en el paso de activación del onboarding */
+.import-from-onboarding{ display:block; margin:14px auto 0; padding:8px 12px; background:none; border:0; color:var(--text-secondary, #9aa6bd); font:inherit; font-size:14px; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.import-from-onboarding:hover{ color:var(--text-primary, #e6ebf5); }
