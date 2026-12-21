@@ -661,7 +661,7 @@ try { if (typeof window !== 'undefined') _aurixInstallDiagnosticsShare(window); 
 // APPJS_V y que el `app.js?v=` que index solicita. Si se queda atrás, `executedVersion`
 // nunca iguala a `expected`, la coherencia es imposible y el aviso "nueva versión
 // disponible" se queda fijo para siempre por muchas recargas que haga el usuario.
-try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '896'; } catch (_) {}
+try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '897'; } catch (_) {}
 
 // ── OWNER ÚNICO DEL AVISO "NUEVA VERSIÓN DISPONIBLE" ────────────────────────────
 // Esta app NO tiene Service Worker: todas las referencias a `navigator.serviceWorker` sólo
@@ -97864,14 +97864,26 @@ const _aurixFirstIntel = (function () {
     let ctx = '';
     try { ctx = (_aurixSyncState && _aurixSyncState.lastSaveContext) || ''; } catch (_) {}
     if (ctx !== 'mutation') return;
-    const Eng = window.AurixOnboarding;
-    if (!Eng || typeof Eng.getSnapshot !== 'function') return;
-    const st = Eng.getSnapshot().state, S = Eng.STATES || {};
-    if (st !== S.WELCOME && st !== S.ACTIVATION && st !== S.SUCCESS) return;
+    // AUR-024 · el primer activo programa «Tu primer análisis» si la cuenta NUNCA lo ha tenido, esté como esté el
+    // onboarding. Antes solo con el onboarding abierto: quien empezaba importando (AUR-009 cierra el onboarding antes
+    // de guardar) o se lo había saltado no lo veía nunca. Una cuenta que ya lo tuvo (pendiente o consumido) no repite.
+    if (_aurixFintelRead() !== null) return;
     markPending();
   });
+  // AUR-028 · Recuperación de la incidencia de la v936 (21-12-2026 13:23:36Z → AUR-024): quien se dio de alta
+  // desde entonces y ya tiene cartera, pero NUNCA tuvo la ventana, la recibe UNA vez, con el mismo momento y
+  // la misma lectura útil. Solo tras una lectura remota real (otro dispositivo pudo haberla mostrado: su
+  // estado ya se fusionó, es monótono y un descarte cuenta como «consumida»).
+  function _recoverIncident() {
+    if (_aurixFintelRead() !== null) return;
+    if (typeof _aurixCanonicalHistoryLoaded === 'undefined' || !_aurixCanonicalHistoryLoaded) return;
+    const created = Date.parse((typeof currentUser !== 'undefined' && currentUser && currentUser.created_at) || '');
+    if (!(created >= Date.parse('2026-12-21T13:23:36Z'))) return;
+    if (!(typeof assets !== 'undefined' && Array.isArray(assets) && assets.length > 0)) return;
+    _aurixFintelWrite('pending');
+  }
   // Reanudación tras recargar o entrar desde otro dispositivo: la cuenta ya está cargada.
-  window.addEventListener('aurix:portfolio-ready', () => _start());
+  window.addEventListener('aurix:portfolio-ready', () => { try { _recoverIncident(); } catch (_) {} _start(); });
 
   function markPending() { _aurixFintelWrite('pending'); _start(); }
   return {
