@@ -35185,3 +35185,110 @@ body.aurix-skeleton #totalValue.skeleton::after { display: none; }   /* una sola
 /* AUR-003 · enlace «o importa tu Excel o CSV» en el paso de activación del onboarding */
 .import-from-onboarding{ display:block; margin:14px auto 0; padding:8px 12px; background:none; border:0; color:var(--text-secondary, #9aa6bd); font:inherit; font-size:14px; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 .import-from-onboarding:hover{ color:var(--text-primary, #e6ebf5); }
+
+/* ══ ESPACIO · LAS HERRAMIENTAS POR DENTRO, CON EL MISMO ANCHO QUE EL RESTO ══════════════════
+   `.wsh-sb, .wsh-tool-view { max-width: 100% }` anulaba los 1100 px de `.aurix-wsh`: siete de
+   las ocho capacidades se estiraban a todo el ancho (1396 px a 1440) con formularios de 4–5
+   columnas imposibles de recorrer con la vista. Ahora todas comparten el ancho de Objetivos y de
+   la portada de Espacio, centradas. En pantallas estrechas no cambia nada. */
+@media (min-width: 1024px) {
+  .aurix-wsh.wsh-tool-view, .aurix-wsh.wsh-sb { max-width: 1100px; margin-left: auto; margin-right: auto; }
+}
+
+/* «Más detalles» de los formularios de registro: una fila discreta, con su resumen de qué hay
+   dentro, que se despliega en el sitio. Mismo grosor visual que un campo, nunca un botón. */
+.aurix-wsh .wsx-more { margin: 14px 0 4px; border-top: 1px solid rgba(140,170,230,0.10); }
+.aurix-wsh .wsx-more-sum {
+  list-style: none; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 2px 6px;
+  cursor: pointer; color: var(--text-secondary, #b4c0d6); font-size: 13.5px;
+}
+.aurix-wsh .wsx-more-sum::-webkit-details-marker { display: none; }
+.aurix-wsh .wsx-more-t { font-weight: 700; color: #cfe0ff; white-space: nowrap; }
+.aurix-wsh .wsx-more-h { min-width: 0; flex: 1 1 auto; color: var(--text-muted, #8b96ab); font-size: 12.5px; line-height: 1.35; }
+.aurix-wsh .wsx-more-sum svg { flex: 0 0 auto; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 160ms ease; }
+.aurix-wsh .wsx-more[open] > .wsx-more-sum svg { transform: rotate(180deg); }
+.aurix-wsh .wsx-more-sum:hover .wsx-more-t { color: #fff; }
+.aurix-wsh .wsx-more-sum:focus-visible { outline: 2px solid rgba(140,180,255,0.9); outline-offset: 2px; border-radius: 8px; }
+.aurix-wsh .wsx-more[open] > .wsx-more-h { display: none; }
+.aurix-wsh .wsx-more-body { padding: 4px 0 2px; }
+@media (prefers-reduced-motion: reduce) { .aurix-wsh .wsx-more-sum svg { transition: none; } }
+/* Filas completas en escritorio: cinco campos esenciales no dejan una fila a medias. */
+@media (min-width: 1024px) {
+  .aurix-wsh .wsrecv-form-card > .wsrecv-form-grid { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+  .aurix-wsh .wsrecv-form-card > .wsrecv-form-grid > .ws4-field { grid-column: span 2; }
+  .aurix-wsh .wsrecv-form-card > .wsrecv-form-grid > .ws4-field:nth-child(-n+2) { grid-column: span 3; }
+  .aurix-wsh.wsh-tool-view > .wsjrn-form-card > .wsjrn-form-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+  /* Con operaciones el formulario comparte fila con el gráfico (media anchura): 3 + 2. */
+  .aurix-wsh .ws2col-edit .wsjrn-form-card > .wsjrn-form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
+/* Préstamos · tabla de amortización a ≤420 px: la rejilla 2×2 con etiqueta y cifra en línea se
+   salía por la derecha a 360 (`1fr` no encoge por debajo de su contenido). Cada celda pasa a
+   etiqueta ENCIMA de la cifra y la rejilla puede encoger: se ven los cuatro datos enteros. */
+@media (max-width: 420px) {
+  .aurix-wsh .wsloan-yr-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 12px; }
+  .aurix-wsh .wsloan-yr-c { flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; }
+  .aurix-wsh .wsloan-yr-c i { font-size: 12px; }
+  .aurix-wsh .wsloan-yr-c b { white-space: nowrap; }
+}
+/* La invitación de una herramienta vacía: una frase de lo que se consigue, encima del primer
+   campo. Sustituye a la tarjeta que sólo decía «Añade tu primer…». */
+.aurix-wsh .wsx-intro { margin: -2px 0 14px; max-width: 64ch; font-size: 14px; line-height: 1.5; color: var(--text-secondary, #b4c0d6); }
+/* «Usar mi patrimonio»: atajo discreto bajo los campos, sólo cuando Aurix conoce la cifra. */
+.aurix-wsh .wsx-mine {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 36px; margin: 10px 0 0; padding: 0 12px;
+  border-radius: 999px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; position: relative;
+  color: #d6e4ff; background: rgba(77,141,255,0.10); border: 1px dashed rgba(120,165,255,0.45);
+}
+.aurix-wsh .wsx-mine::after { content: ''; position: absolute; inset: -4px 0; }
+.aurix-wsh .wsx-mine svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.aurix-wsh .wsx-mine:hover { background: rgba(77,141,255,0.18); border-style: solid; }
+.aurix-wsh .wsx-mine:focus-visible { outline: 2px solid rgba(140,180,255,0.9); outline-offset: 2px; }
+
+/* ══ «¿QUÉ QUIERES AÑADIR?» · EL SELECTOR CON LA PIEL DE AURIX ══════════════════════════════
+   En escritorio el selector heredaba la ventana de 980 px del formulario del activo y quedaba
+   como una columna de 414 px dentro de una gran placa gris azulada. Ahora, sólo en los pasos de
+   selector, la ventana se ajusta a su contenido (480 px), con la superficie azul noche y el filo
+   azul de los paneles de Aurix. Los iconos pasan de caracteres a la familia de línea, cada tipo
+   con su color. El formulario del activo conserva su ventana ancha. */
+#modalOverlay .modal {
+  background: linear-gradient(180deg, rgba(15,23,45,0.97), rgba(7,11,24,0.98)) !important;
+  border: 1px solid rgba(120,160,255,0.20) !important;
+  box-shadow: 0 30px 80px -30px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.05) !important;
+}
+@media (min-width: 901px) {
+  .modal-overlay.open .modal[data-step="picker"], .modal-overlay.open .modal[data-step="metal-picker"] {
+    max-width: 480px; min-height: 0;
+  }
+  .modal[data-step="picker"] .add-v2-picker, .modal[data-step="metal-picker"] .add-v2-picker { max-width: none; width: 100%; margin: 0; box-sizing: border-box; padding: 26px 28px 28px; }
+}
+.add-v2-picker-head h3 { font-size: 19px; letter-spacing: -0.015em; }
+.add-v2-card {
+  background: linear-gradient(180deg, rgba(20,30,56,0.72), rgba(11,17,34,0.72));
+  border: 1px solid rgba(120,160,255,0.14);
+  --pk: 110,160,255;
+}
+.add-v2-card:hover {
+  border-color: rgba(var(--pk), 0.45);
+  background: linear-gradient(180deg, rgba(var(--pk), 0.12), rgba(11,17,34,0.72));
+  box-shadow: 0 10px 24px -16px rgba(var(--pk), 0.6);
+}
+.add-v2-card:focus-visible { outline: 2px solid rgba(var(--pk), 0.9); outline-offset: 2px; }
+.add-v2-card[data-pick="stocks"]      { --pk: 110,160,255; }
+.add-v2-card[data-pick="crypto"]      { --pk: 168,140,255; }
+.add-v2-card[data-pick="fund"]        { --pk: 64,196,190; }
+.add-v2-card[data-pick="metal"]       { --pk: 233,196,106; }
+.add-v2-card[data-pick="liquidity"]   { --pk: 63,191,127; }
+.add-v2-card[data-pick="real_estate"] { --pk: 201,179,246; }
+.add-v2-card .add-v2-icon {
+  color: rgb(var(--pk)); background: rgba(var(--pk), 0.12); border-color: rgba(var(--pk), 0.28);
+}
+.add-v2-icon svg { width: 21px; height: 21px; display: block; }
+.add-v2-card.is-disabled .add-v2-icon { color: rgba(220,230,250,0.5); background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.08); }
+.add-v2-card .add-v2-chevron { transition: transform 160ms ease, color 160ms ease; }
+.add-v2-card:hover .add-v2-chevron { transform: translateX(2px); color: rgb(var(--pk)); }
+@media (prefers-reduced-motion: reduce) { .add-v2-card .add-v2-chevron { transition: none; } }
+.aurix-wsh .wsbud-br-tag.is-saving { color: #a9ecd0; background: rgba(46,189,133,0.14); }
+.aurix-wsh .wsbud-br-tag.is-invest { color: #a8e4f5; background: rgba(64,196,230,0.14); }
+/* La lectura del presupuesto en varias líneas: el punto acompaña a la primera, no al centro. */
+.aurix-wsh .wsbud-insight { align-items: flex-start; }
+.aurix-wsh .wsbud-insight .wsbud-insight-mk { margin-top: 0.5em; flex: 0 0 auto; }

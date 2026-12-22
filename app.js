@@ -661,7 +661,7 @@ try { if (typeof window !== 'undefined') _aurixInstallDiagnosticsShare(window); 
 // APPJS_V y que el `app.js?v=` que index solicita. Si se queda atrás, `executedVersion`
 // nunca iguala a `expected`, la coherencia es imposible y el aviso "nueva versión
 // disponible" se queda fijo para siempre por muchas recargas que haga el usuario.
-try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '898'; } catch (_) {}
+try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '899'; } catch (_) {}
 
 // ── OWNER ÚNICO DEL AVISO "NUEVA VERSIÓN DISPONIBLE" ────────────────────────────
 // Esta app NO tiene Service Worker: todas las referencias a `navigator.serviceWorker` sólo
@@ -7611,6 +7611,7 @@ const T = {
     wsbud_scope_month:    'Solo {m}',
     wsbud_scope_base:     'Normal: {a}',
     wsbud_oneoff_title:   'Gastos puntuales',
+    wsbud_read_saved:     'Además, apartas {a} al mes en ahorro e inversión ({p}% de tus ingresos).',
     wsbud_oneoff_add:     'Puntual',
     wsbud_oneoff_hint:    'Un gasto de una sola vez, en su mes. Por ejemplo, el seguro de la casa.',
     wsbud_oneoff_ph:      'Seguro de la casa',
@@ -7666,7 +7667,7 @@ const T = {
     wspl_m_pending:       'Pendiente',
     wspl_m_collected:     'Cobrado',
     wspl_m_units:         'Inmuebles',
-    wspl_m_cashflow:      'Cashflow',
+    wspl_m_cashflow:      'Flujo mensual',
     wspl_m_equity:        'Patrimonio propio',
     wspl_m_value:         'Valor',
     wspl_m_trades:        'Operaciones',
@@ -7712,6 +7713,16 @@ const T = {
     wsx_info_aria:        'Qué es Tu espacio',
     wsx_info:             'Aquí ves, con sus cifras, los planes que guardas en el Espacio y las herramientas que fijas. Con el icono de ajustes eliges qué aparece; con «Nuevo plan» creas uno desde una plantilla.',
     wsx_cv_eye_tpl:       'Plantilla',
+    wsx_more:             'Más detalles',
+    wscmp_empty:          'Añade tus inversiones y Aurix comparará tu rentabilidad con el S&P 500, el Nasdaq 100, el oro o Bitcoin.',
+    wscmp_empty_cta:      'Añadir mi primer activo',
+    wsx_mine:             'Usar mi cartera · {v}',
+    wsx_intro_re:         'Añade tu primer inmueble: Aurix calcula su rentabilidad, lo que te deja cada mes y lo que vale tu parte.',
+    wsx_intro_recv:       'Apunta quién te debe y cuánto: Aurix suma lo pendiente y te avisa de lo vencido.',
+    wsx_intro_jrn:        'Anota cada compra y venta: Aurix calcula el resultado de cada operación y el de todo tu diario.',
+    wsx_more_re:          'Foto, ciudad, fecha, hipoteca y notas',
+    wsx_more_recv:        'Lo ya cobrado y notas',
+    wsx_more_jrn:         'Tipo, divisa, comisión y notas',
     wsx_cv_eye_tool:      'Herramienta · al instante',
     wsx_cv_meta_tpl:      'Se guarda · En tu Panel',
     wsx_cv_meta_tool:     'Resultado al instante',
@@ -8139,8 +8150,8 @@ const T = {
     wsre_unit:          'inmuebles',
     wsre_permonth:      '/mes',
     wsre_grid_title:    'Inmuebles',
-    wsre_kpi_equity:    'Equity',
-    wsre_kpi_cashflow:  'Cashflow',
+    wsre_kpi_equity:    'Patrimonio propio',
+    wsre_kpi_cashflow:  'Flujo mensual',
     wsre_kpi_yield:     'Rentabilidad',
     // §E — las tres capas, y el denominador de cada cifra.
     wsre_l_noi:   'Resultado operativo',
@@ -8148,7 +8159,7 @@ const T = {
     wsre_l_cf:    'Flujo tras deuda',
     wsre_l_appr:  'Apreciación latente',
     wsre_basis_title: 'Cómo se calculan estas cifras',
-    wsre_more_title:  'Desglose del mes y capas',
+    wsre_more_title:  'Desglose del mes',
     wstool_open_saved: 'Abrir guardado',
     wspin_failed:      'No hemos podido guardar tu favorito. Inténtalo de nuevo.',
     wstool_open_title: 'Tus documentos guardados',
@@ -8170,14 +8181,14 @@ const T = {
     pgw_ws_v2:        'Organiza',
     pgw_ws_v3:        'Planifica',
     wsre_basis_yield: 'La rentabilidad del conjunto es Σ(resultado operativo anual) / Σ(coste de compra), no la media de las rentabilidades de cada inmueble.',
-    wsre_basis_debt:  'La cuota incluye la parte que amortiza capital, que NO es un gasto operativo: construye equity. Por eso el resultado operativo se publica antes de la deuda.',
+    wsre_basis_debt:  'La cuota incluye la parte que amortiza capital, que NO es un gasto operativo: construye patrimonio. Por eso el resultado operativo se publica antes de la deuda.',
     wsre_basis_appr:  'La apreciación es LATENTE: es la diferencia entre el valor que has declarado y lo que pagaste, y no entra en el flujo de caja porque no se ha cobrado.',
     wsre_basis_declared_all:  'Los valores actuales son los que TÚ has declarado, no una valoración certificada.',
     wsre_basis_declared_some: '{n} de {t} inmuebles tienen valor declarado; el resto se cuenta a coste de compra.',
     wsre_basis_yield_partial: 'La rentabilidad sólo cubre {n} de {t} inmuebles: los que tienen precio de compra. Sin coste no hay denominador.',
     wsre_kpi_value:     'Valor actual',
     wsre_kpi_mortgage:  'Hipoteca',
-    wsre_kpi_cf_annual: 'Cashflow anual',
+    wsre_kpi_cf_annual: 'Flujo anual',
     wsre_kpi_buy:       'Valor compra',
     wsre_add:           'Nuevo inmueble',
     wsre_edit:          'Editar inmueble',
@@ -11411,6 +11422,7 @@ const T = {
     wsbud_scope_month:    'Only {m}',
     wsbud_scope_base:     'Usual: {a}',
     wsbud_oneoff_title:   'One-off expenses',
+    wsbud_read_saved:     'On top of that, you set aside {a} a month for saving and investing ({p}% of your income).',
     wsbud_oneoff_add:     'One-off',
     wsbud_oneoff_hint:    'A one-time expense, in its month. For example, home insurance.',
     wsbud_oneoff_ph:      'Home insurance',
@@ -11511,6 +11523,16 @@ const T = {
     wsx_info_aria:        'What Your space is',
     wsx_info:             'Here you see, with their figures, the plans you save in Workspace and the tools you pin. The settings icon chooses what appears; “New plan” creates one from a template.',
     wsx_cv_eye_tpl:       'Template',
+    wsx_more:             'More details',
+    wscmp_empty:          'Add your investments and Aurix will compare your return with the S&P 500, the Nasdaq 100, gold or Bitcoin.',
+    wscmp_empty_cta:      'Add my first asset',
+    wsx_mine:             'Use my portfolio · {v}',
+    wsx_intro_re:         'Add your first property: Aurix works out its yield, what it leaves you each month and what your share is worth.',
+    wsx_intro_recv:       'Note who owes you and how much: Aurix adds up what is pending and flags what is overdue.',
+    wsx_intro_jrn:        'Log every buy and sell: Aurix works out the result of each trade and of your whole journal.',
+    wsx_more_re:          'Photo, city, date, mortgage and notes',
+    wsx_more_recv:        'Already collected and notes',
+    wsx_more_jrn:         'Type, currency, fee and notes',
     wsx_cv_eye_tool:      'Tool · instant',
     wsx_cv_meta_tpl:      'Saved · On your Dashboard',
     wsx_cv_meta_tool:     'Instant result',
@@ -33055,6 +33077,37 @@ function _wsToolOutHtml(inp) {
     ${ms.length ? `<div class="wstool-ms"><span class="wstool-ms-title">${esc(t('wstool_ms_title'))}</span><ul class="wstool-ms-list">${ms.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>` : ''}`;
 }
 
+// ── «USAR MI CARTERA» ───────────────────────────────────────────────────────────────────
+// Un atajo, nunca un relleno automático: pone en el campo el total financiero del Panel
+// (`investableValueBase`, inmuebles fuera) SÓLO si el usuario lo pulsa. Mismas condiciones que la
+// base de Escenarios (`_wsbSeedBaseFromPortfolio`): valoración COMPLETA, cifra positiva y documento
+// en la moneda base (un total en € no es un capital en $). Si no se cumplen, no se ofrece.
+function _wsMyWealthValue() {
+  try {
+    const ccy = _wsDocCcy();
+    if (!ccy || typeof baseCurrency === 'undefined' || ccy !== String(baseCurrency).toUpperCase()) return null;
+    const val = (typeof _aurixAssessValuationCompleteness === 'function') ? _aurixAssessValuationCompleteness() : null;
+    if (!val || !val.totalActive || !val.complete) return null;
+    const v = (typeof investableValueBase === 'function') ? investableValueBase() : null;
+    return (Number.isFinite(v) && v > 0) ? Math.round(v) : null;
+  } catch (_) { return null; }
+}
+function _wsMyWealthChipHtml(field) {
+  const v = _wsMyWealthValue(); if (v == null) return '';
+  const esc = _intccEsc;
+  return `<button type="button" class="wsx-mine" data-wsx-mine="${esc(field)}" data-wsx-mine-v="${v}">`
+    + `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>${esc(String(t('wsx_mine')).replace('{v}', _wsMoneyIn(v, _wsDocCcy())))}</button>`;
+}
+if (typeof document !== 'undefined' && document.addEventListener) {
+  document.addEventListener('click', e => {
+    const b = e.target && e.target.closest ? e.target.closest('[data-wsx-mine]') : null; if (!b) return;
+    const inp = document.querySelector('[data-wstool-input="' + b.getAttribute('data-wsx-mine') + '"]'); if (!inp) return;
+    inp.value = String(b.getAttribute('data-wsx-mine-v'));
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+    try { inp.dispatchEvent(new Event('change', { bubbles: true })); } catch (_) {}
+    try { inp.focus(); } catch (_) {}
+  });
+}
 function _renderCompoundTool() {
   const esc = _intccEsc;
   if (!_wsToolInputs) _wsToolInputs = _wsToolDefaults();
@@ -33087,6 +33140,7 @@ function _renderCompoundTool() {
               ${field('ret',     t('wstool_in_return'),  '%')}
               ${field('years',   t('wstool_in_years'),   t('wstool_unit_years'))}
             </div>
+            ${_wsMyWealthChipHtml('initial')}
           </section>
         </div>
         <div class="ws2col-view">
@@ -33337,7 +33391,7 @@ function _wsBudgetBreakHtml(inp, res) {
     const pct = res.expenses > 0 ? Math.round(v / res.expenses * 100) + '%' : '';
     return `<li class="wsbud-br${_wsBudSel === r.id ? ' is-sel' : ''}" data-wsbud-br="${esc(r.id)}">`
       + `<i class="wsbud-br-dot" style="background:${esc(r.color)}" aria-hidden="true"></i>`
-      + `<button type="button" class="wsbud-br-n" data-wsbud-edit="${esc(r.id)}" data-wsbud-focus="name" aria-label="${esc(String(t('wsbud_name_aria')).replace('{n}', name))}">${esc(name)}${r.oneoff ? `<span class="wsbud-br-tag">${esc(t('wsbud_oneoff_tag'))}</span>` : ''}</button>`
+      + `<button type="button" class="wsbud-br-n" data-wsbud-edit="${esc(r.id)}" data-wsbud-focus="name" aria-label="${esc(String(t('wsbud_name_aria')).replace('{n}', name))}">${esc(name)}${r.oneoff ? `<span class="wsbud-br-tag">${esc(t('wsbud_oneoff_tag'))}</span>` : (r.kind === 'saving' || r.kind === 'invest') ? `<span class="wsbud-br-tag is-${r.kind}">${esc(t('wsbud_kind_' + r.kind))}</span>` : ''}</button>`
       + `<button type="button" class="wsbud-br-a" data-wsbud-edit="${esc(r.id)}" data-wsbud-focus="amt" aria-label="${esc(String(t('wsbud_br_amt_aria')).replace('{n}', name).replace('{a}', money))}">${esc(money)}</button>`
       + `<span class="wsbud-br-p">${pct}</span>`
       + `<button type="button" class="wsbud-br-ed" data-wsbud-edit="${esc(r.id)}" data-wsbud-focus="name" aria-label="${esc(String(t('wsbud_row_edit_aria')).replace('{n}', name))}">${pen}</button>`
@@ -33487,7 +33541,12 @@ function _wsBudgetInsightHtml(inp) {
   const reading = _wsBudgetReading(res);
   if (!reading) return '';
   const tone = res.deficit ? 'neg' : (!res.applicable || res.free === 0) ? 'zero' : 'pos';
-  return `<p class="wsbud-reading wsbud-insight" data-tone="${tone}"><span class="wsbud-insight-mk" aria-hidden="true"></span><span>${esc(reading)}</span></p>`;
+  // Lo apartado A PROPÓSITO (líneas de ahorro e inversión) se dice aparte: es la cifra que
+  // construye patrimonio, y «te queda» sólo habla de lo que sobra. Mismo motor, sin cifra nueva.
+  const saved = (res.applicable && res.saved > 0)
+    ? ' ' + String(t('wsbud_read_saved')).replace('{a}', _wsMoney(res.saved)).replace('{p}', String(Math.round(res.saved / res.income * 100)))
+    : '';
+  return `<p class="wsbud-reading wsbud-insight" data-tone="${tone}"><span class="wsbud-insight-mk" aria-hidden="true"></span><span>${esc(reading + saved)}</span></p>`;
 }
 function _wsBudgetOutHtml(inp) {
   const esc = _intccEsc;
@@ -34364,8 +34423,12 @@ function _wsJrnChartHtml(res) {
   // lista). Un ticker repetido lleva su ordinal (NVDA·1, NVDA·2) en el orden de la lista, para
   // que dos operaciones distintas no se lean como la misma.
   const seen = Object.create(null), totals = Object.create(null);
-  closed.forEach(x => { const k = String(x.asset || '').slice(0, 6); totals[k] = (totals[k] || 0) + 1; });
-  const labels = closed.map(x => { const k = String(x.asset || '').slice(0, 6); seen[k] = (seen[k] || 0) + 1; return totals[k] > 1 ? k + '·' + seen[k] : k; });
+  // El rótulo cabe en su hueco (≈7 unidades por carácter) y, si se acorta, lo dice con «…»:
+  // «Bitcoi» se leía como un nombre mal escrito.
+  const maxCh = Math.max(4, Math.floor(slot / 7));
+  const short = a => { const v = String(a || ''); return v.length > maxCh ? v.slice(0, maxCh - 1) + '…' : v; };
+  closed.forEach(x => { const k = short(x.asset); totals[k] = (totals[k] || 0) + 1; });
+  const labels = closed.map(x => { const k = short(x.asset); seen[k] = (seen[k] || 0) + 1; return totals[k] > 1 ? k + '·' + seen[k] : k; });
   const bars = closed.map((x, i) => {
     const cx = padX + slot * i + slot / 2;
     const h = Math.max(2, (Math.abs(x.ret) / maxAbs) * (H / 2 - 26));
@@ -34419,6 +34482,25 @@ function _wsJrnSummaryHtml(res) {
 
 // «Hoy» en la fecha LOCAL del usuario (toISOString es UTC: en Madrid a las 00:30 rechazaba el día de hoy).
 function _wsJrnToday() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+// ── «MÁS DETALLES»: LO ESENCIAL A LA VISTA, EL RESTO A UN TOQUE ────────────────────────────────
+// Los formularios de registro (Inmobiliario, Cobros, Diario) enseñaban 7–11 campos de golpe. Ahora
+// enseñan sólo lo que hace falta para el cálculo y pliegan lo opcional en un <details> NATIVO.
+// Se abre solo si alguno de sus campos ya tiene valor (editar no esconde nada) o si el usuario lo
+// abrió en esta sesión; un repintado no lo cierra. Ningún campo desaparece ni cambia de nombre.
+var _wsMoreOpen = Object.create(null);
+function _wsMoreHtml(key, inner, filled) {
+  const esc = _intccEsc, st = (typeof _wsMoreOpen !== 'undefined' && _wsMoreOpen) || {}, open = !!(st[key] || filled);
+  return `<details class="wsx-more" data-wsx-more="${esc(key)}"${open ? ' open' : ''}>`
+    + `<summary class="wsx-more-sum"><span class="wsx-more-t">${esc(t('wsx_more'))}</span><span class="wsx-more-h">${esc(t('wsx_more_' + key))}</span>`
+    + `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6.5L8 10l3.5-3.5"/></svg></summary>`
+    + `<div class="wsx-more-body">${inner}</div></details>`;
+}
+if (typeof document !== 'undefined' && document.addEventListener) {
+  document.addEventListener('toggle', e => {
+    const d = e.target; if (d && d.matches && d.matches('details[data-wsx-more]')) _wsMoreOpen[d.getAttribute('data-wsx-more')] = d.open;
+  }, true);
+}
+function _wsHasVal(v) { return v != null && String(v).trim() !== ''; }
 function _wsJrnFormHtml() {
   const esc = _intccEsc;
   const d = _wsJrnDraft || _wsJrnNewDraft();
@@ -34439,14 +34521,12 @@ function _wsJrnFormHtml() {
   return `
     <section class="wsh-card wsjrn-form-card">
       <header class="wsh-head"><h3 class="wsh-title">${esc(editing ? t('wsjrn_edit') : t('wsjrn_add_title'))}</h3></header>
+      ${!editing && !hasTrades ? `<p class="wsx-intro">${esc(t('wsx_intro_jrn'))}</p>` : ''}
       <div class="wsjrn-form-grid">
         ${txt('asset', t('wsjrn_f_asset'))}
-        ${sel('atype', t('wsjrn_f_type'), types)}
-        ${hasTrades ? '' : sel('currency', t('wsjrn_f_ccy'), ccys)}
         ${num('buy', t('wsjrn_f_buy'), unit)}
         ${num('sell', t('wsjrn_f_sell'), unit)}
         ${num('qty', t('wsjrn_f_qty'))}
-        ${num('fee', t('wsjrn_f_fee'), unit)}
         ${/* La divisa YA NO se elige por operación: es del DOCUMENTO, y el campo
               nuevo hereda la del diario. Elegirla por fila era lo que permitía
               construir un diario cuyos totales no eran de ninguna moneda. */''}
@@ -34454,8 +34534,13 @@ function _wsJrnFormHtml() {
               sistema); vacía es «Sin fecha», nunca una inventada. Un valor antiguo en otro formato
               se conserva tal cual mientras no se toque. */''}
         <label class="ws4-field"><span class="ws4-field-name">${esc(t('wsjrn_f_date'))}</span><span class="ws4-field-input"><input class="ws4-num" type="date" autocomplete="off" data-wsjrn-input="sellDate" value="${esc(/^\d{4}-\d{2}-\d{2}$/.test(String(d.sellDate || '')) ? d.sellDate : '')}" max="${esc(_wsJrnToday())}"></span></label>
-        ${txt('notes', t('wsjrn_f_notes'))}
       </div>
+      ${_wsMoreHtml('jrn', `<div class="wsjrn-form-grid">
+        ${sel('atype', t('wsjrn_f_type'), types)}
+        ${hasTrades ? '' : sel('currency', t('wsjrn_f_ccy'), ccys)}
+        ${num('fee', t('wsjrn_f_fee'), unit)}
+        ${txt('notes', t('wsjrn_f_notes'))}
+      </div>`, editing && (_wsNum(d.fee) > 0 || _wsHasVal(d.notes) || (d.atype && d.atype !== 'stock')))}
       <div class="wsjrn-form-foot">
         <span class="wsjrn-preview" data-wsjrn-preview>${_wsJrnPreviewHtml(d)}</span>
         <div class="wsjrn-form-btns">
@@ -34522,13 +34607,21 @@ function _wsJrnFilterInput(el) {
 }
 function _wsJrnListHtml(res) {
   const esc = _intccEsc;
-  if (!res.list.length) return `<section class="wsh-card"><p class="wsh-empty">${esc(t('wsjrn_empty'))}</p></section>`;
+  // Vacío: sin tarjeta que sólo diga «añade…» — la invitación va en el propio formulario (wsx-intro).
+  if (!res.list.length) return '';
   const shown = _wsJrnFiltered(res);
   // D4 — UNA vez, no en cada operación: el Diario analiza; no opera ni toca la cartera.
   return `<section class="wsh-card"><header class="wsh-head"><h3 class="wsh-title">${esc(t('wsjrn_list_title'))}</h3></header>
     <p class="wsjrn-sep-note">${esc(t('wsjrn_sep_note'))}</p>
     ${_wsJrnFilterBarHtml(res, shown.length)}
     <div class="wsjrn-list" data-wsjrn-listbody>${_wsJrnCardsHtml(res, shown)}</div></section>`;
+}
+// La CANTIDAD de una operación, con el separador del idioma y SIN redondear: una cripto se compra
+// en fracciones (0,00012) y el formateador de importes, a 2 decimales, la convertía en «0».
+function _wsQtyText(q) {
+  const n = _wsNum(q);
+  if (!Number.isFinite(n)) return String(q == null ? '' : q);
+  try { return n.toLocaleString((typeof lang !== 'undefined' && lang === 'en') ? 'en-US' : 'es-ES', { maximumFractionDigits: 8 }); } catch (_) { return String(n); }
 }
 function _wsJrnCardsHtml(res, shown) {
   const esc = _intccEsc;
@@ -34556,7 +34649,7 @@ function _wsJrnCardsHtml(res, shown) {
         <div class="wsjrn-card-rows">
           <span class="wsjrn-row"><i>${esc(t('wsjrn_buy'))}</i><b>${esc(_wsJrnMoney(tr.buy, tr.currency))}</b></span>
           <span class="wsjrn-row"><i>${esc(t('wsjrn_sell'))}</i><b>${tr.open ? '—' : esc(_wsJrnMoney(tr.sell, tr.currency))}</b></span>
-          <span class="wsjrn-row"><i>${esc(t('wsjrn_f_qty'))}</i><b>${esc(String(tr.qty))}</b></span>
+          <span class="wsjrn-row"><i>${esc(t('wsjrn_f_qty'))}</i><b>${esc(_wsQtyText(tr.qty))}</b></span>
         </div>
         <div class="wsjrn-card-pl">
           ${tr.open
@@ -35177,26 +35270,24 @@ function _wsReFormHtml() {
   return `
     <section class="wsh-card wsre-form-card">
       <header class="wsh-head"><h3 class="wsh-title">${esc(editing ? t('wsre_edit') : t('wsre_add'))}</h3></header>
+      ${!editing && !_wsReProps().length ? `<p class="wsx-intro">${esc(t('wsx_intro_re'))}</p>` : ''}
       <div class="wsre-form-section">
-        <span class="wsre-form-sec-t">${esc(t('wsre_sec_identity'))}</span>
+        <div class="wsre-form-grid">
+          ${txt('name', t('wsre_f_name'))}
+          <label class="ws4-field"><span class="ws4-field-name">${esc(t('wsre_f_type'))}</span><span class="ws4-field-input"><select class="ws4-num wsjrn-select" data-wsre-input="ptype">${typeOpts}</select></span></label>
+          ${num('value', t('wsre_f_value'), '€')}
+          ${num('buy', t('wsre_f_buy'), '€')}
+          ${num('rent', t('wsre_f_rent'), '€')}
+          ${num('expenses', t('wsre_f_expenses'), '€')}
+        </div>
+        ${editing && _wsReLinked(_wsReProps().find(x => x && x.id === _wsReEditId)) ? `<p class="wsre-link-sub">${esc(t('wsre_edit_linked'))}</p>` : ''}
+      </div>
+      ${_wsMoreHtml('re', `<div class="wsre-form-section">
         <div class="wsre-form-photo">
           <div class="wsre-photo-pv${d.photo ? ' has-photo' : ' is-' + (d.ptype || 'flat')}" data-wsre-photo-pv${d.photo ? ` style="background-image:url(${d.photo})"` : ''}>${d.photo ? '' : `<svg class="wsre-cover-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${_wsReTypeGlyph(d.ptype)}</svg>` + _wsAssetImg(_WSRE_ASSET[d.ptype || 'flat'], '')}</div>
           <label class="wsre-photo-btn">${esc(t('wsre_f_photo'))}<input type="file" accept="image/*" data-wsre-photo hidden></label>
         </div>
-        <div class="wsre-form-grid">
-          ${txt('name', t('wsre_f_name'))}
-          <label class="ws4-field"><span class="ws4-field-name">${esc(t('wsre_f_type'))}</span><span class="ws4-field-input"><select class="ws4-num wsjrn-select" data-wsre-input="ptype">${typeOpts}</select></span></label>
-          ${txt('city', t('wsre_f_city'))}
-        </div>
-      </div>
-      <div class="wsre-form-section">
-        <span class="wsre-form-sec-t">${esc(t('wsre_sec_purchase'))}</span>
-        <div class="wsre-form-grid">${num('buy', t('wsre_f_buy'), '€')}${num('value', t('wsre_f_value'), '€')}${txt('buyDate', t('wsre_f_date'))}</div>
-        ${editing && _wsReLinked(_wsReProps().find(x => x && x.id === _wsReEditId)) ? `<p class="wsre-link-sub">${esc(t('wsre_edit_linked'))}</p>` : ''}
-      </div>
-      <div class="wsre-form-section">
-        <span class="wsre-form-sec-t">${esc(t('wsre_sec_income'))}</span>
-        <div class="wsre-form-grid">${num('rent', t('wsre_f_rent'), '€')}${num('expenses', t('wsre_f_expenses'), '€')}</div>
+        <div class="wsre-form-grid">${txt('city', t('wsre_f_city'))}${txt('buyDate', t('wsre_f_date'))}</div>
       </div>
       <div class="wsre-form-section">
         <span class="wsre-form-sec-t">${esc(t('wsre_sec_financing'))}</span>
@@ -35205,7 +35296,7 @@ function _wsReFormHtml() {
       <div class="wsre-form-section">
         <span class="wsre-form-sec-t">${esc(t('wsre_sec_notes'))}</span>
         <div class="wsre-form-grid">${txt('notes', t('wsre_f_notes'))}</div>
-      </div>
+      </div>`, !!d.photo || ['city', 'buyDate', 'notes'].some(k => _wsHasVal(d[k])) || _wsNum(d.mortgage) > 0 || _wsNum(d.payment) > 0)}
       <div class="wsre-form-foot">
         <span class="wsre-prev-wrap" data-wsre-pv>${_wsRePreviewLine(d)}</span>
         <div class="wsre-form-btns">
@@ -35289,10 +35380,10 @@ function _renderRealEstateTool() {
             vacía. No se pinta: lo primero es la acción de añadir el primero. */''}
       ${r.count ? `<section class="wsh-card wsre-summary-card">${_wsReSummaryHtml(r)}</section>` : ''}
       ${_wsRePanelStripHtml()}
-      <section class="wsh-card">
+      ${props.length ? `<section class="wsh-card">
         <header class="wsh-head wsh-head-act"><h3 class="wsh-title">${esc(t('wsre_grid_title'))}</h3>${_wsNewBtnHtml(t('wsre_add'), '.wsre-form-card', '[data-wsre-input="name"]')}</header>
         ${gridOrEmpty}
-      </section>
+      </section>` : ''}
       ${r.count ? `<section class="wsh-card wsre-more-card"><header class="wsh-head wsre-more-head"><h3 class="wsh-title">${esc(t('wsre_more_title'))}</h3></header>${_wsReMoreHtml(r)}</section>` : ''}
       ${_wsReFormHtml()}
       ${/* §22 — los documentos de esta capacidad, DEBAJO del trabajo (bloque 5 del §6), así que
@@ -35650,15 +35741,18 @@ function _wsRecvFormHtml() {
   return `
     <section class="wsh-card wsrecv-form-card">
       <header class="wsh-head"><h3 class="wsh-title">${esc(editing ? t('wsrecv_edit_title') : t('wsrecv_add'))}</h3></header>
+      ${!editing && !_wsRecvProps().length ? `<p class="wsx-intro">${esc(t('wsx_intro_recv'))}</p>` : ''}
       <div class="wsrecv-form-grid">
         ${txt('personOrCompany', t('wsrecv_f_who'))}
         ${txt('concept', t('wsrecv_f_concept'))}
         ${num('units', t('wsrecv_f_units'), '')}
         ${num('unitPrice', t('wsrecv_f_unitprice'), '€')}
-        ${editing ? '' : num('paidAmount', t('wsrecv_f_paid'), '€')}
         ${txt('dueDate', t('wsrecv_f_due'), t('wsrecv_date_ph'))}
-        ${txt('notes', t('wsrecv_f_notes'))}
       </div>
+      ${_wsMoreHtml('recv', `<div class="wsrecv-form-grid">
+        ${editing ? '' : num('paidAmount', t('wsrecv_f_paid'), '€')}
+        ${txt('notes', t('wsrecv_f_notes'))}
+      </div>`, _wsNum(d.paidAmount) > 0 || _wsHasVal(d.notes))}
       ${editing ? `<p class="wsrecv-form-note">${esc(t('wsrecv_edit_note'))}</p>` : ''}
       <div class="wsrecv-form-foot">
         <span class="wsrecv-prev-wrap" data-wsrecv-pv>${_wsRecvPreviewLine(d)}</span>
@@ -35715,12 +35809,14 @@ function _renderReceivablesTool() {
       ${_wsSurfaceHeadHtml({ title: t('wsapp_receivables_n'), doc: _wsToolDocName(), save: true, help: [t('wsrecv_sub'), t('wsrecv_manual_note')] })}
       ${_wsToolCcyRowHtml()}
       ${r.list.length ? `<section class="wsh-card wsrecv-summary-card">${_wsRecvSummaryHtml(r)}</section>` : ''}
-      <section class="wsh-card wsrecv-list-card">
+      ${/* Vacío: la tarjeta de lista sólo decía «Añade tu primer cobro» — se omite y la invitación,
+            con lo que se consigue, va en el propio formulario. */''}
+      ${r.list.length ? `<section class="wsh-card wsrecv-list-card">
         <header class="wsh-head"><h3 class="wsh-title">${esc(t('wsrecv_list_title'))}</h3></header>
         ${/* Final polish — filtros, búsqueda y «Nuevo cobro» en UNA barra. */''}
         ${r.list.length ? `<div class="wsrecv-listbar">${_wsRecvFilterHtml(r)}<input class="wsg-text wsrecv-search" type="text" autocomplete="off" data-wsrecv-search aria-label="${esc(t('wsrecv_search'))}" placeholder="${esc(t('wsrecv_search'))}" value="${esc(_wsRecvQuery)}">${_wsNewBtnHtml(t('wsrecv_add'), '.wsrecv-form-card', '[data-wsrecv-input="personOrCompany"]')}</div>` : ''}
         <div data-wsrecv-list>${_wsRecvListHtml(r)}</div>
-      </section>
+      </section>` : ''}
       ${_wsRecvFormHtml()}
       ${/* §22 — los documentos de esta capacidad, DEBAJO del trabajo (bloque 5 del §6), así que
             el primer control útil que v740 certificó no se mueve. La misma primitiva plegada que
@@ -35996,8 +36092,22 @@ function _renderComparatorTool() {
   return `
     <div class="aurix-wsh wsh-tool-view wsh-cmp-view is-revealed" data-wsh-view="tool">
       ${_wsSurfaceHeadHtml({ title: t('wscmp_n'), help: [t('wscmp_sub')] })}
-      ${card || `<section class="wsh-card"><p class="wsh-empty">${esc(t('wscmp_off'))}</p></section>`}
+      ${/* Sin ningún activo no hay rentabilidad que comparar, y el motivo no es «falta historial»:
+            es que todavía no hay cartera. Se dice eso y se lleva a añadir el primero. La tarjeta
+            compartida con Intelligence no se toca. */''}
+      ${_wsCmpNoAssets() ? `<section class="wsh-card wscmp-empty"><p class="wsx-intro">${esc(t('wscmp_empty'))}</p><button type="button" class="wsh-cta is-primary" data-wscmp-add>${esc(t('wscmp_empty_cta'))}</button></section>`
+        : (card || `<section class="wsh-card"><p class="wsh-empty">${esc(t('wscmp_off'))}</p></section>`)}
     </div>`;
+}
+function _wsCmpNoAssets() {
+  try { return (typeof activeAssets === 'function') && activeAssets().length === 0; } catch (_) { return false; }
+}
+if (typeof document !== 'undefined' && document.addEventListener) {
+  document.addEventListener('click', e => {
+    const b = e.target && e.target.closest ? e.target.closest('[data-wscmp-add]') : null; if (!b) return;
+    try { switchTab('home'); } catch (_) {}
+    try { if (typeof openModal === 'function') openModal(); } catch (_) {}
+  });
 }
 function _renderLoanTool() {
   const esc = _intccEsc;
