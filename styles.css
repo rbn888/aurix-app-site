@@ -21557,7 +21557,7 @@ body.gs-open { overflow: hidden; }
   .intv12-qcard    { order: 2; }
   /* V7 · ORDEN MÓVIL: Factores antes que Radar (el DOM ya los emite así en ≤1023 px). */
   .intcc-drivers   { order: 3; }
-  .intcc-radar     { order: 4; }
+  .intcc-radar     { order: 18; }   /* F3+ · el Radar baja tras «Tus récords» (17) */
   .intcc-explore   { order: 5; }
   /* §6 — el comparador va DETRÁS del Radar y DELANTE de «Lo que importa hoy».
      Mi primer intento fue darle el MISMO `order` que `.intcc-watch` y dejar que
@@ -21575,7 +21575,7 @@ body.gs-open { overflow: hidden; }
   .intv5-structure { order: 11; }
   .intv4-changed   { order: 13; }
   .intv4-discovery { order: 14; }
-  .intcc-disclaimer { order: 18; }   /* F3 · «Tus récords» entra en el 17, justo tras «Otras medidas» */
+  .intcc-disclaimer { order: 19; }   /* F3 · Récords 17 y Radar 18, tras «Otras medidas»; el aviso, al final */
 }
 @media (max-width: 640px) {
   /* Bloque 12 — clear the bottom nav (safe area) so last cards aren't hidden */
@@ -31685,7 +31685,8 @@ body.onb-addflow #liquidityOverlay .btn-submit { background: linear-gradient(180
 .intv5-sim .intv5-sim-bar .intv5-sim-fill { opacity: calc(0.55 + 0.45 * var(--sim-k, 0.2)); }
 /* CIERRE · el esqueleto de Explora tiene la geometría de las preguntas reales: entre
    1024 y 1279 px las etiquetas ocupan dos líneas. */
-@media (min-width: 1024px) and (max-width: 1279px) { .intcc-explore.is-pending .intv3-sk-list > .intv3-sk { height: 64px; } }
+/* (22-12 · retirado: con el Radar fuera de la fila, Explora ocupa media fila y sus preguntas
+   caben en una línea también entre 1024 y 1279 px; los 64 px dejaban un salto de 40 px.) */
 
 /* ════════════════════════════════════════════════════════════════════════════
    CIERRE VISUAL · EVOLUCIÓN — la «cuña» junto al último punto
@@ -35317,3 +35318,50 @@ body.aurix-skeleton #totalValue.skeleton::after { display: none; }   /* una sola
   color: rgba(214,226,248,0.92); background: rgba(92,156,255,0.07); border: 1px solid rgba(92,156,255,0.18); }
 /* F3 · ¿Y si…? a 0 %: la lectura se oculta sin colapsar (altura constante en todo el recorrido). */
 .intv9-hero.is-zero [data-hero-k], .intv9-hero.is-zero [data-hero-w], .intv9-hero.is-zero [data-hero-delta] { visibility: hidden; }
+
+/* F3+ (founder 22-12) · EL RADAR, EN UN SITIO SECUNDARIO. Es la pieza visual, no una lectura:
+   la fila principal queda para Factores y Explora (mitad y mitad) y el Radar baja al final,
+   junto a «Tus récords» (récords a la izquierda, Radar a la derecha). Sin récords, ocupa la fila. */
+@media (min-width: 1024px) {
+  .aurix-intcc.aurix-intv21.aurix-intv21 > .intcc-drivers { grid-column: 1 / 7; }
+  .aurix-intcc.aurix-intv21.aurix-intv21 > .intcc-explore { grid-column: 7 / 13; }
+  .aurix-intcc.aurix-intv21.aurix-intv21:not(:has(> .intcc-explore)) > .intcc-drivers { grid-column: 1 / 13; }
+  .aurix-intcc.aurix-intv21.aurix-intv21 > .intcc-radar { grid-column: 7 / 13; grid-row: auto; align-self: stretch; }
+  .aurix-intcc.aurix-intv21.aurix-intv21:has(> .intcc-radar) > .intv23-rec { grid-column: 1 / 7; align-self: stretch; }
+  .aurix-intcc.aurix-intv21.aurix-intv21:not(:has(> .intv23-rec)) > .intcc-radar { grid-column: 1 / 13; }
+  /* Pieza secundaria: la figura no crece con la card (a ancho completo medía ~560 px). */
+  .aurix-intcc.aurix-intv21.aurix-intv21 > .intcc-radar .intcc-radar-stage { max-width: 380px; margin-left: auto; margin-right: auto; }
+  /* v941 · solo a todo el ancho (sin «Tus récords» al lado) el Radar no crece con la card: es una
+     pieza secundaria y visual, no un protagonista de 450 px. */
+  .aurix-intcc.aurix-intv21.aurix-intv21:not(:has(> .intv23-rec)) > .intcc-radar .intcc-radar-stage { max-width: 320px; }
+}
+
+/* ── v942 · ¿Y SI…? · UNA PREGUNTA, UNA CIFRA, TRES PASTILLAS ─────────────────
+   La pregunta encabeza («¿Y si Microsoft subiera un 10 %?»), la cifra protagonista es lo que
+   valdría tu cartera, y las tres dependencias son pastillas: tocar una la hace protagonista.
+   Fuera la cabecera de columnas, el peso repetido en cada fila y el texto largo. */
+.aurix-intcc .intv9-whatif .intv9-cmp-lead { margin: 14px 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: rgba(159,194,255,0.86); }
+.aurix-intcc .intv9-whatif .intv9-hero-k { font-size: 16px; font-weight: 650; line-height: 1.3; color: #eef3ff; }
+.aurix-intcc .intv9-whatif .intv9-hero-why { margin: 2px 0 0; font-size: 12.5px; color: rgba(200,212,236,0.74); }
+.aurix-intcc .intv9-whatif .intv22-scn-block .intv9-row-w { display: none; }
+.aurix-intcc .intv9-whatif .intv22-scn-block.is-hero { border-color: rgba(120,170,255,0.62); background: rgba(90,140,255,0.10); box-shadow: inset 0 0 0 1px rgba(120,170,255,0.18); }
+@media (min-width: 1024px) {
+  .aurix-intcc .intv9-whatif .intv22-scn-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .aurix-intcc .intv9-whatif .intv22-scn-block { grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 4px; padding: 12px 14px; }
+  .aurix-intcc .intv9-whatif .intv22-scn-block .intv8-dep-head { grid-column: 1 / -1; grid-row: 1; }
+  .aurix-intcc .intv9-whatif .intv22-scn-block .intv22-scn-impact { grid-column: 1; grid-row: 2; }
+  .aurix-intcc .intv9-whatif .intv22-scn-block .intv21-scn-val { font-size: 17px; }
+  .aurix-intcc .intv9-whatif .intv22-scn-block .intv5-sim-money { grid-column: 2; grid-row: 2; font-size: 13.5px; }
+}
+@media (max-width: 1023px) {
+  .aurix-intcc .intv9-whatif .intv22-scn-block { grid-template-columns: minmax(0, 1fr) auto; padding: 10px 12px; }
+  .aurix-intcc .intv9-whatif .intv22-scn-block .intv8-dep-head { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
+  .aurix-intcc .intv9-whatif .intv22-scn-block .intv22-scn-impact { grid-column: 2; grid-row: 1; justify-self: end; }
+  .aurix-intcc .intv9-whatif .intv22-scn-block .intv5-sim-money { grid-column: 2; grid-row: 2; justify-self: end; font-size: 13px; font-weight: 600; }
+  .aurix-intcc .intv9-whatif .intv22-scn-block .intv21-scn-val { font-size: 16px; }
+}
+/* v942 · cuatro atajos (−25 −10 +10 +25) repartidos a todo el ancho. */
+.aurix-intcc .intv9-whatif .intv9-presets { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+/* v941 · los atajos son controles de verdad: 36 px con ratón, 44 px al tacto (eran ~26 px). */
+.aurix-intcc .intv9-whatif .intv9-preset { min-height: 36px; font-size: 13px; }
+@media (pointer: coarse), (max-width: 640px) { .aurix-intcc .intv9-whatif .intv9-preset { min-height: 44px; } }
