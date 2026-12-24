@@ -661,7 +661,7 @@ try { if (typeof window !== 'undefined') _aurixInstallDiagnosticsShare(window); 
 // APPJS_V y que el `app.js?v=` que index solicita. Si se queda atrás, `executedVersion`
 // nunca iguala a `expected`, la coherencia es imposible y el aviso "nueva versión
 // disponible" se queda fijo para siempre por muchas recargas que haga el usuario.
-try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '902'; } catch (_) {}
+try { if (typeof window !== 'undefined') window.__AURIX_APPJS_VERSION__ = '903'; } catch (_) {}
 
 // ── OWNER ÚNICO DEL AVISO "NUEVA VERSIÓN DISPONIBLE" ────────────────────────────
 // Esta app NO tiene Service Worker: todas las referencias a `navigator.serviceWorker` sólo
@@ -7462,7 +7462,7 @@ const T = {
     // publicada. Lo destapó la captura, no un assert. Es el tercer caso de este linaje en la
     // sesión, así que la comprobación de completitud pasa a cubrir TODAS las claves `wsg_r_*`.
     wsg_r_years: 'Tiempo estimado',
-    wsg_f_ret: 'Rentabilidad supuesta (anual)', wsg_use_real: v => `Usar mi patrimonio (${v})`,
+    wsg_f_ret: 'Rentabilidad supuesta (anual)', wsg_use_real: v => `Usar mi cartera · ${v}`,
     wsg_sync_on: w => `Cantidad actual sincronizada con tu patrimonio real (${w}).`,
     wsg_read_reached: 'Objetivo alcanzado.',
     wsg_read_nodata: 'Define una cantidad objetivo para medir tu progreso.',
@@ -7683,7 +7683,7 @@ const T = {
     wspl_share_reached:   'de la meta · objetivo alcanzado',
     wspl_m_surplus:       'Excedente',
     wspl_m_expenses:      'Gastos',
-    wspl_m_outflows:      'Salidas',
+    wspl_m_outflows:      'Gastos y ahorro',
     wspl_m_pending:       'Pendiente',
     wspl_m_collected:     'Cobrado',
     wspl_m_units:         'Inmuebles',
@@ -7743,7 +7743,7 @@ const T = {
     wsx_more_re:          'Foto, ciudad, fecha, hipoteca y notas',
     wsx_more_recv:        'Lo ya cobrado y notas',
     wsx_more_jrn:         'Tipo, divisa, comisión y notas',
-    wsx_cv_eye_tool:      'Herramienta · al instante',
+    wsx_cv_eye_tool:      'Herramienta',
     wsx_cv_meta_tpl:      'Se guarda · En tu Panel',
     wsx_cv_meta_tool:     'Resultado al instante',
     wsx_cv_p_re:          'Tus inmuebles, su valor y su rentabilidad, en un solo sitio.',
@@ -8179,7 +8179,7 @@ const T = {
     wsre_l_cf:    'Flujo tras deuda',
     wsre_l_appr:  'Apreciación latente',
     wsre_basis_title: 'Cómo se calculan estas cifras',
-    wsre_more_title:  'Desglose del mes',
+    wsre_more_title:  'Detalle de la cartera',
     wstool_open_saved: 'Abrir guardado',
     wspin_failed:      'No hemos podido guardar tu favorito. Inténtalo de nuevo.',
     wstool_open_title: 'Tus documentos guardados',
@@ -11317,7 +11317,7 @@ const T = {
     wsg_r_eta: 'Estimated date', wsg_r_required: 'Required pace',
     wsg_r_desired: 'Desired date', wsg_k_progress: 'Current / target', wsg_new_goal: 'New goal',
     wsg_r_years: 'Estimated time',
-    wsg_f_ret: 'Assumed return (annual)', wsg_use_real: v => `Use my wealth (${v})`,
+    wsg_f_ret: 'Assumed return (annual)', wsg_use_real: v => `Use my portfolio · ${v}`,
     wsg_sync_on: w => `Current amount synced with your real wealth (${w}).`,
     wsg_read_reached: 'Goal reached.',
     wsg_read_nodata: 'Set a target amount to measure your progress.',
@@ -11514,7 +11514,7 @@ const T = {
     wspl_share_reached:   'of the goal · goal reached',
     wspl_m_surplus:       'Surplus',
     wspl_m_expenses:      'Expenses',
-    wspl_m_outflows:      'Outflows',
+    wspl_m_outflows:      'Spending & saving',
     wspl_m_pending:       'Pending',
     wspl_m_collected:     'Collected',
     wspl_m_units:         'Properties',
@@ -11573,7 +11573,7 @@ const T = {
     wsx_more_re:          'Photo, city, date, mortgage and notes',
     wsx_more_recv:        'Already collected and notes',
     wsx_more_jrn:         'Type, currency, fee and notes',
-    wsx_cv_eye_tool:      'Tool · instant',
+    wsx_cv_eye_tool:      'Tool',
     wsx_cv_meta_tpl:      'Saved · On your Dashboard',
     wsx_cv_meta_tool:     'Instant result',
     wsx_cv_p_re:          'Your properties, their value and their yield, in one place.',
@@ -11976,7 +11976,7 @@ const T = {
     wsre_l_cf:    'Cash flow after debt',
     wsre_l_appr:  'Unrealised appreciation',
     wsre_basis_title: 'How these figures are worked out',
-    wsre_more_title:  'Monthly breakdown and layers',
+    wsre_more_title:  'Portfolio detail',
     wstool_open_saved: 'Open saved',
     wspin_failed:      'We could not save your favourite. Please try again.',
     wstool_open_title: 'Your saved documents',
@@ -29338,6 +29338,38 @@ function _renderWorkspaceHome(metrics) {
     const mseMeta = it => [it.fav ? t('wsmse2_fav') : '',
       it.docs.length ? String(t(it.docs.length === 1 ? 'wsmse2_docs_one' : 'wsmse2_docs_n')).replace('{n}', String(it.docs.length)) : '']
       .filter(Boolean).join(' · ');
+    // LA CIFRA QUE IMPORTA DE UN DOCUMENTO, en la propia tarjeta: con un solo documento la
+    // capacidad ES ese documento, así que su lectura principal (lo que queda del presupuesto, lo
+    // pendiente de cobro, el flujo de los inmuebles…) sale del MISMO motor que «Tus planes»
+    // (`_wsPlanMetrics`), en la divisa del documento y sólo si es cierta. Con varios, ninguna:
+    // la tarjeta no puede afirmar la cifra de uno representando a todos.
+    const mseKpi = it => {
+      try {
+        if (it.docs.length !== 1 || it.docs[0].kind !== 'workspace') return null;
+        const p = _ws4Projects().find(x => x && x.id === it.docs[0].id);
+        if (!p) return null;
+        // El Diario: su «Beneficio neto», la MISMA cifra que encabeza la herramienta, y sólo si es
+        // publicable (una divisa) y hay operaciones cerradas; si no, el recuento de siempre.
+        if (p.type === 'trade_journal') {
+          const r = calculateTradeJournal(p.inputs && p.inputs.trades);
+          if (r.totalsPublishable && r.closedCount > 0 && Number.isFinite(r.netProfit)) {
+            const np = r.netProfit;
+            return { k: t('wsjrn_sum_net'), v: (np > 0 ? '+' : np < 0 ? '−' : '') + _wsMoneyIn(Math.abs(np), r.currency), tone: np > 0 ? 'pos' : np < 0 ? 'neg' : '' };
+          }
+        }
+        const ms = _wsPlanMetrics(p);
+        if (!ms.length) return null;
+        // En Cobros manda lo PENDIENTE (lo que aún te deben); lo cobrado es historia.
+        let k = p.type === 'receivables_app' ? (ms.find(x => x.k === t('wspl_m_pending')) || ms[0]) : ms[0];
+        // …y en ámbar si parte de lo pendiente ya está vencido (el mismo aviso que dentro).
+        if (k && p.type === 'receivables_app' && ms.some(x => x.tone === 'warn')) k = Object.assign({}, k, { tone: 'warn' });
+        return k && k.v && k.v !== '—' ? k : null;
+      } catch (_) { return null; }
+    };
+    const mseKpiHtml = it => {
+      const k = mseKpi(it);
+      return k ? `<span class="wsh-mse2-kpi${k.tone ? ' is-' + esc(k.tone) : ''}"><i>${esc(k.k)}</i><b>${esc(k.v)}</b></span>` : '';
+    };
     const mseCover = it => {
       try {
         const cover = _wsToolCoverHtml(it.cat);
@@ -29359,6 +29391,7 @@ function _renderWorkspaceHome(metrics) {
         <div class="wsh-mse2-pv" aria-hidden="true">${mseCover(it)}</div>
         <div class="wsh-mse2-body">
           <p class="wsh-mse2-name">${esc(it.name)}</p>
+          ${mseKpiHtml(it)}
           <span class="wsh-mse2-meta">${it.fav ? `<span class="wsh-mse2-favmark" aria-hidden="true">★</span>` : ''}${esc(mseMeta(it))}</span>
         </div>
         ${it.ref ? `<button type="button" class="wsh-mse2-menu" data-wscap-menu="${esc(it.ref)}" aria-haspopup="true" aria-label="${esc(t('wscap_menu') + ' — ' + it.name)}"><span aria-hidden="true">&#8943;</span></button>` : ''}
@@ -31573,6 +31606,7 @@ function _renderGoals() {
           <label class="ws4-field"><span class="ws4-field-name">${esc(t('wsg_f_current'))}</span><span class="ws4-field-input"><input class="ws4-num" type="text" inputmode="decimal" autocomplete="off" data-wsg-form="current" value="${esc(_wsFormatInputNumber(0))}" min="0" step="1000">${_wsFieldUnitHtml('€')}</span></label>
           <label class="ws4-field"><span class="ws4-field-name">${esc(t('wsg_f_monthly'))}</span><span class="ws4-field-input"><input class="ws4-num" type="text" inputmode="decimal" autocomplete="off" data-wsg-form="monthly" value="${esc(_wsFormatInputNumber(300))}" min="0" step="50">${_wsFieldUnitHtml('€')}</span></label>
           <label class="ws4-field"><span class="ws4-field-name">${esc(t('wsg_f_year'))}</span><input class="ws4-num" type="text" inputmode="decimal" autocomplete="off" data-wsg-form="year" value="" min="${_wsgThisYear() + 1}" max="2100" step="1" placeholder="${_wsgThisYear() + 10}"></label>
+          ${(function () { const c = _wsMyWealthChipHtml('wsg:current', _wsBaseCcy()); return c ? `<div class="wsg-mine-row">${c}</div>` : ''; })()}
         </div>
         <aside class="wsg-form-preview">
           <span class="wsg-pv-title">${esc(t('wsg_pv_title'))}</span>
@@ -33132,16 +33166,30 @@ function _wsMyWealthValue() {
     return (Number.isFinite(v) && v > 0) ? Math.round(v) : null;
   } catch (_) { return null; }
 }
-function _wsMyWealthChipHtml(field) {
-  const v = _wsMyWealthValue(); if (v == null) return '';
+// `ccy` sólo para formularios que NACEN en la base (crear objetivo): ahí no hay documento abierto
+// y la cartera se compara contra la base, con las mismas condiciones de valoración completa.
+function _wsMyWealthChipHtml(field, ccy) {
+  let v = null;
+  if (ccy) {
+    try {
+      const val = (typeof _aurixAssessValuationCompleteness === 'function') ? _aurixAssessValuationCompleteness() : null;
+      const raw = (val && val.totalActive && val.complete && typeof investableValueBase === 'function') ? investableValueBase() : null;
+      v = (typeof baseCurrency !== 'undefined' && String(ccy).toUpperCase() === String(baseCurrency).toUpperCase() && Number.isFinite(raw) && raw > 0) ? Math.round(raw) : null;
+    } catch (_) { v = null; }
+  } else v = _wsMyWealthValue();
+  if (v == null) return '';
   const esc = _intccEsc;
   return `<button type="button" class="wsx-mine" data-wsx-mine="${esc(field)}" data-wsx-mine-v="${v}">`
-    + `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>${esc(String(t('wsx_mine')).replace('{v}', _wsMoneyIn(v, _wsDocCcy())))}</button>`;
+    + `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>${esc(String(t('wsx_mine')).replace('{v}', _wsMoneyIn(v, ccy || _wsDocCcy())))}</button>`;
 }
 if (typeof document !== 'undefined' && document.addEventListener) {
   document.addEventListener('click', e => {
     const b = e.target && e.target.closest ? e.target.closest('[data-wsx-mine]') : null; if (!b) return;
-    const inp = document.querySelector('[data-wstool-input="' + b.getAttribute('data-wsx-mine') + '"]'); if (!inp) return;
+    const f = String(b.getAttribute('data-wsx-mine') || '');
+    const inp = f.indexOf('wsg:') === 0
+      ? document.querySelector('[data-wsg-form="' + f.slice(4) + '"]')
+      : document.querySelector('[data-wstool-input="' + f + '"]');
+    if (!inp) return;
     inp.value = String(b.getAttribute('data-wsx-mine-v'));
     inp.dispatchEvent(new Event('input', { bubbles: true }));
     try { inp.dispatchEvent(new Event('change', { bubbles: true })); } catch (_) {}
@@ -33553,11 +33601,15 @@ function _wsBudgetTopHtml(inp) {
   const chev = '<svg class="wsbud-kpi-go" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>';
   const kpi = (mode, accent, lbl, val, cls, act) => `<button type="button" class="wsbud-kpi is-btn${mode === 'all' ? ' is-main' : ''}" ${accent} data-wsbud-open="${mode}" aria-haspopup="dialog" aria-label="${esc(lbl + ': ' + val + '. ' + act)}">`
     + `<i>${esc(lbl)}</i><b${cls ? ` class="${cls}"` : ''}>${esc(val)}</b>${chev}</button>`;
+  // Sin una sola cifra declarada, los tres ceros se pintan NEUTROS: un «0,00» verde o rosa se lee
+  // como un resultado, y todavía no hay ninguno. Y cuando las salidas incluyen ahorro o inversión,
+  // la cifra no se llama «Gastos»: el mismo nombre que ya usa «Tus planes» para esa suma.
+  const empty = !(Number(res.income) > 0) && !(Number(res.expenses) > 0);
   return `
-    <div class="wsbud-top">
+    <div class="wsbud-top"${empty ? ' data-wsbud-empty="1"' : ''}>
       <div class="wsbud-kpis">
         ${kpi('income', 'data-ws-accent="in"', t('wstool_bud_income_t'), (res.incomeEstimated ? '≈ ' : '') + _wsMoney(res.income), '', t('wsbud_kpi_edit_in'))}
-        ${kpi('expense', 'data-ws-accent="out"', t('wstool_bud_expenses_t'), _wsMoney(res.expenses), '', t('wsbud_kpi_edit_out'))}
+        ${kpi('expense', 'data-ws-accent="out"', t(Number(res.saved) > 0 ? 'wspl_m_outflows' : 'wstool_bud_expenses_t'), _wsMoney(res.expenses), '', t('wsbud_kpi_edit_out'))}
         ${kpi('all', 'data-ws-accent="info"', t('wstool_bud_avail'), _wsMoney(res.free), res.free < 0 ? 'is-neg' : 'is-pos', t('wsbud_kpi_edit_all'))}
       </div>
     </div>`;
@@ -35981,7 +36033,7 @@ function _wsLoanAmortHtml(res) {
   const years = _wsLoanAmortYears(res.table).map(y => `<details class="wsloan-yr"><summary class="wsloan-yr-row"><span class="wsloan-yr-n">${esc(t('wsloan_am_year'))} ${y.year}</span>${cell(t('wsloan_am_paid'), y.payment)}${cell(t('wsloan_am_capital'), y.principal)}${cell(t('wsloan_am_interest'), y.interest)}${cell(t('wsloan_am_balance'), y.balance)}</summary>
       <div class="wsloan-yr-months">${y.months.map(x => `<div class="wsloan-yr-row is-month"><span class="wsloan-yr-n">${esc(t('wsloan_am_month'))} ${x.month}</span>${cell(t('wsloan_am_payment'), x.payment)}${cell(t('wsloan_am_capital'), x.principal)}${cell(t('wsloan_am_interest'), x.interest)}${cell(t('wsloan_am_balance'), x.balance)}</div>`).join('')}</div>
     </details>`).join('');
-  return `<details class="wsloan-amort"><summary>${esc(t('wsloan_amort_title'))}</summary>
+  return `<details class="wstool-asm wsloan-amort"><summary class="wstool-asm-sum">${esc(t('wsloan_amort_title'))}</summary>
     <p class="wsloan-yr-hint">${esc(t('wsloan_am_hint'))}</p>
     <div class="wsloan-yr-list">${head}${years}</div>
   </details>`;
