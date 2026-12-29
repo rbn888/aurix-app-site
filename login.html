@@ -382,7 +382,8 @@
                class="auth-input otp-input" placeholder="000000"
                maxlength="8" autocomplete="one-time-code">
         <button id="otp-submit" class="auth-btn" data-i18n="lg.verify">Verificar código</button>
-        <p id="otp-error" class="auth-error"></p>
+        <!-- A16 · role=alert: un código erróneo se ANUNCIA al lector de pantalla, no sólo se pinta. -->
+        <p id="otp-error" class="auth-error" role="alert"></p>
         <button id="otp-resend" type="button" class="auth-link" data-i18n="lg.resend">Reenviar código</button>
         <p class="auth-link" id="otp-back" data-i18n="lg.otherEmail">Usar otro email</p>
       </div>
@@ -546,7 +547,7 @@
     // redirect breaker / pending-login state, or corrupt Supabase auth storage. These are read-only
     // diagnostics + narrowly-scoped self-heal. They NEVER touch portfolio / holdings / chart / history
     // data and NEVER log a secret. app.js already exposes aurixClearAuthRedirectState for the app page.
-    var AURIX_LOGIN_BUILD = 510;   // bumped ONLY when login.html changes (see version.json.loginhtml)
+    var AURIX_LOGIN_BUILD = 511;   // bumped ONLY when login.html changes (see version.json.loginhtml)
     function _storageAvailable() {
       try { var k = '__aurix_probe__'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return true; } catch (_) { return false; }
     }
